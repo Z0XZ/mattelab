@@ -4,61 +4,13 @@
 // Nivå 1: b er et partall. Nivå 2: b er et oddetall (brøker). Nivå 3: løs likningen.
 // Nivå 4: a er ikke 1, så a må settes utenfor først.
 //
-// Oppgavene lages baklengs fra svaret: Vi velger p og q (og a), og regner ut b og c.
-// Da er fasiten riktig per konstruksjon, og testene sjekker identiteten med tilfeldige tall.
+// Oppgavene lages i oppgavetyper/fullfor-kvadratet.js, som oppgavegeneratoren også bruker.
 
 import { tex, lagTilfeldig, tolkSvar, erRiktig, texBrok } from "../ovelse.js";
+import { lagOppgave, texAndregrad, texKvadrat } from "../oppgavetyper/fullfor-kvadratet.js";
 import { annonser, tall } from "../felles.js";
 
 const $ = (id) => document.getElementById(id);
-
-/** Ren funksjon: lag en oppgave på et nivå. r er en tilfeldighetsgenerator fra lagTilfeldig(). */
-export function lagOppgave(niva, r) {
-  const fortegn = () => (r.tall() < 0.5 ? -1 : 1);
-  let a = 1, p, q, c;
-  if (niva === 1) {
-    p = fortegn() * r.heltall(1, 6);
-    q = r.heltall(-20, 20);
-  } else if (niva === 2) {
-    p = fortegn() * r.velg([0.5, 1.5, 2.5, 3.5]);
-    c = r.heltall(-10, 10);
-    q = c - p * p;
-  } else if (niva === 3) {
-    p = fortegn() * r.heltall(1, 5);
-    const type = r.tall();
-    if (type < 0.5) q = -(r.heltall(1, 5) ** 2);                       // pene løsninger
-    else if (type < 0.75) q = -r.velg([2, 3, 5, 6, 7, 8, 10, 11, 12, 13]); // løsninger med rot
-    else q = r.heltall(1, 9);                                           // ingen løsning
-  } else {
-    a = r.velg([2, 3]);
-    p = fortegn() * r.heltall(1, 4);
-    q = r.heltall(-15, 15);
-  }
-  const b = 2 * a * p;
-  c = a * p * p + q;
-  const o = { niva, a, b, c, p, q, h: p, h2: p * p };
-  if (niva === 3) {
-    o.ingenLosning = q > 0;
-    o.losninger = q > 0 ? [] : [-p - Math.sqrt(-q), -p + Math.sqrt(-q)];
-  }
-  return o;
-}
-
-/** ax² + bx + c i TeX. */
-function texAndregrad(a, b, c) {
-  const ledd = (k, v, forst) => {
-    if (k === 0) return "";
-    const t = Math.abs(k) === 1 && v ? "" : texBrok(Math.abs(k));
-    return (forst ? (k < 0 ? "-" : "") : k < 0 ? " - " : " + ") + t + v;
-  };
-  return ledd(a, "x^2", true) + ledd(b, "x", false) + ledd(c, "", false);
-}
-
-function texKvadrat(a, p, q) {
-  const indre = `(x ${p < 0 ? "-" : "+"} ${texBrok(Math.abs(p))})^2`;
-  const qt = q === 0 ? "" : ` ${q < 0 ? "-" : "+"} ${texBrok(Math.abs(q))}`;
-  return (a === 1 ? "" : `${a}`) + indre + qt;
-}
 
 // ------------------------------------------------------------------ på siden
 const rot = $("ovelse");

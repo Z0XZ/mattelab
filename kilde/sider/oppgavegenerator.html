@@ -1,0 +1,74 @@
+---
+tittel: Oppgavegenerator
+beskrivelse: Sett sammen arbeidsark og exit-lapper med nye tall fra flere tema i 1T og R1. Tilpass oppgavene, del oppsettet som lenke og lagre som PDF.
+meny: laerer
+skript: oppgavegenerator.js
+---
+<h1>Oppgavegenerator</h1>
+<p class="ingress">Sett sammen oppgaver fra flere tema til et arbeidsark eller exit-lapper. Tallene er nye for hvert oppsett, og fasiten regnes ut sammen med oppgavene. Bra til repetisjon og blandet øving.</p>
+
+{{katalog}}
+
+<div class="gen kun-js" id="gen">
+  <div class="gen-panel">
+    <section class="gen-del" aria-labelledby="gen-typer-tittel">
+      <h2 id="gen-typer-tittel" tabindex="-1">1. Velg oppgavetyper</h2>
+      <div class="filter-rad" role="group" aria-label="Vis oppgavetyper for faget">
+        <span class="filter-etikett">Fag</span>
+        <button type="button" class="filter-knapp" data-fagfilter="" aria-pressed="false">Alle</button>
+        <button type="button" class="filter-knapp t1" data-fagfilter="1T" aria-pressed="false">1T</button>
+        <button type="button" class="filter-knapp r1" data-fagfilter="R1" aria-pressed="false">R1</button>
+      </div>
+      <ul class="gen-typer" id="gen-typer"></ul>
+    </section>
+
+    <section class="gen-del" aria-labelledby="gen-blokker-tittel">
+      <h2 id="gen-blokker-tittel">2. Tilpass oppgavene</h2>
+      <p class="merknad" id="gen-blokker-tom">Ingen oppgaver ennå. Trykk «Legg til» over.</p>
+      <ol class="gen-blokker" id="gen-blokker"></ol>
+    </section>
+
+    <section class="gen-del" aria-labelledby="gen-utforming-tittel">
+      <h2 id="gen-utforming-tittel">3. Utforming</h2>
+      <div class="gen-felt"><label for="gen-tittel">Tittel</label><input id="gen-tittel" type="text" maxlength="120" autocomplete="off"></div>
+      <div class="gen-felt"><label for="gen-ingress">Tekst under tittelen (valgfri)</label><input id="gen-ingress" type="text" maxlength="400" autocomplete="off" placeholder="For eksempel: Uten hjelpemidler. 30 minutter."></div>
+      <div class="gen-felt"><label for="gen-visning">Visning</label><select id="gen-visning"></select></div>
+      <p class="merknad" id="gen-visning-tekst"></p>
+      <div id="gen-visning-valg"></div>
+    </section>
+
+    <section class="gen-del gen-handlinger" aria-labelledby="gen-handling-tittel">
+      <h2 id="gen-handling-tittel" class="visuelt-skjult">Lagre og del</h2>
+      <div class="knapperad">
+        <button type="button" class="knapp" id="gen-skriv-ut">Skriv ut eller lagre som PDF</button>
+        <button type="button" class="knapp lys" id="gen-kopier">Kopier lenke</button>
+        <button type="button" class="knapp lys" id="gen-nye-alle">Nye tall i alt</button>
+        <button type="button" class="knapp lys" id="gen-tom">Tøm heftet</button>
+      </div>
+      <p class="lenkestatus" id="gen-lenkestatus" role="status"></p>
+      <p class="merknad">Velg «Lagre som PDF» i utskriftsvinduet. Slå av «Topptekst og bunntekst» for et renere ark. Lenken gir nøyaktig de samme oppgavene igjen.</p>
+    </section>
+  </div>
+
+  <section class="gen-forhand" aria-labelledby="gen-forhand-tittel">
+    <div class="gen-forhand-topp">
+      <h2 id="gen-forhand-tittel">Forhåndsvisning</h2>
+      <p class="gen-status" id="gen-status" role="status"></p>
+    </div>
+    <div class="gen-papir" id="gen-ark"></div>
+  </section>
+</div>
+
+<div class="noscript-melding kun-uten-js">
+  <p><strong>Oppgavegeneratoren trenger JavaScript.</strong> Oppgavene lages i nettleseren, og ingenting sendes til noen tjener.</p>
+</div>
+
+<div class="tekst gen-om">
+<h2>Slik virker det</h2>
+<ul>
+  <li>Hver blokk har sitt eget frø. Det gjør at samme lenke alltid gir de samme oppgavene. «Nye tall» bytter frøet.</li>
+  <li>Fasiten regnes ut av den samme koden som lager oppgavene. Testene sjekker den med tusenvis av tilfeldige oppgaver.</li>
+  <li>Oppgavene er de samme som i øvingene under <a href="{{rot}}varierende/index.html">Varierende undervisning</a>. Elevene kan øve på skjermen og få tilbakemelding der.</li>
+  <li>Ingenting lagres på noen tjener. Det siste oppsettet huskes bare i denne nettleseren.</li>
+</ul>
+</div>

@@ -5,52 +5,14 @@
 // Nivå 4: finn punktet der tangenten har et gitt stigningstall, og så tangenten.
 //
 // Derivasjonsreglene kommer senere i kurset, så uttrykket for f′(x) står i oppgaven.
-// Oppgavene lages baklengs fra heltall, så fasiten er riktig per konstruksjon.
+// Oppgavene lages i oppgavetyper/tangentlikning.js, som oppgavegeneratoren også bruker.
 
-import { tex, lagTilfeldig, tolkSvar, erRiktig } from "../ovelse.js";
+import { tex, medFormler, lagTilfeldig, tolkSvar, erRiktig } from "../ovelse.js";
 import { annonser, tall } from "../felles.js";
-import { verdi, deriver, texPoly } from "../utforskere/polynom-matte.js";
+import { verdi, texPoly } from "../utforskere/polynom-matte.js";
+import { lagOppgave, texLinje, oppgavetekst as tekstMedFormler, P } from "../oppgavetyper/tangentlikning.js";
 
 const $ = (id) => document.getElementById(id);
-
-/** Ren funksjon: lag en oppgave på et nivå. r er en tilfeldighetsgenerator fra lagTilfeldig(). */
-export function lagOppgave(niva, r) {
-  const ikkeNull = (a, b) => { let t; do t = r.heltall(a, b); while (t === 0); return t; };
-  const o = { niva };
-  if (niva === 1) {
-    o.x0 = r.heltall(-4, 4);
-    o.y0 = r.heltall(-6, 8);
-    o.a = ikkeNull(-5, 5);
-  } else {
-    if (niva === 2 || niva === 4) o.p = [r.heltall(-6, 6), r.heltall(-6, 6), ikkeNull(-3, 3)];
-    else o.p = [r.heltall(-5, 5), r.heltall(-4, 4), r.heltall(-3, 3), r.velg([-1, 1])];
-    o.dp = deriver(o.p);
-    if (niva === 4) {
-      // Velg x₀ først, og regn ut stigningstallet k = f′(x₀). Da har f′(x) = k nøyaktig én løsning.
-      o.x0 = r.heltall(-3, 3);
-      o.k = verdi(o.dp, o.x0);
-    } else {
-      o.x0 = niva === 2 ? r.heltall(-2, 3) : r.heltall(-2, 2);
-    }
-    o.y0 = verdi(o.p, o.x0);
-    o.a = verdi(o.dp, o.x0);
-  }
-  o.b = o.y0 - o.a * o.x0;
-  // Svarene steg for steg, i samme rekkefølge som feltene (brukes også av testene)
-  if (niva === 1) o.svar = [[o.b]];
-  else if (niva === 4) o.svar = [[o.x0], [o.y0], [o.b]];
-  else o.svar = [[o.y0], [o.a], [o.b]];
-  return o;
-}
-
-/** y = ax + b i TeX. */
-export function texLinje(a, b) {
-  const at = a === 0 ? "" : a === 1 ? "x" : a === -1 ? "-x" : `${a}x`;
-  if (!at) return `y = ${b}`;
-  return `y = ${at}${b === 0 ? "" : ` ${b < 0 ? "-" : "+"} ${Math.abs(b)}`}`;
-}
-
-const P = (x) => (x < 0 ? `(${x})` : String(x));
 
 // ------------------------------------------------------------------ på siden
 const rot = $("ovelse");
@@ -60,12 +22,7 @@ if (rot) {
   const poeng = { utenHjelp: 0, totalt: 0 };
   let o, steg, feilHer, fikkHjelp;
 
-  function oppgavetekst() {
-    if (o.niva === 1) return `<p>Grafen til en funksjon ${tex("f")} går gjennom punktet ${tex(`(${o.x0}, ${o.y0})`)}. Der er ${tex(`f'(${o.x0}) = ${o.a}`)}. Finn likningen til tangenten i punktet.</p>`;
-    const fd = `${tex(`f(x) = ${texPoly(o.p)}`)} og ${tex(`f'(x) = ${texPoly(o.dp)}`)}`;
-    if (o.niva === 4) return `<p>Vi har ${fd}. Grafen har en tangent med stigningstall ${tex(String(o.k))}. Finn tangeringspunktet og likningen til tangenten.</p>`;
-    return `<p>Vi har ${fd}. Finn likningen til tangenten i punktet der ${tex(`x = ${o.x0}`)}.</p>`;
-  }
+  const oppgavetekst = () => `<p>${medFormler(tekstMedFormler(o))}</p>`;
 
   function lagSteg() {
     const s = [];

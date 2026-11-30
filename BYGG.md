@@ -51,6 +51,7 @@ Skriv `$…$` for formler i teksten og `$$…$$` for formler på egen linje. For
 | `{{figurverktoy}}` | Knapperaden under figuren: vis hele grafen, zoom, standardvindu, tilbakestill, last ned PNG/SVG, kopier lenke |
 | `{{figurverktoy:enkel}}` | Samme uten zoom og vindusknapper, for figurer uten koordinatsystem |
 | `{{fagkort}}` | De to store fagkortene på forsiden, med temaer og antall utforskere |
+| `{{katalog}}` | Kompetansemålene, koblingene og ressursene som JSON i siden (brukes av oppgavegeneratoren) |
 | `{{kompetansemaal}}` | Kompetansemålene med koblinger (lærersiden) |
 | `{{maal:1T:3,9}}` | Kompetansemålene med disse numrene, sitert ordrett fra `data/kompetansemaal.json` |
 | `{{liste:opplegg}}` | Undervisningsoppleggene, én blokk per fag, i rekkefølgen fra `rekkefolge` |
@@ -121,3 +122,15 @@ Et opplegg (`type: opplegg` i `kilde/opplegg/`) har `varighet:` og en tidsplan:
 
 - **Tavleoppgaver** (`type: tavle`) er en vanlig liste `<ol class="tavle-liste">` med `<li class="tavle-kort">`, et `<div class="tavle-sporsmal">` og et `<details class="tavle-svar">`. Sett `{{tavlestyring}}` over lista. Skriptet `tavle.js` legges til automatisk.
 - **Øvinger** (`type: ovelse`) har eget skript i `statisk/js/ovelser/`. Oppgavene lages med `lagTilfeldig()` fra `ovelse.js`, og svarene tolkes med `tolkSvar()`. Lag oppgavene baklengs fra svaret, så fasiten er riktig per konstruksjon.
+
+## Oppgavegeneratoren
+
+Siden `oppgavegenerator.html` (kilde i `kilde/sider/`) setter sammen arbeidsark og exit-lapper. Alt skjer i nettleseren:
+
+- `statisk/js/oppgavetyper/` har én modul per oppgavetype. Den lager oppgaver, svar og løsningsforslag som tekst med formler i `$…$`. Øvingene bruker de samme modulene. Formatet er forklart øverst i `statisk/js/oppgavegenerator/typer.js`. En ny type legges til i lista der.
+- `statisk/js/oppgavegenerator/hefte.js` gjør oppsettet om til oppgaver. Hver blokk har sitt eget frø, så samme oppsett gir alltid de samme oppgavene. Oppsettet står i adressen som `?h=…`.
+- `statisk/js/oppgavegenerator/visninger.js` har visningene (arbeidsark, exit-lapper). En ny visning legges til i `VISNINGER`.
+- PDF lages med nettleserens utskrift (`@page hefte` i `stil.css`).
+- Kompetansemålene til en oppgavetype hentes fra koblingene til øvingen den hører til (`ovelse:`) i `data/koblinger.json`.
+- `?type=derivasjonsregler` åpner generatoren med den oppgavetypen lagt til.
+- Testene (seksjon 16) lager 1500 oppgaver per type med tilfeldige innstillinger og sjekker tekst, formler og fasit.

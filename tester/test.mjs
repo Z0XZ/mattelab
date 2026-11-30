@@ -1557,6 +1557,140 @@ console.log("\n15. Undervisningsopplegg: tidsplan, kompetansemål og elevark");
   await kontekst.close();
 }
 
+// ---------------------------------------------------------------- 16. oppgavegeneratoren
+console.log("\n16. Oppgavegeneratoren: oppgavetyper, fasit, lenker og utskrift");
+{
+  const { side, kontekst, problemer } = await nySide();
+  await side.goto(BASE + "oppgavegenerator.html", { waitUntil: "networkidle" });
+  // Alle oppgavetypene med tilfeldige innstillinger: felt, formler og fasit
+  const kontrakt = await side.evaluate(() => {
+    const { TYPER, tilHtml } = window.mattelabOppgavegenerator;
+    const ut = {};
+    // TeX fra derivasjonsreglene til JavaScript, så den ryddige f′ kan regnes ut
+    const gruppe = (s, i) => { let d = 0; for (let j = i; j < s.length; j++) { if (s[j] === "{") d++; else if (s[j] === "}" && --d === 0) return [s.slice(i + 1, j), j + 1]; } throw new Error("klamme: " + s); };
+    const tilJs = (s) => {
+      s = s.replace(/\\left\(/g, "(").replace(/\\right\)/g, ")").replace(/\\ln x/g, "\\ln(x)");
+      let o = "", i = 0;
+      while (i < s.length) {
+        if (s.startsWith("\\dfrac", i)) { const [a, j] = gruppe(s, i + 6); const [b, k] = gruppe(s, j); o += `((${tilJs(a)})/(${tilJs(b)}))`; i = k; }
+        else if (s.startsWith("\\sqrt", i)) { const [a, j] = gruppe(s, i + 5); o += `Math.sqrt(${tilJs(a)})`; i = j; }
+        else if (s.startsWith("\\ln", i)) { o += "Math.log"; i += 3; }
+        else if (s[i] === "^") { if (s[i + 1] === "{") { const [a, j] = gruppe(s, i + 1); o += `**(${tilJs(a)})`; i = j; } else { o += "**" + s[i + 1]; i += 2; } }
+        else if (s[i] === "e") { o += "Math.E"; i++; }
+        else if (s[i] === " ") i++;
+        else { o += s[i]; i++; }
+      }
+      return o.replace(/(^|\()-/g, "$1-1*").replace(/([0-9x)E])(?=[x(M])/g, "$1*");
+    };
+    for (const t of TYPER) {
+      const feil = [];
+      let s = 4242;
+      const r = { tall: () => { s = (s * 16807) % 2147483647; return s / 2147483647; } };
+      r.heltall = (a, b) => a + Math.floor(r.tall() * (b - a + 1)); r.velg = (l) => l[Math.floor(r.tall() * l.length)];
+      for (let n = 0; n < 1500; n++) {
+        const innst = {};
+        for (const d of t.innstillinger) {
+          if (d.type === "flervalg") { const v = d.valg.map((x) => x.verdi).filter(() => r.tall() < 0.5); innst[d.id] = v.length ? v : [r.velg(d.valg).verdi]; }
+          else if (d.type === "valg") innst[d.id] = r.velg(d.valg).verdi;
+          else innst[d.id] = r.tall() < 0.5;
+        }
+        const o = t.lag(r, innst);
+        const tekster = [o.tekst, o.svar, o.kort || "", ...(o.losning || [])];
+        if (typeof o.tekst !== "string" || typeof o.svar !== "string" || !o.tekst || !o.svar) { feil.push("mangler tekst eller svar"); break; }
+        const alt = tekster.join(" ");
+        if (/undefined|NaN|null|\[object/.test(alt)) { feil.push("ugyldig tekst: " + alt.slice(0, 120)); break; }
+        if ((alt.match(/\$/g) || []).length % 2) { feil.push("ulikt antall $: " + alt.slice(0, 120)); break; }
+        if (n < 300) {
+          const html = tekster.map(tilHtml).join("");
+          if (html.includes("katex-error")) { feil.push("KaTeX-feil: " + alt.slice(0, 160)); break; }
+        }
+        const k = t.kontroller(o);
+        if (k.length) { feil.push(k[0] + " " + JSON.stringify(innst)); break; }
+        if (o.data?.dftex) {
+          const fd = new Function("x", "return " + tilJs(o.data.dftex)), d = o.data.df(o.data.svar);
+          if (o.data.punkter.some((x) => !(Math.abs(fd(x) - d(x)) <= 1e-9 * (1 + Math.abs(d(x)))))) { feil.push(`ryddig f′ stemmer ikke: ${o.data.ftex} → ${o.data.dftex}`); break; }
+        }
+      }
+      ut[t.id] = feil;
+    }
+    return ut;
+  });
+  sjekk(Object.keys(kontrakt).length === 4, "oppgavegenerator: fire oppgavetyper", Object.keys(kontrakt).join(", "));
+  for (const [id, f] of Object.entries(kontrakt)) {
+    sjekk(f.length === 0, `oppgavegenerator: ${id}, 1500 oppgaver med tilfeldige innstillinger: tekst, formler og fasit stemmer`, f.join(" | "));
+  }
+  // Fagfilteret og standardvalg for faget
+  await side.click('[data-fagfilter="R1"]');
+  sjekk(await side.locator(".gen-type").count() === 2, "oppgavegenerator: R1 viser to oppgavetyper");
+  await side.click('[data-fagfilter="1T"]');
+  sjekk(await side.locator(".gen-type").count() === 4, "oppgavegenerator: 1T viser fire oppgavetyper");
+  await side.click('[data-legg-til="derivasjonsregler"]');
+  const regler1T = await side.evaluate(() => window.mattelabOppgavegenerator.oppsett().blokker[0].innst.regler);
+  sjekk(JSON.stringify(regler1T) === '["polynom"]', "oppgavegenerator: derivasjonsregler lagt til for 1T har bare polynomer", JSON.stringify(regler1T));
+  await side.click('[data-fagfilter=""]');
+  await side.click('[data-legg-til="tangentlikning"]');
+  await side.click('[data-legg-til="fullfor-kvadratet"]');
+  await side.waitForTimeout(100);
+  sjekk((await side.textContent("#gen-status")).includes("14 oppgaver i 3 blokker"), "oppgavegenerator: 6 + 4 + 4 oppgaver i 3 blokker", await side.textContent("#gen-status"));
+  sjekk(await side.locator("#gen-ark .ark-arbeidsark > .ark-oppgaver > .ark-oppgave").count() === 9, "oppgavegenerator: derivasjon som én oppgave med deloppgaver, i alt 9 nummererte oppgaver");
+  sjekk(await side.locator("#gen-ark .ark-fasitliste > li").count() === 9, "oppgavegenerator: fasiten har 9 oppgaver");
+  sjekk(await side.locator("#gen-ark .katex-error").count() === 0, "oppgavegenerator: ingen feil i formlene");
+  // Endre antall og nivå
+  await side.locator(".gen-blokk").nth(1).locator('input[type=number]').fill("2");
+  await side.locator(".gen-blokk").nth(1).getByLabel("Finn punktet med gitt stigningstall").check();
+  await side.waitForTimeout(100);
+  sjekk((await side.textContent("#gen-status")).includes("12 oppgaver"), "oppgavegenerator: antall kan endres", await side.textContent("#gen-status"));
+  // Lenken gir det samme heftet
+  const url = side.url(), ark = await side.innerHTML("#gen-ark");
+  sjekk(url.includes("?h="), "oppgavegenerator: oppsettet står i adressen");
+  const { side: s2, kontekst: k2 } = await nySide();
+  await s2.goto(url, { waitUntil: "networkidle" });
+  sjekk(await s2.innerHTML("#gen-ark") === ark, "oppgavegenerator: samme lenke gir nøyaktig det samme arket i en ny nettleser");
+  await k2.close();
+  // Nye tall, flytting og fjerning
+  await side.locator(".gen-blokk").nth(0).getByRole("button", { name: /Nye tall/ }).click();
+  await side.waitForTimeout(100);
+  sjekk(await side.innerHTML("#gen-ark") !== ark, "oppgavegenerator: «Nye tall» gir nye oppgaver");
+  await side.locator(".gen-blokk").nth(0).getByRole("button", { name: /Flytt .* ned/ }).click();
+  const rekke = await side.evaluate(() => window.mattelabOppgavegenerator.oppsett().blokker.map((b) => b.type).join(","));
+  sjekk(rekke === "tangentlikning,derivasjonsregler,fullfor-kvadratet", "oppgavegenerator: blokker kan flyttes", rekke);
+  sjekk(await side.evaluate(() => document.activeElement.textContent) === "Flytt ned", "oppgavegenerator: fokus følger blokken som ble flyttet");
+  await side.locator(".gen-blokk").nth(2).getByRole("button", { name: /Fjern/ }).click();
+  sjekk(await side.locator(".gen-blokk").count() === 2, "oppgavegenerator: blokker kan fjernes");
+  // Fasit av og på, og løsningsforslag
+  await side.selectOption("#gen-visning-valg select >> nth=0", { label: "Ingen fasit" });
+  await side.waitForTimeout(100);
+  sjekk(await side.locator("#gen-ark .ark-fasit").count() === 0, "oppgavegenerator: fasiten kan slås av");
+  await side.selectOption("#gen-visning-valg select >> nth=0", { label: "Løsningsforslag bak i heftet" });
+  await side.waitForTimeout(100);
+  sjekk((await side.textContent("#gen-ark .ark-fasit")).includes("Løsningsforslag"), "oppgavegenerator: løsningsforslag bak i heftet");
+  // Exit-lapper med ulike tall
+  await side.selectOption("#gen-visning", { label: "Exit-lapper" });
+  await side.waitForTimeout(100);
+  const lapper = await side.$$eval("#gen-ark .lapp", (l) => l.map((x) => x.querySelector(".ark-oppgaver").innerHTML));
+  sjekk(lapper.length === 4 && new Set(lapper).size === 4, "oppgavegenerator: 4 exit-lapper med ulike tall", String(lapper.length));
+  sjekk(await side.locator("#gen-ark .lapp-fasit").count() === 4, "oppgavegenerator: fasit for hver lapp");
+  // Utskrift: bare arket
+  await side.emulateMedia({ media: "print" });
+  const synlig = await side.evaluate(() => ({
+    panel: getComputedStyle(document.querySelector(".gen-panel")).display,
+    topp: getComputedStyle(document.querySelector(".topp")).display,
+    h1: getComputedStyle(document.querySelector("main h1")).display,
+    ark: getComputedStyle(document.querySelector("#gen-ark")).display,
+  }));
+  sjekk(synlig.panel === "none" && synlig.topp === "none" && synlig.h1 === "none" && synlig.ark !== "none", "oppgavegenerator: utskrift viser bare arket", JSON.stringify(synlig));
+  const pdf = await side.pdf({ preferCSSPageSize: true });
+  sjekk(pdf.length > 10000, "oppgavegenerator: kan lages som PDF", `${pdf.length} byte`);
+  await side.emulateMedia({ media: "screen" });
+  sjekk(problemer.length === 0, "oppgavegenerator: ingen JS-feil", problemer.join(" | "));
+  await kontekst.close();
+  // Lenke fra øvingen: ?type= legger til typen
+  const { side: s3, kontekst: k3 } = await nySide();
+  await s3.goto(BASE + "oppgavegenerator.html?type=tangentlikning", { waitUntil: "networkidle" });
+  sjekk(await s3.locator(".gen-blokk").count() === 1 && !s3.url().includes("type="), "oppgavegenerator: ?type= legger til oppgavetypen");
+  await k3.close();
+}
+
 await nettleser.close();
 tjener.close();
 console.log(`\n${ok} bestått, ${feil} feilet.`);

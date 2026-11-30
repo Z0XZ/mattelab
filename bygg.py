@@ -404,6 +404,17 @@ def fagkort(fagliste: list[dict], temaer: list[dict], ressurser: list[dict], rot
     return '<div class="fag">' + "".join(ut) + "</div>"
 
 
+def katalog(km: dict, koblinger: dict, ressurser: list[dict]) -> str:
+    """Data til oppgavegeneratoren: kompetansemålene, koblingene og ressursene, som JSON i siden."""
+    data = {
+        "maal": {f: {"maal": d["maal"], "url": d["url"], "laereplan": d["laereplan"]} for f, d in km["fag"].items()},
+        "koblinger": {f: k for f, k in koblinger.items() if not f.startswith("_")},
+        "ressurser": {r["id"]: {"tittel": r["tittel"], "ut": r["ut"], "type": r["type"]} for r in ressurser if r["id"]},
+    }
+    tekst = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    return f'<script type="application/json" id="katalog">{tekst}</script>'
+
+
 def kompetansemaal_html(km: dict, koblinger: dict, ressurser: list[dict], rot: str) -> str:
     ut = []
     titler = {r["id"]: r for r in ressurser}
@@ -535,6 +546,7 @@ def bygg_alt() -> dict[str, bytes]:
                             f'Last ned elevark (PDF)</a> <a class="elevark-tex" href="{rot}elevark/{s["id"]}.tex" download>'
                             f'LaTeX-kilde til eget bruk</a></p>'),
             "{{kompetansemaal}}": kompetansemaal_html(km, koblinger, ressurser, rot),
+            "{{katalog}}": katalog(km, koblinger, ressurser) if "{{katalog}}" in innhold else "",
             "{{tavlestyring}}": TAVLESTYRING,
             "{{rot}}": rot,
         }

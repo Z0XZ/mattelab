@@ -1,9 +1,10 @@
 // mattelab.no – felles hjelp for øvingene: tilfeldige tall, tolking av svar og tilbakemelding.
 
-import { tex } from "./utforsker.js";
+import { tex, medFormler } from "./utforsker.js";
 import { tall } from "./felles.js";
+import { lagTilfeldigFra } from "./tilfeldig.js";
 
-export { tex };
+export { tex, medFormler, lagTilfeldigFra };
 
 /**
  * Tilfeldige tall som kan gjentas. Med ?frø=123 i adressen får alle samme oppgaver,
@@ -11,20 +12,7 @@ export { tex };
  */
 export function lagTilfeldig() {
   const p = new URLSearchParams(location.search).get("frø") ?? new URLSearchParams(location.search).get("fro");
-  let s = p !== null && /^\d+$/.test(p) ? Number(p) : Math.floor(Math.random() * 2 ** 31);
-  const neste = () => {
-    // mulberry32
-    s = (s + 0x6d2b79f5) | 0;
-    let t = s;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-  return {
-    tall: neste,
-    heltall: (a, b) => a + Math.floor(neste() * (b - a + 1)),
-    velg: (liste) => liste[Math.floor(neste() * liste.length)],
-  };
+  return lagTilfeldigFra(p !== null && /^\d+$/.test(p) ? Number(p) : Math.floor(Math.random() * 2 ** 31));
 }
 
 /**
