@@ -22,7 +22,28 @@ export function tilHtml(tekst) {
 const BOKSTAVER = "abcdefghijklmnopqrstuvwxyz";
 const PLASS = { ingen: 0, litt: 1, mye: 2 };
 
-/** Topp på arket: tittel, navnelinje og ingress. */
+/**
+ * Del oppgavene i en blokk i grupper. Oppgaver med samme instruks og kort form blir én gruppe
+ * (deloppgaver a, b, c …) når blokken er «samlet». Andre oppgaver blir grupper med én oppgave.
+ * Gir [{ instruks, oppgaver, samlet }] i den rekkefølgen gruppene først dukker opp.
+ */
+export function grupper(b) {
+  const instruks = (o) => o.instruks || b.typeDef.felles || null;
+  if (!b.samlet) return b.oppgaver.map((o) => ({ instruks: null, oppgaver: [o], samlet: false }));
+  const ut = [], etter = new Map();
+  for (const o of b.oppgaver) {
+    const i = o.kort ? instruks(o) : null;
+    if (i && etter.has(i)) { etter.get(i).oppgaver.push(o); continue; }
+    const g = { instruks: i, oppgaver: [o], samlet: !!i };
+    if (i) etter.set(i, g);
+    ut.push(g);
+  }
+  // En gruppe med bare én oppgave vises som vanlig oppgave
+  for (const g of ut) if (g.oppgaver.length === 1) g.samlet = false;
+  return ut;
+}
+
+/** Topp på arket: navnelinje, tittel og ingress. */
 function hode(oppsett, navn, tittel = oppsett.tittel) {
   return `<header class="ark-hode">`
     + (navn ? `<p class="ark-navn"><span>Navn:</span><span class="ark-linje"></span><span>Klasse:</span><span class="ark-linje ark-linje-kort"></span><span>Dato:</span><span class="ark-linje ark-linje-kort"></span></p>` : "")
@@ -34,7 +55,7 @@ function hode(oppsett, navn, tittel = oppsett.tittel) {
 const plass = (o, faktor) => (faktor ? `<div class="ark-plass" style="--plass: ${(o.plass || 2) * faktor}" aria-hidden="true"></div>` : "");
 
 /**
- * Oppgavene med fortløpende nummer. Blokker med «samlet» blir én oppgave med deloppgaver.
+ * Oppgavene med fortløpende nummer. Grupper blir én oppgave med deloppgaver.
  * Gir { html, fasit } der fasit er en liste med { nr, deler: [{ bokstav, o }] }.
  */
 function oppgaveliste(hefte, { plass: p = "litt", kolonner = 2, overskrifter = false } = {}) {
@@ -43,15 +64,15 @@ function oppgaveliste(hefte, { plass: p = "litt", kolonner = 2, overskrifter = f
   let nr = 0;
   for (const b of hefte.blokker) {
     if (overskrifter) ut.push(`<li class="ark-overskrift"><h3>${esc(b.typeDef.tittel)}</h3></li>`);
-    if (b.samlet && b.typeDef.felles && b.oppgaver.length > 1) {
+    for (const g of grupper(b)) {
       nr++;
-      const deler = b.oppgaver.map((o, i) => `<li><span class="ark-bokstav">${BOKSTAVER[i]})</span><div class="ark-tekst">${tilHtml(o.kort || o.tekst)}</div>${plass(o, faktor)}</li>`);
-      ut.push(`<li class="ark-oppgave"><span class="ark-nr">${nr}</span><div class="ark-innhold"><p>${tilHtml(b.typeDef.felles)}</p>`
-        + `<ol class="ark-deler" style="--kol: ${kolonner}">${deler.join("")}</ol></div></li>`);
-      fasit.push({ nr, deler: b.oppgaver.map((o, i) => ({ bokstav: BOKSTAVER[i], o })) });
-    } else {
-      for (const o of b.oppgaver) {
-        nr++;
+      if (g.samlet) {
+        const deler = g.oppgaver.map((o, i) => `<li><span class="ark-bokstav">${BOKSTAVER[i]})</span><div class="ark-tekst">${tilHtml(o.kort)}</div>${plass(o, faktor)}</li>`);
+        ut.push(`<li class="ark-oppgave"><span class="ark-nr">${nr}</span><div class="ark-innhold"><p>${tilHtml(g.instruks)}</p>`
+          + `<ol class="ark-deler" style="--kol: ${kolonner}">${deler.join("")}</ol></div></li>`);
+        fasit.push({ nr, deler: g.oppgaver.map((o, i) => ({ bokstav: BOKSTAVER[i], o })) });
+      } else {
+        const o = g.oppgaver[0];
         ut.push(`<li class="ark-oppgave"><span class="ark-nr">${nr}</span><div class="ark-innhold"><div class="ark-tekst">${tilHtml(o.tekst)}</div>${plass(o, faktor)}</div></li>`);
         fasit.push({ nr, deler: [{ bokstav: "", o }] });
       }
@@ -139,5 +160,60 @@ const lapper = {
   },
 };
 
+/**
+ * Sprintark: mange korte oppgaver tett i kolonner, med svarlinje og en rute for antall riktige.
+ * Elevene gjør så mange de rekker på kort tid. Med flere ark får hvert ark nye tall,
+ * så samme ferdighet kan øves én gang om dagen og telles opp etterpå.
+ */
+const sprint = {
+  id: "sprint",
+  tittel: "Sprintark",
+  beskrivelse: "Korte oppgaver tett i kolonner, til å gjøre så mange som mulig på kort tid. Flere ark gir nye tall på hvert.",
+  innstillinger: [
+    { id: "ark", type: "valg", tittel: "Antall ark", standard: 1, valg: [
+      { verdi: 1, tekst: "1" }, { verdi: 2, tekst: "2" }, { verdi: 3, tekst: "3" }, { verdi: 5, tekst: "5 (en uke)" }, { verdi: 10, tekst: "10" },
+    ] },
+    { id: "minutter", type: "valg", tittel: "Tid", standard: 2, valg: [
+      { verdi: 1, tekst: "1 minutt" }, { verdi: 2, tekst: "2 minutter" }, { verdi: 3, tekst: "3 minutter" }, { verdi: 5, tekst: "5 minutter" },
+    ] },
+    { id: "kolonner", type: "valg", tittel: "Kolonner", standard: 3, valg: [
+      { verdi: 2, tekst: "2" }, { verdi: 3, tekst: "3" }, { verdi: 4, tekst: "4" },
+    ] },
+    { id: "fasit", type: "avpaa", tittel: "Fasit på egen side bak", standard: true },
+  ],
+  vis({ oppsett, valg, lag }) {
+    if (!oppsett.blokker.length) return tom;
+    const arkene = [], fasiter = [];
+    for (let i = 0; i < valg.ark; i++) {
+      const hefte = lag(i);
+      const deler = [], svar = [];
+      let nr = 0;
+      for (const b of hefte.blokker) {
+        // På sprintark samles alltid oppgaver med samme instruks
+        for (const g of grupper({ ...b, samlet: true })) {
+          const kort = g.instruks && g.oppgaver[0].kort;
+          const punkter = g.oppgaver.map((o) => {
+            nr++;
+            svar.push(`<li><span class="ark-nr">${nr}</span><span>${tilHtml(o.svar)}</span></li>`);
+            return `<li class="${kort ? "" : "sprint-lang"}"><span class="ark-nr">${nr}</span><span class="sprint-oppgave">${tilHtml(kort ? o.kort : o.tekst)}</span><span class="sprint-svar" aria-hidden="true"></span></li>`;
+          });
+          deler.push((g.instruks ? `<p class="sprint-instruks">${tilHtml(g.instruks)}</p>` : "") + `<ol class="sprint-liste" style="--kol: ${valg.kolonner}">${punkter.join("")}</ol>`);
+        }
+      }
+      const merke = valg.ark > 1 ? ` <span class="lapp-kode">Ark ${i + 1}</span>` : "";
+      arkene.push(`<article class="ark ark-sprint"><header class="ark-hode sprint-hode">`
+        + `<p class="ark-navn"><span>Navn:</span><span class="ark-linje"></span><span>Dato:</span><span class="ark-linje ark-linje-kort"></span></p>`
+        + `<div class="sprint-topp"><h2 class="ark-tittel">${esc(oppsett.tittel || "Sprint")}${merke}</h2>`
+        + `<p class="sprint-tid">Tid: ${valg.minutter} min</p><p class="sprint-poeng">Riktige: <span class="ark-linje ark-linje-kort"></span> av ${nr}</p></div>`
+        + (oppsett.ingress ? `<p class="ark-ingress">${tilHtml(oppsett.ingress)}</p>` : "")
+        + `</header>${deler.join("")}</article>`);
+      fasiter.push(`<section class="lapp-fasit"><h3>${valg.ark > 1 ? `Ark ${i + 1}` : "Svar"}</h3><ol class="sprint-fasit">${svar.join("")}</ol></section>`);
+    }
+    let ut = arkene.join("");
+    if (valg.fasit) ut += `<article class="ark ark-fasit"><header class="ark-hode"><h2 class="ark-tittel">Fasit: ${esc(oppsett.tittel || "Sprint")}</h2></header><div class="sprint-fasiter">${fasiter.join("")}</div></article>`;
+    return ut;
+  },
+};
+
 /** Alle visningene, i den rekkefølgen de vises i menyen. */
-export const VISNINGER = { arbeidsark, lapper };
+export const VISNINGER = { arbeidsark, lapper, sprint };

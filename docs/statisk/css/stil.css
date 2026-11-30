@@ -898,3 +898,29 @@ html.tavle .tavle-sporsmal { font-size: clamp(1.7rem, 3.8vw, 2.7rem); }
   .ark-tekst { overflow: visible; }
   .lapper { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Oppgavegeneratoren: temaknapper og sprintark */
+.gen-temavalg { display: flex; flex-wrap: wrap; gap: .25rem; margin-bottom: .5rem; }
+.gen-temavalg .filter-knapp { padding: .15rem .55rem; font-size: .8125rem; }
+.sprint-hode { margin-bottom: .6rem; }
+.sprint-topp { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1.5rem; }
+.sprint-topp .ark-tittel { flex: 1 1 auto; }
+.sprint-tid, .sprint-poeng { margin: 0; display: flex; align-items: flex-end; gap: .4rem; font-weight: 600; }
+.sprint-poeng .ark-linje { flex: 0 0 3rem; }
+.sprint-instruks { margin: .8rem 0 .3rem; font-weight: 600; break-after: avoid; }
+.sprint-liste { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--kol, 3), minmax(0, 1fr)); gap: .15rem 1.25rem; }
+@media screen and (max-width: 600px) { .sprint-liste { grid-template-columns: minmax(0, 1fr); } }
+.sprint-liste > li { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .2rem .4rem; min-height: 2.1em; padding: .15rem 0; break-inside: avoid; min-width: 0; }
+.sprint-liste > li.sprint-lang { grid-column: 1 / -1; }
+.sprint-liste .ark-nr { flex: none; min-width: 1.6rem; font-size: .9em; }
+.sprint-oppgave { flex: 0 1 auto; min-width: 0; }
+.sprint-oppgave .katex { white-space: nowrap; }
+/* Svarlinja flytter seg til neste linje når oppgaven er for lang */
+.sprint-svar { flex: 1 0 3rem; min-width: 3rem; border-bottom: 1px solid #8a8f9c; margin-bottom: .3em; }
+.sprint-liste > li.sprint-lang .sprint-svar { flex-basis: 6rem; }
+.sprint-fasiter { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); gap: 1rem 1.5rem; }
+.sprint-fasit { list-style: none; margin: .3rem 0 0; padding: 0; display: grid; gap: .15rem; font-size: .9em; }
+.sprint-fasit li { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr); break-inside: avoid; }
+.sprint-fasiter > :only-child { grid-column: 1 / -1; }
+.sprint-fasiter > :only-child .sprint-fasit { display: block; columns: 3 12rem; column-gap: 1.5rem; }
+.sprint-fasiter > :only-child .sprint-fasit li { margin-bottom: .15rem; }

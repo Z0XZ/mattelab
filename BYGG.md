@@ -129,7 +129,9 @@ Siden `oppgavegenerator.html` (kilde i `kilde/sider/`) setter sammen arbeidsark 
 
 - `statisk/js/oppgavetyper/` har én modul per oppgavetype. Den lager oppgaver, svar og løsningsforslag som tekst med formler i `$…$`. Øvingene bruker de samme modulene. Formatet er forklart øverst i `statisk/js/oppgavegenerator/typer.js`. En ny type legges til i lista der.
 - `statisk/js/oppgavegenerator/hefte.js` gjør oppsettet om til oppgaver. Hver blokk har sitt eget frø, så samme oppsett gir alltid de samme oppgavene. Oppsettet står i adressen som `?h=…`.
-- `statisk/js/oppgavegenerator/visninger.js` har visningene (arbeidsark, exit-lapper). En ny visning legges til i `VISNINGER`.
+- `statisk/js/oppgavegenerator/visninger.js` har visningene (arbeidsark, exit-lapper, sprintark). En ny visning legges til i `VISNINGER`.
+- Oppgaver med samme `instruks` og en kort form (`kort`) samles til én oppgave med deloppgaver a), b), c) når typen har `samles: true`. Sprintarket samler dem alltid.
+- Felles hjelp for TeX og polynomer ligger i `statisk/js/oppgavetyper/hjelp.js`.
 - PDF lages med nettleserens utskrift (`@page hefte` i `stil.css`).
 - Kompetansemålene til en oppgavetype hentes fra koblingene i `data/koblinger.json` til øvingen (`ovelse:`) og de andre ressursene (`ressurser:`) typen hører til.
 - `?type=derivasjonsregler` åpner generatoren med den oppgavetypen lagt til.

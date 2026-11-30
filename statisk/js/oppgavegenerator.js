@@ -25,6 +25,8 @@ if (rot) {
   const katalog = JSON.parse($("katalog")?.textContent || "{}");
   let oppsett = lesStart();
   let fag = gjeldendeFag() || "";
+  let tema = hent("oppgavegenerator-tema", "") || "";
+  const temanavn = Object.fromEntries((katalog.temaer || []).map((t) => [t.id, t.navn]));
   let teller = 0; // unike id-er til skjemafeltene
   const apne = new Set(oppsett.blokker.length ? [oppsett.blokker[oppsett.blokker.length - 1]] : []);
 
@@ -106,9 +108,14 @@ if (rot) {
       + `</details>`;
   }
 
+  /** Typene for faget, og knapper for temaene de hører til. Typelista viser bare valgt tema. */
   function visTyper() {
     for (const k of rot.querySelectorAll("[data-fagfilter]")) k.setAttribute("aria-pressed", String(k.dataset.fagfilter === fag));
-    const synlige = TYPER.filter((t) => !fag || t.fag.includes(fag));
+    const forFag = TYPER.filter((t) => !fag || t.fag.includes(fag));
+    const temaer = (katalog.temaer || []).map((t) => t.id).filter((id) => forFag.some((t) => t.tema[0] === id));
+    if (!temaer.includes(tema)) tema = temaer[0] || "";
+    $("gen-temavalg").innerHTML = temaer.map((id) => `<button type="button" class="filter-knapp" data-temafilter="${esc(id)}" aria-pressed="${id === tema}">${esc(temanavn[id] || id)}</button>`).join("");
+    const synlige = forFag.filter((t) => t.tema[0] === tema);
     $("gen-typer").innerHTML = synlige.map((t) =>
       `<li><button type="button" class="gen-type" data-legg-til="${esc(t.id)}" aria-label="Legg til ${esc(t.tittel)}" title="${esc(t.beskrivelse)}">`
       + `<span class="gen-pluss" aria-hidden="true">+</span><span class="gen-type-navn">${esc(t.tittel)}</span>${fagMerker(t.fag)}</button></li>`).join("")
@@ -118,6 +125,8 @@ if (rot) {
   rot.addEventListener("click", (e) => {
     const f = e.target.closest("[data-fagfilter]");
     if (f) { fag = f.dataset.fagfilter; visTyper(); return; }
+    const t = e.target.closest("[data-temafilter]");
+    if (t) { tema = t.dataset.temafilter; lagre("oppgavegenerator-tema", tema); visTyper(); return; }
     const ny = e.target.closest("[data-legg-til]");
     if (ny) {
       if (oppsett.blokker.length >= MAKS_BLOKKER) { annonser(`Heftet kan ha høyst ${MAKS_BLOKKER} blokker.`, 50); return; }
@@ -187,7 +196,7 @@ if (rot) {
       for (const def of type.innstillinger || []) {
         felt.appendChild(kontroll(def, b.innst[def.id], (v) => { b.innst[def.id] = v; endret(); }, type.tittel));
       }
-      if (type.felles) {
+      if (type.felles || type.samles) {
         felt.appendChild(kontroll({ type: "avpaa", tittel: "Som deloppgaver a), b), c) …" }, b.samlet, (v) => { b.samlet = v; endret(); }));
       }
       felt.insertAdjacentHTML("beforeend", omType(type));

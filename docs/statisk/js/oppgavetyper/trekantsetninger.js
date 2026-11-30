@@ -1,0 +1,119 @@
+// Oppgavetype: arealsetningen, sinussetningen og cosinussetningen.
+// Sidene a, b og c står overfor vinklene A, B og C. Svarene rundes av til én desimal.
+// Hver oppgave lager hele trekanten, og kontroller() sjekker den med koordinater.
+
+import { tex, texDes } from "./hjelp.js";
+
+const VARIANTER = [
+  { verdi: "areal", tekst: "Arealsetningen" },
+  { verdi: "sinusSide", tekst: "Sinussetningen: finn en side" },
+  { verdi: "sinusVinkel", tekst: "Sinussetningen: finn en vinkel" },
+  { verdi: "cosinusSide", tekst: "Cosinussetningen: finn en side" },
+  { verdi: "cosinusVinkel", tekst: "Cosinussetningen: finn en vinkel" },
+];
+
+const RAD = Math.PI / 180;
+const grad = (v) => `${v}^\\circ`;
+
+/** Hele trekanten fra to sider og vinkelen mellom (a, b, C). */
+function fraSAS(a, b, C) {
+  const c = Math.sqrt(a * a + b * b - 2 * a * b * Math.cos(C * RAD));
+  const A = Math.acos((b * b + c * c - a * a) / (2 * b * c)) / RAD;
+  return { a, b, c, A, B: 180 - A - C, C };
+}
+
+export function lagOppgave(variant, r) {
+  const o = { variant };
+  if (variant === "areal" || variant === "cosinusSide") {
+    o.t = fraSAS(r.heltall(3, 12), r.heltall(3, 12), r.heltall(20, 140));
+    o.fasit = variant === "areal" ? 0.5 * o.t.a * o.t.b * Math.sin(o.t.C * RAD) : o.t.c;
+  } else if (variant === "cosinusVinkel") {
+    let a, b, c;
+    do { a = r.heltall(3, 12); b = r.heltall(3, 12); c = r.heltall(3, 12); } while (a + b <= c + 1 || a + c <= b + 1 || b + c <= a + 1);
+    const C = Math.acos((a * a + b * b - c * c) / (2 * a * b)) / RAD;
+    o.t = fraSAS(a, b, C);
+    o.fasit = C;
+  } else if (variant === "sinusSide") {
+    let A, B;
+    do { A = r.heltall(25, 110); B = r.heltall(25, 110); } while (A + B > 160);
+    const a = r.heltall(4, 15);
+    const b = (a * Math.sin(B * RAD)) / Math.sin(A * RAD);
+    o.t = fraSAS(a, b, 180 - A - B);
+    o.A = A; o.B = B;
+    o.fasit = b;
+  } else {
+    // a > b gir én løsning (B < A)
+    const A = r.heltall(30, 80);
+    let a, b;
+    do { a = r.heltall(5, 15); b = r.heltall(3, 14); } while (b >= a);
+    const B = Math.asin((b * Math.sin(A * RAD)) / a) / RAD;
+    o.t = fraSAS(a, b, 180 - A - B);
+    o.A = A;
+    o.fasit = B;
+  }
+  return o;
+}
+
+export function tekster(o) {
+  const t = o.t, d = (x) => texDes(x, 1);
+  const intro = "I trekanten $ABC$ er";
+  switch (o.variant) {
+    case "areal": return {
+      tekst: `${intro} $a = ${t.a}$, $b = ${t.b}$ og $C = ${grad(t.C)}$. Finn arealet.`,
+      svar: tex(`T \\approx ${d(o.fasit)}`),
+      losning: [tex(`T = \\tfrac{1}{2} a b \\sin C = \\tfrac{1}{2} \\cdot ${t.a} \\cdot ${t.b} \\cdot \\sin ${grad(t.C)} \\approx ${d(o.fasit)}`)],
+    };
+    case "cosinusSide": return {
+      tekst: `${intro} $a = ${t.a}$, $b = ${t.b}$ og $C = ${grad(t.C)}$. Finn $c$.`,
+      svar: tex(`c \\approx ${d(o.fasit)}`),
+      losning: [tex(`c^2 = a^2 + b^2 - 2ab \\cos C = ${t.a * t.a} + ${t.b * t.b} - ${2 * t.a * t.b} \\cos ${grad(t.C)}`), tex(`c \\approx ${d(o.fasit)}`)],
+    };
+    case "cosinusVinkel": return {
+      tekst: `${intro} $a = ${t.a}$, $b = ${t.b}$ og $c = ${Math.round(t.c)}$. Finn vinkel $C$.`,
+      svar: tex(`C \\approx ${grad(d(o.fasit))}`),
+      losning: [tex(`\\cos C = \\dfrac{a^2 + b^2 - c^2}{2ab} = \\dfrac{${t.a * t.a} + ${t.b * t.b} - ${Math.round(t.c) ** 2}}{${2 * t.a * t.b}}`), tex(`C \\approx ${grad(d(o.fasit))}`)],
+    };
+    case "sinusSide": return {
+      tekst: `${intro} $a = ${t.a}$, $A = ${grad(o.A)}$ og $B = ${grad(o.B)}$. Finn $b$.`,
+      svar: tex(`b \\approx ${d(o.fasit)}`),
+      losning: [tex(`\\dfrac{b}{\\sin B} = \\dfrac{a}{\\sin A}`), tex(`b = \\dfrac{${t.a} \\cdot \\sin ${grad(o.B)}}{\\sin ${grad(o.A)}} \\approx ${d(o.fasit)}`)],
+    };
+    default: return {
+      tekst: `${intro} $a = ${t.a}$, $b = ${t.b}$ og $A = ${grad(o.A)}$. Finn vinkel $B$.`,
+      svar: tex(`B \\approx ${grad(d(o.fasit))}`),
+      losning: [tex(`\\sin B = \\dfrac{b \\sin A}{a} = \\dfrac{${t.b} \\cdot \\sin ${grad(o.A)}}{${t.a}}`), tex(`B \\approx ${grad(d(o.fasit))}`), "Siden $b < a$, er $B < A$, så det finnes bare én løsning."],
+    };
+  }
+}
+
+export default {
+  id: "trekantsetninger",
+  tittel: "Areal-, sinus- og cosinussetningen",
+  beskrivelse: "Finn areal, sider og vinkler i vilkårlige trekanter med arealsetningen, sinussetningen og cosinussetningen.",
+  fag: ["1T"],
+  tema: ["trigonometri"],
+  ressurser: ["trekant"],
+  innstillinger: [
+    { id: "varianter", type: "flervalg", tittel: "Oppgaver", valg: VARIANTER, standard: ["areal", "sinusSide", "cosinusSide"] },
+  ],
+  lag(r, innst) {
+    const o = lagOppgave(r.velg(innst.varianter), r);
+    return { ...tekster(o), plass: 3, data: o };
+  },
+  kontroller({ data: o }) {
+    // Plasser trekanten: C i origo, A på x-aksen (CA = b), B i vinkel C fra x-aksen (CB = a)
+    const t = o.t, feil = [];
+    const A = [t.b, 0], B = [t.a * Math.cos(t.C * RAD), t.a * Math.sin(t.C * RAD)];
+    const c = Math.hypot(A[0] - B[0], A[1] - B[1]);
+    const vinkel = (P, Q, R) => { const u = [Q[0] - P[0], Q[1] - P[1]], v = [R[0] - P[0], R[1] - P[1]]; return Math.acos((u[0] * v[0] + u[1] * v[1]) / (Math.hypot(...u) * Math.hypot(...v))) / RAD; };
+    const mA = vinkel(A, B, [0, 0]), mB = vinkel(B, A, [0, 0]);
+    if (Math.abs(c - t.c) > 1e-6) feil.push("siden c stemmer ikke");
+    if (Math.abs(mA - t.A) > 1e-6 || Math.abs(mB - t.B) > 1e-6) feil.push("vinklene stemmer ikke");
+    const areal = Math.abs(A[0] * B[1] - A[1] * B[0]) / 2;
+    const ekte = { areal, cosinusSide: c, cosinusVinkel: t.C, sinusSide: t.b, sinusVinkel: mB }[o.variant];
+    if (Math.abs(ekte - o.fasit) > 1e-6) feil.push("svaret stemmer ikke med trekanten");
+    if (o.variant === "sinusSide" && (Math.abs(mA - o.A) > 1e-6 || Math.abs(mB - o.B) > 1e-6)) feil.push("de gitte vinklene stemmer ikke");
+    if (o.variant === "cosinusVinkel" && Math.abs(t.c - Math.round(t.c)) > 1e-9) feil.push("siden c er ikke et helt tall");
+    return feil;
+  },
+};

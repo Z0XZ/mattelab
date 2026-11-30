@@ -61,7 +61,7 @@ const heltall = (x, min, maks, standard) => {
 
 /** En ny blokk med en oppgavetype. */
 export function nyBlokk(type, fag = "") {
-  return { type: type.id, innst: standardInnst(type, fag), antall: type.felles ? 6 : 4, samlet: !!type.felles, fro: nyttFro() };
+  return { type: type.id, innst: standardInnst(type, fag), antall: type.felles || type.samles ? 6 : 4, samlet: !!(type.felles || type.samles), fro: nyttFro() };
 }
 
 /** Et tomt oppsett. */
@@ -91,7 +91,7 @@ export function rensOppsett(raa, visninger = {}) {
       type: type.id,
       innst: rensInnst(type, b.innst),
       antall: heltall(b.antall, 1, MAKS_ANTALL, 4),
-      samlet: !!type.felles && b.samlet !== false,
+      samlet: !!(type.felles || type.samles) && b.samlet !== false,
       fro: heltall(b.fro, 1, 2 ** 31 - 1, 1),
     });
   }

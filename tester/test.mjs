@@ -1617,20 +1617,23 @@ console.log("\n16. Oppgavegeneratoren: oppgavetyper, fasit, lenker og utskrift")
     }
     return ut;
   });
-  sjekk(Object.keys(kontrakt).length === 5, "oppgavegenerator: fem oppgavetyper", Object.keys(kontrakt).join(", "));
+  sjekk(Object.keys(kontrakt).length === 18, "oppgavegenerator: 18 oppgavetyper", Object.keys(kontrakt).join(", "));
   for (const [id, f] of Object.entries(kontrakt)) {
     sjekk(f.length === 0, `oppgavegenerator: ${id}, 1500 oppgaver med tilfeldige innstillinger: tekst, formler og fasit stemmer`, f.join(" | "));
   }
   // Fagfilteret og standardvalg for faget
   await side.click('[data-fagfilter="R1"]');
-  sjekk(await side.locator(".gen-type").count() === 3, "oppgavegenerator: R1 viser tre oppgavetyper");
+  sjekk(await side.locator("[data-temafilter]").count() === 2, "oppgavegenerator: R1 har oppgavetyper i to tema");
   await side.click('[data-fagfilter="1T"]');
-  sjekk(await side.locator(".gen-type").count() === 5, "oppgavegenerator: 1T viser fem oppgavetyper");
+  sjekk(await side.locator("[data-temafilter]").count() === 6, "oppgavegenerator: 1T har oppgavetyper i seks tema");
+  await side.click('[data-temafilter="derivasjon"]');
+  sjekk(await side.locator(".gen-type").count() === 3, "oppgavegenerator: temaet derivasjon i 1T har tre oppgavetyper");
   await side.click('[data-legg-til="derivasjonsregler"]');
   const regler1T = await side.evaluate(() => window.mattelabOppgavegenerator.oppsett().blokker[0].innst.regler);
   sjekk(JSON.stringify(regler1T) === '["polynom"]', "oppgavegenerator: derivasjonsregler lagt til for 1T har bare polynomer", JSON.stringify(regler1T));
   await side.click('[data-fagfilter=""]');
   await side.click('[data-legg-til="tangentlikning"]');
+  await side.click('[data-temafilter="algebra"]');
   await side.click('[data-legg-til="fullfor-kvadratet"]');
   await side.waitForTimeout(100);
   sjekk((await side.textContent("#gen-status")).includes("14 oppgaver") && await side.locator(".gen-blokk").count() === 3, "oppgavegenerator: 6 + 4 + 4 oppgaver i 3 blokker", await side.textContent("#gen-status"));
@@ -1675,6 +1678,15 @@ console.log("\n16. Oppgavegeneratoren: oppgavetyper, fasit, lenker og utskrift")
   await side.selectOption("#gen-visning-valg select >> nth=0", { label: "Løsningsforslag bak i heftet" });
   await side.waitForTimeout(100);
   sjekk((await side.textContent("#gen-ark .ark-fasit")).includes("Løsningsforslag"), "oppgavegenerator: løsningsforslag bak i heftet");
+  // Sprintark: fem ark med nye tall, svarlinjer og rute for antall riktige
+  await side.selectOption("#gen-visning", { label: "Sprintark" });
+  await side.waitForTimeout(100);
+  await side.selectOption("#gen-visning-valg select >> nth=0", { label: "5 (en uke)" });
+  await side.waitForTimeout(150);
+  const sprintark = await side.$$eval("#gen-ark .ark-sprint", (l) => l.map((x) => x.querySelector(".sprint-liste").innerHTML));
+  sjekk(sprintark.length === 5 && new Set(sprintark).size === 5, "oppgavegenerator: 5 sprintark med ulike tall", String(sprintark.length));
+  sjekk((await side.textContent("#gen-ark .sprint-poeng")).includes("av"), "oppgavegenerator: sprintarket har rute for antall riktige");
+  sjekk(await side.locator("#gen-ark .sprint-svar").count() === await side.locator("#gen-ark .sprint-fasit li").count(), "oppgavegenerator: én svarlinje og ett fasitsvar per sprintoppgave");
   // Exit-lapper med ulike tall
   await side.selectOption("#gen-visning", { label: "Exit-lapper" });
   await side.waitForTimeout(100);

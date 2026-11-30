@@ -9,14 +9,16 @@
 //     ovelse: "tangentlikning",              // valgfri: øvingen med de samme oppgavene
 //     ressurser: ["rasjonale-funksjoner"],   // valgfri: andre ressurser (utforskere, opplegg). Kompetansemålene
 //                                            // hentes fra koblingene til øvingen og ressursene i data/koblinger.json
-//     felles: "Deriver funksjonene.",        // valgfri: gir valget «som deloppgaver a), b), c)»
+//     felles: "Deriver funksjonene.",        // valgfri: felles instruks for alle oppgavene av typen
+//     samles: true,                          // valgfri: oppgaver med samme instruks kan bli deloppgaver a), b), c)
 //     innstillinger: [                       // gir skjemaet i generatoren av seg selv
 //       { id, type: "flervalg", tittel, valg: [{ verdi, tekst, fag? }], standard: [...] },
 //       { id, type: "valg",     tittel, valg: [{ verdi, tekst }], standard },
 //       { id, type: "avpaa",    tittel, standard: true },
 //     ],
 //     lag(r, innst) {                        // ren funksjon. Samme frø gir samme oppgave
-//       return { tekst, kort?, svar, losning?: [...], plass?: 1–5, data };
+//       return { tekst, instruks?, kort?, svar, losning?: [...], plass?: 1–5, data };
+//       // tekst: hele oppgaven. instruks + kort: «Faktoriser.» + «$x^2 - 9$», til deloppgaver og sprintark
 //     },
 //     kontroller(oppgave) { return []; },    // for testene: liste med feil i fasiten
 //   };
@@ -25,13 +27,32 @@
 // Da kan samme oppgave bli arbeidsark, lapper, tavlevisning eller LaTeX uten endringer.
 // Legg så modulen til i lista under.
 
-import derivasjonsregler from "../oppgavetyper/derivasjonsregler.js";
-import tangentlikning from "../oppgavetyper/tangentlikning.js";
-import stigningstall from "../oppgavetyper/stigningstall.js";
+import kvadratsetningene from "../oppgavetyper/kvadratsetningene.js";
+import faktorisering from "../oppgavetyper/faktorisering.js";
+import potensregler from "../oppgavetyper/potensregler.js";
+import rasjonaleUttrykk from "../oppgavetyper/rasjonale-uttrykk.js";
+import polynomdivisjon from "../oppgavetyper/polynomdivisjon.js";
 import fullforKvadratet from "../oppgavetyper/fullfor-kvadratet.js";
+import lineaereLikninger from "../oppgavetyper/lineaere-likninger.js";
+import andregradslikninger from "../oppgavetyper/andregradslikninger.js";
+import likningssett from "../oppgavetyper/likningssett.js";
+import andregradsulikheter from "../oppgavetyper/andregradsulikheter.js";
+import stigningstall from "../oppgavetyper/stigningstall.js";
+import andregradsfunksjoner from "../oppgavetyper/andregradsfunksjoner.js";
 import rasjonale from "../oppgavetyper/rasjonale-funksjoner.js";
+import vekstfart from "../oppgavetyper/vekstfart.js";
+import tangentlikning from "../oppgavetyper/tangentlikning.js";
+import derivasjonsregler from "../oppgavetyper/derivasjonsregler.js";
+import trigonometri from "../oppgavetyper/trigonometri.js";
+import trekantsetninger from "../oppgavetyper/trekantsetninger.js";
 
-/** Alle oppgavetypene, i den rekkefølgen de vises i generatoren. */
-export const TYPER = [stigningstall, fullforKvadratet, rasjonale, tangentlikning, derivasjonsregler];
+/** Alle oppgavetypene, omtrent i den rekkefølgen temaene kommer i 1T. I generatoren grupperes de etter første tema. */
+export const TYPER = [
+  kvadratsetningene, faktorisering, potensregler, rasjonaleUttrykk, polynomdivisjon, fullforKvadratet,
+  lineaereLikninger, andregradslikninger, likningssett, andregradsulikheter,
+  stigningstall, andregradsfunksjoner, rasjonale,
+  vekstfart, tangentlikning, derivasjonsregler,
+  trigonometri, trekantsetninger,
+];
 
 export const finnType = (id) => TYPER.find((t) => t.id === id) || null;
