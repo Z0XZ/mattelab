@@ -131,6 +131,6 @@ Siden `oppgavegenerator.html` (kilde i `kilde/sider/`) setter sammen arbeidsark 
 - `statisk/js/oppgavegenerator/hefte.js` gjør oppsettet om til oppgaver. Hver blokk har sitt eget frø, så samme oppsett gir alltid de samme oppgavene. Oppsettet står i adressen som `?h=…`.
 - `statisk/js/oppgavegenerator/visninger.js` har visningene (arbeidsark, exit-lapper). En ny visning legges til i `VISNINGER`.
 - PDF lages med nettleserens utskrift (`@page hefte` i `stil.css`).
-- Kompetansemålene til en oppgavetype hentes fra koblingene til øvingen den hører til (`ovelse:`) i `data/koblinger.json`.
+- Kompetansemålene til en oppgavetype hentes fra koblingene i `data/koblinger.json` til øvingen (`ovelse:`) og de andre ressursene (`ressurser:`) typen hører til.
 - `?type=derivasjonsregler` åpner generatoren med den oppgavetypen lagt til.
 - Testene (seksjon 16) lager 1500 oppgaver per type med tilfeldige innstillinger og sjekker tekst, formler og fasit.

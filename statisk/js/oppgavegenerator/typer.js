@@ -6,8 +6,9 @@
 //     id: "tangentlikning",                  // fast. Brukes i lenker, så den må aldri endres
 //     tittel, beskrivelse,
 //     fag: ["1T", "R1"], tema: ["derivasjon"],   // id-er fra data/temaer.json
-//     ovelse: "tangentlikning",              // valgfri: øvingen med samme oppgaver. Kompetansemålene
-//                                            // hentes fra koblingene til denne i data/koblinger.json
+//     ovelse: "tangentlikning",              // valgfri: øvingen med de samme oppgavene
+//     ressurser: ["rasjonale-funksjoner"],   // valgfri: andre ressurser (utforskere, opplegg). Kompetansemålene
+//                                            // hentes fra koblingene til øvingen og ressursene i data/koblinger.json
 //     felles: "Deriver funksjonene.",        // valgfri: gir valget «som deloppgaver a), b), c)»
 //     innstillinger: [                       // gir skjemaet i generatoren av seg selv
 //       { id, type: "flervalg", tittel, valg: [{ verdi, tekst, fag? }], standard: [...] },
@@ -28,8 +29,9 @@ import derivasjonsregler from "../oppgavetyper/derivasjonsregler.js";
 import tangentlikning from "../oppgavetyper/tangentlikning.js";
 import stigningstall from "../oppgavetyper/stigningstall.js";
 import fullforKvadratet from "../oppgavetyper/fullfor-kvadratet.js";
+import rasjonale from "../oppgavetyper/rasjonale-funksjoner.js";
 
 /** Alle oppgavetypene, i den rekkefølgen de vises i generatoren. */
-export const TYPER = [stigningstall, fullforKvadratet, tangentlikning, derivasjonsregler];
+export const TYPER = [stigningstall, fullforKvadratet, rasjonale, tangentlikning, derivasjonsregler];
 
 export const finnType = (id) => TYPER.find((t) => t.id === id) || null;

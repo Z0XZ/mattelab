@@ -1598,7 +1598,9 @@ console.log("\n16. Oppgavegeneratoren: oppgavetyper, fasit, lenker og utskrift")
         const tekster = [o.tekst, o.svar, o.kort || "", ...(o.losning || [])];
         if (typeof o.tekst !== "string" || typeof o.svar !== "string" || !o.tekst || !o.svar) { feil.push("mangler tekst eller svar"); break; }
         const alt = tekster.join(" ");
-        if (/undefined|NaN|null|\[object/.test(alt)) { feil.push("ugyldig tekst: " + alt.slice(0, 120)); break; }
+        // «null» er et norsk ord (nullpunkt), så det sjekkes bare inne i formlene
+        const formler = (alt.match(/\$[^$]+\$/g) || []).join(" ");
+        if (/undefined|NaN|\[object/.test(alt) || /null/.test(formler)) { feil.push("ugyldig tekst: " + alt.slice(0, 120)); break; }
         if ((alt.match(/\$/g) || []).length % 2) { feil.push("ulikt antall $: " + alt.slice(0, 120)); break; }
         if (n < 300) {
           const html = tekster.map(tilHtml).join("");
@@ -1615,15 +1617,15 @@ console.log("\n16. Oppgavegeneratoren: oppgavetyper, fasit, lenker og utskrift")
     }
     return ut;
   });
-  sjekk(Object.keys(kontrakt).length === 4, "oppgavegenerator: fire oppgavetyper", Object.keys(kontrakt).join(", "));
+  sjekk(Object.keys(kontrakt).length === 5, "oppgavegenerator: fem oppgavetyper", Object.keys(kontrakt).join(", "));
   for (const [id, f] of Object.entries(kontrakt)) {
     sjekk(f.length === 0, `oppgavegenerator: ${id}, 1500 oppgaver med tilfeldige innstillinger: tekst, formler og fasit stemmer`, f.join(" | "));
   }
   // Fagfilteret og standardvalg for faget
   await side.click('[data-fagfilter="R1"]');
-  sjekk(await side.locator(".gen-type").count() === 2, "oppgavegenerator: R1 viser to oppgavetyper");
+  sjekk(await side.locator(".gen-type").count() === 3, "oppgavegenerator: R1 viser tre oppgavetyper");
   await side.click('[data-fagfilter="1T"]');
-  sjekk(await side.locator(".gen-type").count() === 4, "oppgavegenerator: 1T viser fire oppgavetyper");
+  sjekk(await side.locator(".gen-type").count() === 5, "oppgavegenerator: 1T viser fem oppgavetyper");
   await side.click('[data-legg-til="derivasjonsregler"]');
   const regler1T = await side.evaluate(() => window.mattelabOppgavegenerator.oppsett().blokker[0].innst.regler);
   sjekk(JSON.stringify(regler1T) === '["polynom"]', "oppgavegenerator: derivasjonsregler lagt til for 1T har bare polynomer", JSON.stringify(regler1T));
@@ -1631,11 +1633,17 @@ console.log("\n16. Oppgavegeneratoren: oppgavetyper, fasit, lenker og utskrift")
   await side.click('[data-legg-til="tangentlikning"]');
   await side.click('[data-legg-til="fullfor-kvadratet"]');
   await side.waitForTimeout(100);
-  sjekk((await side.textContent("#gen-status")).includes("14 oppgaver i 3 blokker"), "oppgavegenerator: 6 + 4 + 4 oppgaver i 3 blokker", await side.textContent("#gen-status"));
+  sjekk((await side.textContent("#gen-status")).includes("14 oppgaver") && await side.locator(".gen-blokk").count() === 3, "oppgavegenerator: 6 + 4 + 4 oppgaver i 3 blokker", await side.textContent("#gen-status"));
   sjekk(await side.locator("#gen-ark .ark-arbeidsark > .ark-oppgaver > .ark-oppgave").count() === 9, "oppgavegenerator: derivasjon som én oppgave med deloppgaver, i alt 9 nummererte oppgaver");
   sjekk(await side.locator("#gen-ark .ark-fasitliste > li").count() === 9, "oppgavegenerator: fasiten har 9 oppgaver");
   sjekk(await side.locator("#gen-ark .katex-error").count() === 0, "oppgavegenerator: ingen feil i formlene");
-  // Endre antall og nivå
+  // Bare den nye blokken er åpen, og fokus står på overskriften dens
+  const apne = await side.$$eval(".gen-blokk", (l) => l.map((b) => b.classList.contains("apen")));
+  sjekk(JSON.stringify(apne) === "[false,false,true]", "oppgavegenerator: bare den nyeste blokken er åpen", JSON.stringify(apne));
+  sjekk(await side.evaluate(() => document.activeElement.closest(".gen-blokk") === document.querySelectorAll(".gen-blokk")[2]), "oppgavegenerator: fokus går til den nye blokken");
+  // Endre antall og nivå (blokk 2 må åpnes først)
+  await side.locator(".gen-blokk").nth(1).locator('[data-handling="tittel"]').click();
+  sjekk(await side.locator(".gen-blokk").nth(1).locator('[data-handling="tittel"]').getAttribute("aria-expanded") === "true", "oppgavegenerator: en lukket blokk kan åpnes");
   await side.locator(".gen-blokk").nth(1).locator('input[type=number]').fill("2");
   await side.locator(".gen-blokk").nth(1).getByLabel("Finn punktet med gitt stigningstall").check();
   await side.waitForTimeout(100);
@@ -1654,7 +1662,10 @@ console.log("\n16. Oppgavegeneratoren: oppgavetyper, fasit, lenker og utskrift")
   await side.locator(".gen-blokk").nth(0).getByRole("button", { name: /Flytt .* ned/ }).click();
   const rekke = await side.evaluate(() => window.mattelabOppgavegenerator.oppsett().blokker.map((b) => b.type).join(","));
   sjekk(rekke === "tangentlikning,derivasjonsregler,fullfor-kvadratet", "oppgavegenerator: blokker kan flyttes", rekke);
-  sjekk(await side.evaluate(() => document.activeElement.textContent) === "Flytt ned", "oppgavegenerator: fokus følger blokken som ble flyttet");
+  sjekk(/Flytt .* ned/.test(await side.evaluate(() => document.activeElement.getAttribute("aria-label"))), "oppgavegenerator: fokus følger blokken som ble flyttet");
+  await side.locator(".gen-blokk").nth(0).getByRole("button", { name: /Flere oppgaver/ }).click();
+  await side.waitForTimeout(100);
+  sjekk((await side.textContent("#gen-status")).includes("13 oppgaver"), "oppgavegenerator: pluss-knappen gir én oppgave til", await side.textContent("#gen-status"));
   await side.locator(".gen-blokk").nth(2).getByRole("button", { name: /Fjern/ }).click();
   sjekk(await side.locator(".gen-blokk").count() === 2, "oppgavegenerator: blokker kan fjernes");
   // Fasit av og på, og løsningsforslag

@@ -4,6 +4,10 @@
 // adressefeltet (?h=…), så en lenke gir nøyaktig det samme heftet igjen. Siste oppsett huskes
 // også i nettleseren. PDF lages med «Skriv ut» → «Lagre som PDF».
 //
+// Oppsettet på siden: et smalt panel til venstre (oppgavetyper øverst, blokkene i heftet under)
+// og forhåndsvisningen til høyre med en verktøylinje for utforming og utskrift. Bare én blokk er
+// åpen om gangen når en ny legges til, så innstillingene står rett under typelista.
+//
 // Motoren ligger i oppgavegenerator/hefte.js, oppgavetypene i oppgavegenerator/typer.js
 // og visningene (arbeidsark, exit-lapper) i oppgavegenerator/visninger.js.
 
@@ -14,6 +18,7 @@ import { VISNINGER, tilHtml } from "./oppgavegenerator/visninger.js";
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const LAGRING = "oppgavegenerator";
+const TYPENAVN = { ovelse: "Øving", utforsker: "Utforsker", opplegg: "Undervisningsopplegg", kortsett: "Kortsett", tavle: "Tavleoppgaver" };
 
 const rot = $("gen");
 if (rot) {
@@ -21,6 +26,7 @@ if (rot) {
   let oppsett = lesStart();
   let fag = gjeldendeFag() || "";
   let teller = 0; // unike id-er til skjemafeltene
+  const apne = new Set(oppsett.blokker.length ? [oppsett.blokker[oppsett.blokker.length - 1]] : []);
 
   // ---------------------------------------------------------------- start
   function lesStart() {
@@ -39,16 +45,18 @@ if (rot) {
   const valgFor = (id) => rensInnst(VISNINGER[id], oppsett.valg[id] || {});
 
   // ---------------------------------------------------------------- skjemafelt fra skjema
-  /** Lag et skjemafelt for en innstilling. vedEndring(nyVerdi) kalles ved endring. */
+  /**
+   * Lag et skjemafelt for en innstilling. vedEndring(nyVerdi) kalles ved endring.
+   * Flervalg og av/på blir små knapper (avkrysningsbokser under), valg blir en nedtrekksliste.
+   */
   function kontroll(def, verdi, vedEndring, navn = "") {
     const id = `gen-f${++teller}`;
-    const etikett = navn ? `${def.tittel} (${navn})` : def.tittel;
     const el = document.createElement("div");
     el.className = `gen-felt gen-${def.type}`;
     if (def.type === "flervalg") {
-      el.innerHTML = `<fieldset><legend>${esc(def.tittel)}</legend>` + def.valg.map((v, i) =>
-        `<label><input type="checkbox" data-i="${i}"${verdi.includes(v.verdi) ? " checked" : ""}> ${esc(v.tekst)}`
-        + (v.fag ? ` <span class="gen-fag">${esc(v.fag.join(", "))}</span>` : "") + `</label>`).join("") + `</fieldset>`;
+      el.innerHTML = `<fieldset><legend>${esc(def.tittel)}</legend><div class="gen-chips">` + def.valg.map((v, i) =>
+        `<label class="gen-chip"><input type="checkbox" data-i="${i}"${verdi.includes(v.verdi) ? " checked" : ""}><span>${esc(v.tekst)}`
+        + (v.fag && v.fag.length === 1 ? ` <span class="gen-fag">${esc(v.fag[0])}</span>` : "") + `</span></label>`).join("") + `</div></fieldset>`;
       el.addEventListener("change", (e) => {
         const valgt = def.valg.filter((_, i) => el.querySelector(`[data-i="${i}"]`).checked).map((v) => v.verdi);
         if (!valgt.length) {
@@ -60,23 +68,26 @@ if (rot) {
         vedEndring(valgt);
       });
     } else if (def.type === "valg") {
-      el.innerHTML = `<label for="${id}">${esc(def.tittel)}</label><select id="${id}"${navn ? ` aria-label="${esc(etikett)}"` : ""}>`
+      el.innerHTML = `<label for="${id}">${esc(def.tittel)}</label><select id="${id}"${navn ? ` aria-label="${esc(`${def.tittel} (${navn})`)}"` : ""}>`
         + def.valg.map((v, i) => `<option value="${i}"${v.verdi === verdi ? " selected" : ""}>${esc(v.tekst)}</option>`).join("") + `</select>`;
       el.querySelector("select").addEventListener("change", (e) => vedEndring(def.valg[Number(e.target.value)].verdi));
     } else if (def.type === "avpaa") {
-      el.innerHTML = `<label><input type="checkbox"${verdi ? " checked" : ""}> ${esc(def.tittel)}</label>`;
+      el.innerHTML = `<label class="gen-chip"><input type="checkbox"${verdi ? " checked" : ""}><span>${esc(def.tittel)}</span></label>`;
       el.querySelector("input").addEventListener("change", (e) => vedEndring(e.target.checked));
     }
     return el;
   }
 
   // ---------------------------------------------------------------- oppgavetypene
-  /** Kompetansemålene til en type: målene i koblinger.json der øvingen til typen er koblet. */
+  /** Ressursene til en type (øvingen først), med kompetansemålene fra koblingene til dem. */
+  function ressurserFor(type) {
+    return [type.ovelse, ...(type.ressurser || [])].filter((id) => id && katalog.ressurser?.[id]);
+  }
   function maalFor(type) {
-    const ut = [];
+    const ids = ressurserFor(type), ut = [];
     for (const [f, k] of Object.entries(katalog.koblinger || {})) {
-      for (const [nr, ids] of Object.entries(k)) {
-        if (type.ovelse && ids.includes(type.ovelse) && katalog.maal?.[f]) ut.push({ fag: f, nr: Number(nr), tekst: katalog.maal[f].maal[nr - 1] });
+      for (const [nr, liste] of Object.entries(k)) {
+        if (ids.some((id) => liste.includes(id)) && katalog.maal?.[f]) ut.push({ fag: f, nr: Number(nr), tekst: katalog.maal[f].maal[nr - 1] });
       }
     }
     return ut.sort((a, b) => a.fag.localeCompare(b.fag) || a.nr - b.nr);
@@ -84,20 +95,24 @@ if (rot) {
 
   const fagMerker = (liste) => `<span class="fag-merker">${liste.map((f) => `<span class="fag-merke ${f === "1T" ? "t1" : f === "R1" ? "r1" : ""}">${esc(f)}</span>`).join("")}</span>`;
 
+  /** Kompetansemål og lenker til ressursene, til bunnen av en åpen blokk. */
+  function omType(type) {
+    const maal = maalFor(type), ids = ressurserFor(type);
+    if (!maal.length && !ids.length) return "";
+    return `<details class="gen-maal"><summary>Kompetansemål og ressurser</summary>`
+      + (maal.length ? `<ul>${maal.map((m) => `<li><span class="maal-nr">${esc(m.fag)}, mål ${m.nr}</span> «${esc(m.tekst)}»</li>`).join("")}</ul>`
+        + `<p class="maal-kilde">Sitert fra læreplanene til Utdanningsdirektoratet. Koblingen til målene er lærerens egen vurdering.</p>` : "")
+      + (ids.length ? `<p>${ids.map((id) => { const r = katalog.ressurser[id]; return `${esc(TYPENAVN[r.type] || "Ressurs")}: <a href="${esc(r.ut)}">${esc(r.tittel)}</a>`; }).join("<br>")}</p>` : "")
+      + `</details>`;
+  }
+
   function visTyper() {
     for (const k of rot.querySelectorAll("[data-fagfilter]")) k.setAttribute("aria-pressed", String(k.dataset.fagfilter === fag));
     const synlige = TYPER.filter((t) => !fag || t.fag.includes(fag));
-    $("gen-typer").innerHTML = synlige.map((t) => {
-      const maal = maalFor(t);
-      const ovelse = t.ovelse && katalog.ressurser?.[t.ovelse];
-      return `<li class="gen-type"><div class="gen-type-tekst"><h3>${esc(t.tittel)} ${fagMerker(t.fag)}</h3><p>${esc(t.beskrivelse)}</p>`
-        + (maal.length || ovelse ? `<details class="gen-maal"><summary>Kompetansemål og øving</summary>`
-          + (maal.length ? `<ul>${maal.map((m) => `<li><span class="maal-nr">${esc(m.fag)}, mål ${m.nr}</span> «${esc(m.tekst)}»</li>`).join("")}</ul>`
-            + `<p class="maal-kilde">Sitert fra læreplanene til Utdanningsdirektoratet. Koblingen til målene er lærerens egen vurdering.</p>` : "")
-          + (ovelse ? `<p>Øving på skjermen med de samme oppgavene: <a href="${esc(ovelse.ut)}">${esc(ovelse.tittel)}</a></p>` : "")
-          + `</details>` : "")
-        + `</div><button type="button" class="knapp liten" data-legg-til="${esc(t.id)}" aria-label="Legg til ${esc(t.tittel)}">Legg til</button></li>`;
-    }).join("") || `<li class="merknad">Ingen oppgavetyper for ${esc(fag)} ennå.</li>`;
+    $("gen-typer").innerHTML = synlige.map((t) =>
+      `<li><button type="button" class="gen-type" data-legg-til="${esc(t.id)}" aria-label="Legg til ${esc(t.tittel)}" title="${esc(t.beskrivelse)}">`
+      + `<span class="gen-pluss" aria-hidden="true">+</span><span class="gen-type-navn">${esc(t.tittel)}</span>${fagMerker(t.fag)}</button></li>`).join("")
+      || `<li class="merknad">Ingen oppgavetyper for ${esc(fag)} ennå.</li>`;
   }
 
   rot.addEventListener("click", (e) => {
@@ -107,53 +122,92 @@ if (rot) {
     if (ny) {
       if (oppsett.blokker.length >= MAKS_BLOKKER) { annonser(`Heftet kan ha høyst ${MAKS_BLOKKER} blokker.`, 50); return; }
       const type = finnType(ny.dataset.leggTil);
-      oppsett.blokker.push(nyBlokk(type, fag));
-      visBlokker();
+      const b = nyBlokk(type, fag);
+      oppsett.blokker.push(b);
+      // Bare den nye blokken er åpen, så innstillingene står rett under typelista
+      apne.clear();
+      apne.add(b);
+      visBlokker({ blokk: oppsett.blokker.length - 1, knapp: "tittel" });
       oppdater();
       annonser(`La til ${type.tittel}. Heftet har nå ${oppsett.blokker.length} ${oppsett.blokker.length === 1 ? "blokk" : "blokker"}.`, 50);
     }
   });
 
   // ---------------------------------------------------------------- blokkene i heftet
+  /** Kort sammendrag av en blokk: «6 oppgaver · Polynomer, Kjerneregelen». */
+  function sammendrag(b) {
+    const type = finnType(b.type);
+    const valgt = (type.innstillinger || []).filter((d) => d.type === "flervalg")
+      .flatMap((d) => d.valg.filter((v) => b.innst[d.id].includes(v.verdi)).map((v) => v.tekst));
+    return `${b.antall} ${b.antall === 1 ? "oppgave" : "oppgaver"}${valgt.length ? " · " + valgt.join(", ") : ""}`;
+  }
+
+  const IKON = {
+    nye: '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/>',
+    opp: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+    ned: '<path d="M12 5v14M6 13l6 6 6-6"/>',
+    fjern: '<path d="M6 6l12 12M18 6L6 18"/>',
+  };
+  const ikonknapp = (h, tekst, av = false) => `<button type="button" class="gen-ikon" data-handling="${h}" aria-label="${esc(tekst)}" title="${esc(tekst)}"${av ? " disabled" : ""}>`
+    + `<svg viewBox="0 0 24 24" aria-hidden="true">${IKON[h]}</svg></button>`;
+
   function visBlokker(fokus = null) {
     const liste = $("gen-blokker");
     liste.innerHTML = "";
     $("gen-blokker-tom").hidden = oppsett.blokker.length > 0;
+    for (const b of [...apne]) if (!oppsett.blokker.includes(b)) apne.delete(b);
     oppsett.blokker.forEach((b, i) => {
       const type = finnType(b.type);
+      const t = esc(type.tittel);
+      const apen = apne.has(b);
+      const kropp = `gen-b${++teller}`;
       const li = document.createElement("li");
-      li.className = "gen-blokk";
-      li.innerHTML = `<div class="gen-blokk-topp"><h3 tabindex="-1"><span class="gen-blokk-nr">${i + 1}.</span> ${esc(type.tittel)}</h3>${fagMerker(type.fag)}</div>`
-        + `<div class="gen-blokk-felt"></div>`
-        + `<div class="knapperad gen-blokk-knapper">`
-        + `<button type="button" class="knapp lys liten" data-handling="nye" aria-label="Nye tall i ${esc(type.tittel)}">Nye tall</button>`
-        + `<button type="button" class="knapp lys liten" data-handling="opp" aria-label="Flytt ${esc(type.tittel)} opp"${i === 0 ? " disabled" : ""}>Flytt opp</button>`
-        + `<button type="button" class="knapp lys liten" data-handling="ned" aria-label="Flytt ${esc(type.tittel)} ned"${i === oppsett.blokker.length - 1 ? " disabled" : ""}>Flytt ned</button>`
-        + `<button type="button" class="knapp lys liten" data-handling="fjern" aria-label="Fjern ${esc(type.tittel)}">Fjern</button></div>`;
+      li.className = "gen-blokk" + (apen ? " apen" : "");
+      li.innerHTML = `<div class="gen-blokk-topp">`
+        + `<button type="button" class="gen-blokk-tittel" data-handling="tittel" aria-expanded="${apen}" aria-controls="${kropp}">`
+        + `<span class="gen-pil" aria-hidden="true"></span><span class="gen-blokk-navn"><span class="gen-blokk-nr">${i + 1}</span> ${t}</span>`
+        + `<span class="gen-blokk-sammendrag">${esc(sammendrag(b))}</span></button>`
+        + `<div class="gen-antall" role="group" aria-label="Antall oppgaver i ${t}">`
+        + `<button type="button" class="gen-ikon" data-handling="faerre" aria-label="Færre oppgaver i ${t}" title="Færre">−</button>`
+        + `<input type="number" min="1" max="${MAKS_ANTALL}" step="1" value="${b.antall}" inputmode="numeric" aria-label="Antall oppgaver i ${t}">`
+        + `<button type="button" class="gen-ikon" data-handling="flere" aria-label="Flere oppgaver i ${t}" title="Flere">+</button></div>`
+        + `<div class="gen-ikoner">${ikonknapp("nye", `Nye tall i ${type.tittel}`)}${ikonknapp("opp", `Flytt ${type.tittel} opp`, i === 0)}`
+        + `${ikonknapp("ned", `Flytt ${type.tittel} ned`, i === oppsett.blokker.length - 1)}${ikonknapp("fjern", `Fjern ${type.tittel}`)}</div>`
+        + `</div><div class="gen-blokk-felt" id="${kropp}"${apen ? "" : " hidden"}></div>`;
       const felt = li.querySelector(".gen-blokk-felt");
-      const antallId = `gen-f${++teller}`;
-      const antall = document.createElement("div");
-      antall.className = "gen-felt gen-antall";
-      antall.innerHTML = `<label for="${antallId}">Antall oppgaver</label><input id="${antallId}" type="number" min="1" max="${MAKS_ANTALL}" step="1" value="${b.antall}" inputmode="numeric">`;
-      antall.querySelector("input").addEventListener("input", (e) => {
-        const n = Math.round(Number(e.target.value));
-        if (n >= 1 && n <= MAKS_ANTALL) { b.antall = n; oppdater(); }
+      const sum = li.querySelector(".gen-blokk-sammendrag");
+      const antall = li.querySelector(".gen-antall input");
+      const endret = () => { sum.textContent = sammendrag(b); oppdater(); };
+      const settAntall = (n) => { b.antall = Math.min(MAKS_ANTALL, Math.max(1, n)); antall.value = b.antall; endret(); };
+      antall.addEventListener("input", () => {
+        const n = Math.round(Number(antall.value));
+        if (n >= 1 && n <= MAKS_ANTALL) { b.antall = n; endret(); }
       });
-      felt.appendChild(antall);
+      antall.addEventListener("change", () => settAntall(Math.round(Number(antall.value)) || b.antall));
       for (const def of type.innstillinger || []) {
-        felt.appendChild(kontroll(def, b.innst[def.id], (v) => { b.innst[def.id] = v; oppdater(); }, type.tittel));
+        felt.appendChild(kontroll(def, b.innst[def.id], (v) => { b.innst[def.id] = v; endret(); }, type.tittel));
       }
       if (type.felles) {
-        felt.appendChild(kontroll({ type: "avpaa", tittel: "Som deloppgaver a), b), c) …" }, b.samlet, (v) => { b.samlet = v; oppdater(); }));
+        felt.appendChild(kontroll({ type: "avpaa", tittel: "Som deloppgaver a), b), c) …" }, b.samlet, (v) => { b.samlet = v; endret(); }));
       }
-      li.querySelector(".gen-blokk-knapper").addEventListener("click", (e) => {
+      felt.insertAdjacentHTML("beforeend", omType(type));
+      li.querySelector(".gen-blokk-topp").addEventListener("click", (e) => {
         const h = e.target.closest("[data-handling]")?.dataset.handling;
         if (!h) return;
         const n = oppsett.blokker.indexOf(b);
+        if (h === "tittel") {
+          const ny = !apne.has(b);
+          if (ny) apne.add(b); else apne.delete(b);
+          li.classList.toggle("apen", ny);
+          felt.hidden = !ny;
+          e.target.closest("button").setAttribute("aria-expanded", String(ny));
+          return;
+        }
+        if (h === "faerre" || h === "flere") { settAntall(b.antall + (h === "flere" ? 1 : -1)); return; }
         if (h === "nye") { b.fro = nyttFro(); oppdater(); annonser(`Nye tall i ${type.tittel}.`, 50); return; }
         if (h === "fjern") {
           oppsett.blokker.splice(n, 1);
-          visBlokker(oppsett.blokker.length ? Math.min(n, oppsett.blokker.length - 1) : "typer");
+          visBlokker(oppsett.blokker.length ? { blokk: Math.min(n, oppsett.blokker.length - 1), knapp: "tittel" } : "typer");
           annonser(`Fjernet ${type.tittel}.`, 50);
         } else {
           const m = h === "opp" ? n - 1 : n + 1;
@@ -165,13 +219,14 @@ if (rot) {
       });
       liste.appendChild(li);
     });
-    // Behold fokus etter flytting og fjerning
+    // Behold fokus etter at lista er tegnet på nytt
     if (fokus === "typer") $("gen-typer-tittel").focus();
-    else if (typeof fokus === "number") liste.children[fokus]?.querySelector("h3").focus();
     else if (fokus && typeof fokus === "object") {
       const li = liste.children[fokus.blokk];
       const knapp = li?.querySelector(`[data-handling="${fokus.knapp}"]`);
-      (knapp && !knapp.disabled ? knapp : li?.querySelector("h3"))?.focus();
+      const mal = knapp && !knapp.disabled ? knapp : li?.querySelector('[data-handling="tittel"]');
+      mal?.focus({ preventScroll: true });
+      li?.scrollIntoView({ block: "nearest" });
     }
   }
 
@@ -180,7 +235,7 @@ if (rot) {
     const velger = $("gen-visning");
     velger.innerHTML = Object.values(VISNINGER).map((v) => `<option value="${v.id}"${v.id === oppsett.visning ? " selected" : ""}>${esc(v.tittel)}</option>`).join("");
     const vis = VISNINGER[oppsett.visning];
-    $("gen-visning-tekst").textContent = vis.beskrivelse;
+    velger.title = vis.beskrivelse;
     const boks = $("gen-visning-valg");
     boks.innerHTML = "";
     const valg = valgFor(vis.id);
@@ -207,11 +262,11 @@ if (rot) {
     let antall = 0;
     const lag = (variant) => { const h = lagHefte(oppsett, variant); antall = h.antall; return h; };
     $("gen-ark").innerHTML = vis.vis({ oppsett, valg: valgFor(vis.id), lag });
-    $("gen-ark").classList.toggle("tom", !oppsett.blokker.length);
     const tom = !oppsett.blokker.length;
+    $("gen-ark").classList.toggle("tom", tom);
     $("gen-skriv-ut").disabled = tom;
     $("gen-kopier").disabled = tom;
-    $("gen-status").textContent = tom ? "Heftet er tomt." : `${antall} ${antall === 1 ? "oppgave" : "oppgaver"} i ${oppsett.blokker.length} ${oppsett.blokker.length === 1 ? "blokk" : "blokker"}.`;
+    $("gen-status").textContent = tom ? "" : `${antall} ${antall === 1 ? "oppgave" : "oppgaver"}`;
     const kode = tilLenke(oppsett);
     const p = new URLSearchParams(location.search);
     p.delete("type");
@@ -247,6 +302,12 @@ if (rot) {
     oppsett = { ...tomtOppsett(), tittel, ingress, visning, valg };
     visBlokker("typer");
     oppdater();
+  });
+  const flere = $("gen-flere");
+  flere.addEventListener("click", () => {
+    const apen = flere.getAttribute("aria-expanded") !== "true";
+    flere.setAttribute("aria-expanded", String(apen));
+    $("gen-flere-valg").hidden = !apen;
   });
 
   visTyper();
