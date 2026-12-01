@@ -138,6 +138,8 @@ export default {
     if (o.niva === 4) svar += `, og $f(${o.X}) = ${texBrok(o.fX)}$ ${o.situasjon.y}`;
     return { tekst: oppgavetekst(o), svar, losning: losning(o), plass: o.niva === 4 ? 4 : 3, data: o };
   },
+  sprint: [1, 2, 3],
+  fasit: ({ data: o }) => (o.niva === 4 ? null : { type: "uttrykk", f: (v) => o.a * v.x + o.b, form: "utvidet", tekst: texLinje(o.a, o.b) }),
   kontroller({ data: o }) {
     const f = (x) => o.a * x + o.b, feil = [];
     if (Math.abs(f(o.x1) - o.y1) > 1e-9 || Math.abs(f(o.x2) - o.y2) > 1e-9) feil.push("punktene ligger ikke på linja");

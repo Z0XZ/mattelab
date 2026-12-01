@@ -54,6 +54,8 @@ export default {
       losning: [...o.losning, tex(o.svarTex)], plass: 3, data: o,
     };
   },
+  sprint: ["lineaert"],
+  fasit: ({ data: o }) => (o.variant === "lineaert" ? { type: "par", navn: ["x", "y"], verdier: [o.x, o.y], tekst: `x = ${o.x}, y = ${o.y}` } : null),
   kontroller({ data: o }) {
     if (o.variant === "lineaert") {
       return o.l.every(([a, b, e]) => a * o.x + b * o.y === e) ? [] : ["løsningen stemmer ikke"];

@@ -62,6 +62,9 @@ export default {
       svar: tex(o.svarTex), losning: o.losning, plass: 3, data: o,
     };
   },
+  sprint: ["andregrad", "utenRest"],
+  fasit: ({ data: o }) => (o.variant === "andregrad" || o.variant === "utenRest"
+    ? { type: "uttrykk", f: (v) => verdi(o.kvotient, v.x), form: "utvidet", tekst: texPoly(o.kvotient) } : null),
   kontroller({ data: o }) {
     if (o.variant === "faktoriser") {
       return verdi(o.p, o.gitt) === 0 && likeFunksjoner((x) => verdi(o.p, x), (x) => o.rotter.reduce((s, t) => s * (x - t), 1)) ? [] : ["faktoriseringen stemmer ikke"];

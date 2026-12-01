@@ -97,6 +97,8 @@ export default {
       data: o,
     };
   },
+  sprint: [1, 2, 3],
+  fasit: ({ data: o }) => (o.niva === 4 ? null : { type: "uttrykk", f: (v) => o.a * v.x + o.b, form: "utvidet", tekst: texLinje(o.a, o.b) }),
   kontroller({ data: o }) {
     const feil = [];
     if (o.a * o.x0 + o.b !== o.y0) feil.push("tangenten går ikke gjennom punktet");

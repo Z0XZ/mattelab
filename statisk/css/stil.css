@@ -924,3 +924,61 @@ html.tavle .tavle-sporsmal { font-size: clamp(1.7rem, 3.8vw, 2.7rem); }
 .sprint-fasiter > :only-child { grid-column: 1 / -1; }
 .sprint-fasiter > :only-child .sprint-fasit { display: block; columns: 3 12rem; column-gap: 1.5rem; }
 .sprint-fasiter > :only-child .sprint-fasit li { margin-bottom: .15rem; }
+
+/* ---------------------------------------------------------------- Sprint på skjermen */
+.sp { margin-top: 1.25rem; max-width: 52rem; }
+.sp-oppsett, .sp-okt, .sp-resultat { padding: clamp(1rem, 3vw, 1.5rem); background: var(--flate); border: 1px solid var(--rute-sterk); border-radius: 6px; }
+.sp h2 { font-size: 1.2rem; margin: 0 0 .75rem; }
+.sp-fra-lenke { margin: 0 0 .75rem; padding: .6rem .8rem; background: var(--papir); border-left: 3px solid var(--m1); border-radius: 4px; }
+.sp-antall { display: inline-grid; place-items: center; min-width: 1.2rem; height: 1.2rem; margin-left: .2rem; font-size: .75rem; color: var(--knapp-tekst); background: var(--blekk); border-radius: 999px; }
+.filter-knapp[aria-pressed="true"] .sp-antall { color: var(--blekk); background: var(--knapp-tekst); }
+.sp-typer { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; gap: .5rem; }
+.sp-type { display: grid; gap: .4rem; }
+.sp-type-valg > span { font-size: .9375rem; font-weight: 600; padding: .3rem .7rem; }
+.sp-varianter { padding-left: 1.25rem; }
+.sp-start-rad { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem 1rem; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--rute); }
+.sp-start-rad .gen-felt { margin: 0; }
+.sp-valgt { margin: 0; flex: 1 1 14rem; color: var(--dempet); font-size: .9375rem; }
+.sp-historikk { margin-top: 1.25rem; }
+
+.sp-topp { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+.sp-klokke { font-family: var(--mono); font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sp-klokke.snart { color: var(--m2); }
+.sp-teller { flex: 1; font-size: 1.1rem; color: var(--dempet); }
+.sp-kort { padding: clamp(1rem, 3vw, 1.5rem); background: var(--papir); border: 1px solid var(--rute-sterk); border-radius: 6px; }
+.sp-instruks { margin: 0 0 .25rem; font-weight: 600; color: var(--dempet); min-height: 1.5em; }
+.sp-oppgave { font-size: 1.6rem; min-height: 3.2rem; overflow-x: auto; overflow-y: hidden; }
+.sp-oppgave.lang { font-size: 1.15rem; }
+.sp-nedtelling { display: block; font-size: 3rem; font-weight: 700; text-align: center; }
+.sp-skjema { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.sp-svar { flex: 1 1 14rem; min-width: 0; padding: .55rem .7rem; font: inherit; font-size: 1.25rem; color: var(--blekk); background: var(--flate); border: 2px solid var(--rute-sterk); border-radius: 5px; }
+.sp-svar:focus { outline: none; border-color: var(--m1); }
+.sp-forhand { min-height: 1.6em; margin: .5rem 0 0; font-size: 1.15rem; color: var(--dempet); overflow-x: auto; overflow-y: hidden; }
+.sp-melding { margin: .25rem 0 0; min-height: 1.4em; color: var(--m2); font-weight: 600; }
+.sp-melding:empty { min-height: 0; }
+.sp-hjelp { margin: .25rem 0 0; font-size: .875rem; color: var(--dempet); }
+.sp-forrige { margin: .75rem 0 0; min-height: 1.6em; }
+.sp-forrige.riktig strong { color: var(--m1); }
+
+.sp-resultat-tekst { font-size: 1.15rem; margin: 0 0 1rem; }
+.sp-stat { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin: 0 0 1rem; }
+.sp-stat div { padding: .6rem .8rem; background: var(--papir); border: 1px solid var(--rute); border-radius: 6px; }
+.sp-stat dt { font-size: .8125rem; color: var(--dempet); }
+.sp-stat dd { margin: 0; font-size: 1.9rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sp-graf-tittel { font-size: 1rem; margin: 0 0 .4rem; }
+.sp-graf-tittel span { font-weight: 400; color: var(--dempet); }
+.sp-graf { display: block; width: 100%; height: auto; max-height: 14rem; }
+.sp-rute { stroke: var(--rute); stroke-width: 1; }
+.sp-akse { font: 12px var(--sans); fill: var(--dempet); }
+.sp-linje { fill: none; stroke: var(--m1); stroke-width: 2; stroke-linejoin: round; }
+.sp-merke { fill: var(--m1); stroke: var(--flate); stroke-width: 2; }
+.sp-treff { fill: transparent; }
+.sp-punkt:hover .sp-merke, .sp-punkt:focus .sp-merke { r: 6.5; }
+.sp-punkt:focus { outline: none; }
+.sp-punkt:focus-visible .sp-treff { stroke: var(--m1); stroke-width: 1.5; }
+.sp-tabell { margin-top: .5rem; font-size: .9375rem; }
+.sp-tabell summary { cursor: pointer; color: var(--dempet); }
+.sp-feil { margin: .5rem 0 0; padding-left: 1.5rem; display: grid; gap: .6rem; }
+.sp-feil li { display: grid; gap: .1rem; }
+.sp-feil-svar, .sp-feil-fasit { font-size: .9375rem; color: var(--dempet); }
+.sp-feil-fasit { color: var(--blekk); }

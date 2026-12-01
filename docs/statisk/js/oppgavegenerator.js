@@ -283,6 +283,10 @@ if (rot) {
     const q = p.toString();
     history.replaceState(null, "", location.pathname + (q ? "?" + q : "") + location.hash);
     lagre(LAGRING, kode);
+    // Lenke til sprintøkten med de samme ferdighetene og tiden fra sprintarket
+    const sprint = $("gen-sprint");
+    sprint.href = sprint.getAttribute("href").split("?")[0] + (tom ? "" : `?h=${kode}&min=${valgFor("sprint").minutter}`);
+    sprint.toggleAttribute("aria-disabled", tom);
   }
 
   $("gen-skriv-ut").addEventListener("click", () => window.print());

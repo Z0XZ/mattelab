@@ -61,5 +61,7 @@ export default {
       losning: [o.losning, tex(`${polynom} = ${o.svarTex}`)], plass: 1, data: o,
     };
   },
+  sprint: true,
+  fasit: ({ data: o }) => ({ type: "uttrykk", f: (v) => o.f(v.x), form: "faktorisert", tekst: o.svarTex }),
   kontroller: ({ data: o }) => (likeFunksjoner((x) => verdi(o.p, x), o.f) ? [] : ["faktoriseringen stemmer ikke"]),
 };

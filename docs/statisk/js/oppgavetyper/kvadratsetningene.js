@@ -67,6 +67,12 @@ export default {
     }
     return { instruks: "Gang ut.", tekst: `Gang ut $${o.uttrykk}$.`, kort: tex(o.uttrykk), svar: tex(polynom), losning: [tex(`${o.uttrykk} = ${polynom}`)], plass: 1, data: o };
   },
+  sprint: true,
+  fasit({ data: o }) {
+    if (o.variant === "hode") return { type: "tall", verdier: [o.verdi], tekst: String(o.verdi) };
+    if (o.variant === "baklengs") return { type: "uttrykk", f: (v) => o.f(v.x), form: "faktorisert", tekst: o.uttrykk };
+    return { type: "uttrykk", f: (v) => verdi(o.p, v.x), form: "utvidet", tekst: texPoly(o.p) };
+  },
   kontroller({ data: o }) {
     if (o.variant === "hode") return o.verdi === o.kontroll ? [] : ["hoderegningen stemmer ikke"];
     return likeFunksjoner((x) => verdi(o.p, x), o.f) ? [] : ["polynomet stemmer ikke"];

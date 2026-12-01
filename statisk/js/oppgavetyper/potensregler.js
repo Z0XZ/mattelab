@@ -88,6 +88,11 @@ export default {
       losning: [o.losning], plass: 1, data: o,
     };
   },
+  sprint: true,
+  fasit({ data: o }) {
+    if (o.variant === "bokstaver") return { type: "uttrykk", variabler: ["a", "b"], f: (v) => o.f(v.a, v.b), form: "forenklet", tekst: o.svarTex };
+    return { type: "tall", verdier: [o.fasit], tekst: o.svarTex };
+  },
   kontroller({ data: o }) {
     if (o.variant === "bokstaver") {
       const [a, b] = [1.7, 0.6];

@@ -251,5 +251,7 @@ export default {
       data: o,
     };
   },
+  sprint: true,
+  fasit: ({ data: o }) => ({ type: "uttrykk", f: (v) => o.df(o.svar)(v.x), punkter: o.punkter, tekst: o.dftex }),
   kontroller: (oppgave) => kontroller(oppgave.data),
 };

@@ -70,6 +70,8 @@ export default {
     losning.push("Samle $x$-leddene på én side og tallene på den andre.", tex(`x = ${o.s}`));
     return { instruks: "Løs likningene.", tekst: `Løs likningen $${o.uttrykk}$.`, kort: tex(o.uttrykk), svar: tex(`x = ${o.s}`), losning, plass: 2, data: o };
   },
+  sprint: true,
+  fasit: ({ data: o }) => ({ type: "tall", verdier: [o.s], tekst: `x = ${o.s}` }),
   kontroller({ data: o }) {
     const feil = [];
     if (Math.abs(o.v(o.s) - o.h(o.s)) > 1e-9) feil.push("løsningen stemmer ikke");

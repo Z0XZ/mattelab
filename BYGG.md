@@ -136,3 +136,13 @@ Siden `oppgavegenerator.html` (kilde i `kilde/sider/`) setter sammen arbeidsark 
 - Kompetansemålene til en oppgavetype hentes fra koblingene i `data/koblinger.json` til øvingen (`ovelse:`) og de andre ressursene (`ressurser:`) typen hører til.
 - `?type=derivasjonsregler` åpner generatoren med den oppgavetypen lagt til.
 - Testene (seksjon 16) lager 1500 oppgaver per type med tilfeldige innstillinger og sjekker tekst, formler og fasit.
+
+## Sprint på skjermen
+
+Siden `sprint.html` (kilde i `kilde/sider/`) lar elevene gjøre så mange oppgaver de rekker på 1–5 minutter.
+
+- Oppgavene kommer fra oppgavetypene. En type er med når den har `sprint` (true eller en liste over varianter) og en funksjon `fasit(oppgave)` som gir svaret i et format som kan rettes. Se `statisk/js/sprint/retting.js`.
+- `statisk/js/sprint/uttrykk.js` tolker det elevene skriver (også TeX). Uttrykk rettes ved å sammenligne verdier i flere punkter, og formen sjekkes når oppgaven krever det (faktorisert, ganget ut, forenklet).
+- Resultatene lagres bare i elevens nettleser (`localStorage`), per oppsett av ferdigheter og tid.
+- Knappen «Sprint på skjerm» i oppgavegeneratoren lager lenken `sprint.html?h=…&min=…`.
+- Testene (seksjon 17) retter 400 oppgaver per type med fasiten og med et galt svar, prøver 40 typiske elevsvar og kjører en hel økt.

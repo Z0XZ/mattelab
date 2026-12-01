@@ -118,6 +118,14 @@ export default {
       losning: [...o.losning, svarTex(o)], plass: o.variant.startsWith("abc") || o.variant === "ingen" ? 3 : 2, data: o,
     };
   },
+  sprint: true,
+  fasit({ data: o }) {
+    if (o.variant === "ingen") return { type: "tall", verdier: [], ingen: true, flere: true, tekst: "ingen" };
+    if (o.rotter.some((x) => !Number.isInteger(x * 6))) {
+      return { type: "tall", verdier: o.rotter, desimaler: 2, flere: true, tekst: o.rotter.map((x) => texDes(x, 2)).join(" og ") };
+    }
+    return { type: "tall", verdier: o.rotter, flere: true, tekst: (o.eksaktListe || o.rotter.map(String)).map((s) => `x = ${s}`).join(" \\lor ") };
+  },
   kontroller({ data: o }) {
     const feil = [];
     for (const x of o.rotter) if (!nesten(verdi(o.p, x), 0, 1e-9) && Math.abs(verdi(o.p, x)) > 1e-9) feil.push(`x = ${x} er ikke en løsning`);

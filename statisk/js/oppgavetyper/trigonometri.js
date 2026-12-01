@@ -101,6 +101,11 @@ export default {
     const o = lagOppgave(r.velg(innst.varianter), r);
     return { ...tekster(o), data: o };
   },
+  sprint: true,
+  fasit({ data: o }) {
+    if (o.variant === "eksakt") return { type: "tall", verdier: [EKSAKT_TALL[o.fn][o.v]], tekst: EKSAKT[o.fn][o.v] };
+    return { type: "tall", verdier: [o.fasit], desimaler: 1, tekst: texDes(o.fasit, 1) };
+  },
   kontroller({ data: o }) {
     if (o.variant === "eksakt") {
       const ekte = Math[o.fn](o.v * RAD);

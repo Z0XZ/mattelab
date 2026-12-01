@@ -79,6 +79,8 @@ export default {
     const o = lagOppgave(r.velg(innst.varianter), r);
     return { ...tekster(o), plass: o.variant === "ball" ? 3 : 2, data: o };
   },
+  sprint: true,
+  fasit: ({ data: o }) => ({ type: "tall", verdier: [o.fasit], tekst: o.variant === "gjennomsnitt" ? texBrok(o.teller, o.nevner) : String(o.fasit) }),
   kontroller({ data: o }) {
     const h = 1e-6, f = (x) => verdi(o.p, x);
     if (o.variant === "gjennomsnitt") return Math.abs((f(o.x2) - f(o.x1)) / (o.x2 - o.x1) - o.fasit) < 1e-12 ? [] : ["gjennomsnittet stemmer ikke"];

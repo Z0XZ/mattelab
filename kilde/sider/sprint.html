@@ -1,0 +1,83 @@
+---
+tittel: Sprint
+beskrivelse: Gjør så mange oppgaver du rekker på 1 til 5 minutter. Svarene rettes med en gang, og fremgangen din vises som en graf.
+meny: varierende
+skript: sprint.js
+---
+<h1>Sprint</h1>
+<p class="ingress">Velg en eller flere ferdigheter og hvor lang tid du har. Gjør så mange oppgaver du rekker. Svarene rettes med en gang, og fremgangen din lagres i denne nettleseren.</p>
+
+{{katalog}}
+
+<div class="sp kun-js" id="sprint">
+  <section class="sp-oppsett" id="sp-oppsett" aria-labelledby="sp-oppsett-tittel">
+    <h2 id="sp-oppsett-tittel" tabindex="-1">Velg ferdigheter</h2>
+    <p class="sp-fra-lenke" id="sp-fra-lenke" hidden><strong id="sp-fra-lenke-navn"></strong>. Ferdighetene er valgt for deg. Trykk «Start» når du er klar.</p>
+    <div class="gen-temavalg" id="sp-temavalg" role="group" aria-label="Tema"></div>
+    <ul class="sp-typer" id="sp-typer"></ul>
+    <div class="sp-start-rad">
+      <div class="gen-felt"><label for="sp-tid">Tid</label>
+        <select id="sp-tid"><option value="1">1 minutt</option><option value="2">2 minutter</option><option value="3">3 minutter</option><option value="5">5 minutter</option></select>
+      </div>
+      <button type="button" class="knapp" id="sp-start">Start</button>
+      <p class="sp-valgt" id="sp-valgt" role="status"></p>
+    </div>
+    <div class="sp-historikk" id="sp-historikk"></div>
+  </section>
+
+  <section class="sp-okt" id="sp-okt" aria-labelledby="sp-okt-tittel" hidden>
+    <h2 id="sp-okt-tittel" class="visuelt-skjult">Sprint</h2>
+    <div class="sp-topp">
+      <span class="sp-klokke" id="sp-klokke" role="timer" aria-label="Tid igjen">2:00</span>
+      <span class="sp-teller" id="sp-teller">0 riktige</span>
+      <button type="button" class="knapp lys liten" id="sp-avbryt">Avslutt</button>
+    </div>
+    <div class="sp-kort">
+      <p class="sp-instruks" id="sp-instruks"></p>
+      <div class="sp-oppgave" id="sp-oppgave"></div>
+      <form class="sp-skjema" id="sp-skjema" autocomplete="off" hidden>
+        <label for="sp-svar" class="visuelt-skjult">Svar</label>
+        <input type="text" id="sp-svar" class="sp-svar" placeholder="Svar" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <button type="submit" class="knapp">Svar</button>
+        <button type="button" class="knapp lys" id="sp-hopp">Hopp over</button>
+      </form>
+      <p class="sp-forhand" id="sp-forhand" aria-hidden="true"></p>
+      <p class="sp-melding" id="sp-melding" role="alert"></p>
+      <p class="sp-hjelp" id="sp-hjelp"></p>
+    </div>
+    <p class="sp-forrige" id="sp-forrige" aria-live="polite"></p>
+  </section>
+
+  <section class="sp-resultat" id="sp-resultat" aria-labelledby="sp-resultat-tittel" hidden>
+    <h2 id="sp-resultat-tittel" tabindex="-1">Resultat</h2>
+    <p class="sp-resultat-tekst" id="sp-resultat-tekst"></p>
+    <dl class="sp-stat">
+      <div><dt>Riktige</dt><dd id="sp-stat-riktige"></dd></div>
+      <div><dt>Forsøkt</dt><dd id="sp-stat-forsokt"></dd></div>
+      <div><dt>Beste</dt><dd id="sp-stat-beste"></dd></div>
+    </dl>
+    <div class="knapperad">
+      <button type="button" class="knapp" id="sp-igjen">Prøv igjen</button>
+      <button type="button" class="knapp lys" id="sp-endre">Endre ferdigheter</button>
+    </div>
+    <div class="sp-historikk" id="sp-resultat-historikk"></div>
+    <div id="sp-feil-del">
+      <h3>Oppgaver du ikke fikk til</h3>
+      <ol class="sp-feil" id="sp-feil"></ol>
+    </div>
+  </section>
+</div>
+
+<div class="noscript-melding kun-uten-js">
+  <p><strong>Sprinten trenger JavaScript.</strong> Du kan skrive ut sprintark med fasit fra <a href="{{rot}}oppgavegenerator.html">oppgavegeneratoren</a>.</p>
+</div>
+
+<div class="tekst gen-om">
+<h2>Til læreren</h2>
+<ul>
+  <li>Lag et oppsett i <a href="{{rot}}oppgavegenerator.html">oppgavegeneratoren</a> og trykk «Sprint på skjerm». Lenken åpner sprinten med de samme ferdighetene, og du kan dele den med elevene.</li>
+  <li>Alle får nye tall hver gang. Resultatene lagres bare i elevens nettleser, aldri på en tjener. Elevene kan vise deg grafen eller skrive opp tallet.</li>
+  <li>Et svar som ikke kan leses, for eksempel med en parentes som mangler, gir en melding og teller ikke som feil. Elevene kan rette det og svare på nytt.</li>
+  <li>Uttrykk rettes ved å sammenligne verdier, så alle skrivemåter som er like, godtas. Når oppgaven er å faktorisere eller gange ut, må svaret også ha riktig form.</li>
+</ul>
+</div>

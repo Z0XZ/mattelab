@@ -100,6 +100,8 @@ export default {
     const o = lagOppgave(r.velg(innst.varianter), r);
     return { ...tekster(o), plass: 3, data: o };
   },
+  sprint: true,
+  fasit: ({ data: o }) => ({ type: "tall", verdier: [o.fasit], desimaler: 1, tekst: texDes(o.fasit, 1) }),
   kontroller({ data: o }) {
     // Plasser trekanten: C i origo, A på x-aksen (CA = b), B i vinkel C fra x-aksen (CB = a)
     const t = o.t, feil = [];

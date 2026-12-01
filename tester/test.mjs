@@ -1714,6 +1714,119 @@ console.log("\n16. Oppgavegeneratoren: oppgavetyper, fasit, lenker og utskrift")
   await k3.close();
 }
 
+// ---------------------------------------------------------------- 17. sprint på skjermen
+console.log("\n17. Sprint: retting, elevsvar, økt og historikk");
+{
+  const { side, kontekst, problemer } = await nySide();
+  await side.goto(BASE + "sprint.html", { waitUntil: "networkidle" });
+  // Fasiten godtas, et galt svar avvises, og formkravet gjelder
+  const retting = await side.evaluate(() => {
+    const { SPRINTTYPER, sjekk } = window.mattelabSprint;
+    const ut = {};
+    let s = 5;
+    const r = { tall: () => { s = (s * 16807) % 2147483647; return s / 2147483647; } };
+    r.heltall = (a, b) => a + Math.floor(r.tall() * (b - a + 1)); r.velg = (l) => l[Math.floor(r.tall() * l.length)];
+    for (const { type, def, valg } of SPRINTTYPER) {
+      const feil = [];
+      for (let k = 0; k < 400 && feil.length < 3; k++) {
+        const innst = {};
+        for (const d of type.innstillinger || []) innst[d.id] = d.standard;
+        if (def) innst[def.id] = [r.velg(valg).verdi];
+        const o = type.lag(r, innst), f = type.fasit(o);
+        if (!f) { feil.push("ingen fasit for en sprintvariant"); continue; }
+        if (!sjekk(f, f.tekst).riktig) feil.push(`godtar ikke fasiten «${f.tekst}»`);
+        const galt = f.type === "uttrykk" ? `${f.tekst} + 1` : f.type === "par" ? `x = ${f.verdier[0] + 1}, y = ${f.verdier[1]}`
+          : f.ingen ? "0" : f.verdier.map((v, i) => (i === 0 ? v + 1 : v)).join(" og ");
+        if (sjekk(f, galt).riktig) feil.push(`godtar galt svar «${galt}»`);
+        if (f.form === "utvidet" && o.data.uttrykk && sjekk(f, o.data.uttrykk).riktig) feil.push(`godtar svar som ikke er ganget ut: «${o.data.uttrykk}»`);
+      }
+      ut[type.id] = feil;
+    }
+    return ut;
+  });
+  sjekk(Object.keys(retting).length === 13, "sprint: 13 oppgavetyper kan rettes automatisk", Object.keys(retting).join(", "));
+  for (const [id, f] of Object.entries(retting)) sjekk(f.length === 0, `sprint: ${id}, 400 oppgaver: fasiten godtas, galt svar og feil form avvises`, f.join(" | "));
+  // Typiske elevsvar
+  const elevsvar = await side.evaluate(() => {
+    const { sjekk } = window.mattelabSprint;
+    const U = (f, form, vars = ["x"]) => ({ type: "uttrykk", f, form, variabler: vars });
+    const T = (verdier, ekstra = {}) => ({ type: "tall", verdier, ...ekstra });
+    const kv = U((v) => (v.x + 2) ** 2, "utvidet"), fk = U((v) => (v.x + 2) ** 2, "faktorisert"), pot = U((v) => v.a ** -4, "forenklet", ["a", "b"]);
+    const par = { type: "par", navn: ["x", "y"], verdier: [2, -1] };
+    const tilfeller = [
+      [kv, "x^2+4x+4", true], [kv, "x²+4x+4", true], [kv, "(x+2)^2", false], [kv, "4 + 4x + x^2", true],
+      [fk, "(x+2)^2", true], [fk, "(x+2)(x+2)", true], [fk, "x^2+4x+4", false], [fk, "(x+2)²", true],
+      [U((v) => 2 * v.x * (v.x + 3), "faktorisert"), "2x(x+3)", true],
+      [U((v) => -(v.x - 1) * (v.x + 2), "faktorisert"), "−(x−1)(x+2)", true],
+      [T([2, -3]), "x=2 og x=-3", true], [T([2, -3]), "2, -3", true], [T([2, -3]), "-3;2", true],
+      [T([2, -3]), "x = 2 v x = -3", true], [T([2, -3]), "2,-3", true], [T([2, -3]), "2", false],
+      [T([1.5]), "1,5", true], [T([1.5]), "3/2", true], [T([1.5]), "x = 3/2", true],
+      [T([Math.sqrt(3) / 2]), "√3/2", true], [T([Math.sqrt(3) / 2]), "sqrt(3)/2", true], [T([Math.sqrt(3) / 2]), "0,87", false],
+      [T([43.84], { desimaler: 1 }), "43,8", true], [T([43.84], { desimaler: 1 }), "43,9", false],
+      [T([], { ingen: true }), "ingen løsning", true], [T([], { ingen: true }), "0", false],
+      [pot, "a^-4", true], [pot, "a⁻⁴", true], [pot, "1/a^4", true], [pot, "a^2/a^6", false],
+      [U((v) => 12 * (3 * v.x + 2) ** 3), "12(3x+2)^3", true], [U((v) => 10 * Math.exp(2 * v.x)), "10e^(2x)", true],
+      [U((v) => 2 * Math.log(v.x) + 2), "2 ln x + 2", true], [U((v) => -3 / (2 * Math.sqrt(-3 * v.x + 8))), "-3/(2√(-3x+8))", true],
+      [par, "x=2, y=-1", true], [par, "y = -1, x = 2", true], [par, "2, -1", true], [par, "x = 2", false],
+      [U((v) => 3 * v.x - 1, "utvidet"), "y = 3x - 1", true],
+    ];
+    return tilfeller.map(([f, svar, ventet]) => { const r = sjekk(f, svar); return r.riktig === ventet ? null : `«${svar}» ga ${r.riktig}, ventet ${ventet}`; }).filter(Boolean);
+  });
+  sjekk(elevsvar.length === 0, "sprint: 40 typiske elevsvar rettes riktig (x², −, komma, √, a⁻⁴, ln, lister og par)", elevsvar.join(" | "));
+  // En hel økt: riktige svar, et svar som ikke kan leses, et galt svar, og lagret resultat
+  await side.click('[data-tema="algebra"]');
+  await side.check('[data-velg="faktorisering"]');
+  sjekk(!(await side.isDisabled("#sp-start")), "sprint: Start kan trykkes når en ferdighet er valgt");
+  for (const runde of [0, 1]) {
+    await side.click(runde ? "#sp-igjen" : "#sp-start");
+    await side.waitForSelector("#sp-skjema:not([hidden])", { timeout: 6000 });
+    for (let i = 0; i < 3 + runde; i++) {
+      const f = await side.evaluate(() => window.mattelabSprint.gjeldende().fasit.tekst);
+      await side.fill("#sp-svar", f);
+      await side.press("#sp-svar", "Enter");
+    }
+    if (!runde) {
+      const for_ = await side.evaluate(() => window.mattelabSprint.gjeldende().o.tekst);
+      await side.fill("#sp-svar", "(x+2");
+      await side.press("#sp-svar", "Enter");
+      const etter = await side.evaluate(() => window.mattelabSprint.gjeldende().o.tekst);
+      sjekk((await side.textContent("#sp-melding")).includes("sluttparentes") && for_ === etter, "sprint: et svar som ikke kan leses, gir melding og samme oppgave");
+      await side.fill("#sp-svar", "2x+1");
+      sjekk((await side.innerHTML("#sp-forhand")).includes("katex"), "sprint: forhåndsvisning av svaret mens eleven skriver");
+    }
+    await side.fill("#sp-svar", "17");
+    await side.press("#sp-svar", "Enter");
+    sjekk((await side.textContent("#sp-forrige")).includes("Feil"), `sprint: galt svar gir «Feil» og viser riktig svar (runde ${runde + 1})`);
+    sjekk((await side.textContent("#sp-teller")) === `${3 + runde} riktige`, `sprint: telleren viser ${3 + runde} riktige`, await side.textContent("#sp-teller"));
+    await side.evaluate(() => window.mattelabSprint.avslutt());
+    await side.waitForSelector("#sp-resultat:not([hidden])");
+  }
+  sjekk((await side.textContent("#sp-resultat-tekst")).includes("4 riktige av 5"), "sprint: resultatet viser riktige av forsøkt", await side.textContent("#sp-resultat-tekst"));
+  sjekk((await side.textContent("#sp-resultat-tekst")).includes("Ny rekord"), "sprint: ny rekord når resultatet er bedre enn før");
+  sjekk(await side.locator("#sp-resultat-historikk .sp-merke").count() === 2, "sprint: grafen viser begge øktene");
+  sjekk(await side.locator("#sp-resultat-historikk table tbody tr").count() === 2, "sprint: tabellen viser begge øktene");
+  sjekk(await side.locator("#sp-feil li").count() === 1, "sprint: lista over oppgaver du ikke fikk til");
+  sjekk(problemer.length === 0, "sprint: ingen JS-feil", problemer.join(" | "));
+  await kontekst.close();
+  // Lenke fra oppgavegeneratoren: samme ferdigheter og tid
+  const { side: g, kontekst: kg } = await nySide();
+  await g.goto(BASE + "oppgavegenerator.html", { waitUntil: "networkidle" });
+  await g.click('[data-temafilter="algebra"]');
+  await g.click('[data-legg-til="kvadratsetningene"]');
+  await g.click('[data-temafilter="likninger"]');
+  await g.click('[data-legg-til="lineaere-likninger"]');
+  await g.selectOption("#gen-visning", { label: "Sprintark" });
+  await g.selectOption("#gen-visning-valg select >> nth=1", { label: "3 minutter" });
+  await g.waitForTimeout(150);
+  const lenke = await g.getAttribute("#gen-sprint", "href");
+  sjekk(/sprint\.html\?h=.+&min=3$/.test(lenke), "sprint: generatoren lager lenke til sprint med oppsettet og tiden", lenke);
+  await g.goto(new URL(lenke, g.url()).href, { waitUntil: "networkidle" });
+  const valgte = await g.evaluate(() => document.querySelector("#sp-valgt").textContent);
+  sjekk(valgte.includes("Kvadratsetningene") && valgte.includes("Lineære likninger") && !(await g.isHidden("#sp-fra-lenke")), "sprint: lenken velger de samme ferdighetene", valgte);
+  sjekk(await g.inputValue("#sp-tid") === "3", "sprint: lenken setter tiden");
+  await kg.close();
+}
+
 await nettleser.close();
 tjener.close();
 console.log(`\n${ok} bestått, ${feil} feilet.`);
