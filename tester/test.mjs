@@ -1827,6 +1827,44 @@ console.log("\n17. Sprint: retting, elevsvar, økt og historikk");
   await kg.close();
 }
 
+// ---------------------------------------------------------------- 18. fullskjerm i utforskerne
+console.log("\n18. Fullskjerm i utforskerne");
+{
+  const { side, kontekst, problemer } = await nySide({ viewport: { width: 1280, height: 720 } });
+  const utforskere = SIDER.filter((n) => n.startsWith("utforskere/") && !n.endsWith("index.html"));
+  let medKnapp = 0;
+  for (const navn of utforskere) {
+    await side.goto(BASE + navn, { waitUntil: "networkidle" });
+    if (!(await side.locator("#fullskjerm").count())) continue;
+    medKnapp++;
+    await side.click("#fullskjerm");
+    await side.waitForTimeout(150);
+    const pa = await side.evaluate(() => ({ el: document.fullscreenElement?.classList.contains("sim"), tekst: document.getElementById("fullskjerm").textContent, trykket: document.getElementById("fullskjerm").getAttribute("aria-pressed") }));
+    await side.click("#fullskjerm");
+    await side.waitForTimeout(150);
+    const av = await side.evaluate(() => ({ el: document.fullscreenElement, tekst: document.getElementById("fullskjerm").textContent }));
+    sjekk(pa.el && pa.tekst === "Avslutt fullskjerm" && pa.trykket === "true" && av.el === null && av.tekst === "Fullskjerm",
+      `${navn}: fullskjerm slås på og av med knappen`, JSON.stringify({ pa, av: av.tekst }));
+  }
+  sjekk(medKnapp === utforskere.length, `fullskjerm: alle ${utforskere.length} utforskerne har knappen`, `${medKnapp} av ${utforskere.length}`);
+  // Polynomdivisjon: grafen til venstre, oppstillingen til høyre og innenfor skjermen
+  await side.goto(BASE + "utforskere/polynomdivisjon.html", { waitUntil: "networkidle" });
+  await side.click("#fullskjerm");
+  await side.waitForTimeout(300);
+  const oppsett = await side.evaluate(() => {
+    const r = (s) => document.querySelector(s).getBoundingClientRect();
+    return { graf: r(".sim-graf"), divisjon: r(".divisjon-blokk"), tabell: r(".divisjon"), verktoy: r("#figurverktoy"), bredde: innerWidth, hoyde: innerHeight };
+  });
+  sjekk(oppsett.divisjon.left >= oppsett.graf.right - 1 && Math.abs(oppsett.divisjon.top - oppsett.graf.top) < 2,
+    "polynomdivisjon i fullskjerm: grafen til venstre og oppstillingen til høyre", JSON.stringify([oppsett.graf.right, oppsett.divisjon.left]));
+  sjekk(oppsett.tabell.right <= oppsett.bredde && oppsett.tabell.bottom <= oppsett.hoyde,
+    "polynomdivisjon i fullskjerm (1280 × 720): hele oppstillingen er synlig", JSON.stringify([oppsett.tabell.right, oppsett.tabell.bottom]));
+  sjekk(oppsett.verktoy.bottom <= oppsett.hoyde + 1, "polynomdivisjon i fullskjerm: knappene står synlig nederst");
+  await side.click("#fullskjerm");
+  sjekk(problemer.length === 0, "fullskjerm: ingen JS-feil", problemer.join(" | "));
+  await kontekst.close();
+}
+
 await nettleser.close();
 tjener.close();
 console.log(`\n${ok} bestått, ${feil} feilet.`);

@@ -625,7 +625,31 @@ function settOppFilter() {
   oppdater();
 }
 
+/**
+ * Fullskjerm for utforskerne: knappen #fullskjerm i figurverktøyet viser hele figuren
+ * (graf, glidebrytere og knapper) på skjermen, med større tekst. Escape avslutter.
+ * Knappen er skjult i nettlesere uten fullskjerm for elementer (for eksempel Safari på iPhone).
+ */
+function settOppFullskjerm() {
+  const knapp = document.getElementById("fullskjerm");
+  const figur = knapp?.closest(".sim");
+  if (!knapp || !figur || !figur.requestFullscreen) return;
+  knapp.hidden = false;
+  knapp.addEventListener("click", () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else figur.requestFullscreen().catch(() => {});
+  });
+  document.addEventListener("fullscreenchange", () => {
+    const pa = document.fullscreenElement === figur;
+    knapp.textContent = pa ? "Avslutt fullskjerm" : "Fullskjerm";
+    knapp.setAttribute("aria-pressed", String(pa));
+    // Knappen står nederst. Hold den synlig i fullskjerm, så det er lett å komme ut igjen.
+    if (pa) knapp.focus({ preventScroll: true });
+  });
+}
+
 settOppTema();
 settOppTavle();
+settOppFullskjerm();
 settOppFagvalg();
 settOppFilter();

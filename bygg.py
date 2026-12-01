@@ -99,6 +99,8 @@ def figurverktoy(variant: str) -> str:
         ]
     knapper += [
         '<button type="button" class="knapp lys liten" id="tilbakestill">Tilbakestill</button>',
+        # Vises bare når nettleseren støtter fullskjerm (se settOppFullskjerm i felles.js)
+        '<button type="button" class="knapp lys liten" id="fullskjerm" aria-pressed="false" hidden>Fullskjerm</button>',
         '<button type="button" class="knapp lys liten" id="last-ned-png">Last ned PNG</button>',
         '<button type="button" class="knapp lys liten" id="last-ned-svg">Last ned SVG</button>',
         '<button type="button" class="knapp lys liten" id="kopier-lenke">Kopier lenke til oppsettet</button>',

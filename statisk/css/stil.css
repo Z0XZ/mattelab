@@ -982,3 +982,28 @@ html.tavle .tavle-sporsmal { font-size: clamp(1.7rem, 3.8vw, 2.7rem); }
 .sp-feil li { display: grid; gap: .1rem; }
 .sp-feil-svar, .sp-feil-fasit { font-size: .9375rem; color: var(--dempet); }
 .sp-feil-fasit { color: var(--blekk); }
+
+/* ---------------------------------------------------------------- Utforskere i fullskjerm */
+/* Hele figuren fyller skjermen, med større tekst som i tavlemodus. Grafen begrenses i høyden. */
+.sim:fullscreen { overflow-y: auto; border: 0; border-radius: 0; font-size: 1.2rem; background: var(--flate); }
+.sim:fullscreen .sim-graf svg { max-height: calc(100vh - 9rem); }
+.sim:fullscreen .g-tall, .sim:fullscreen .g-etikett { font-size: 16px; }
+.sim:fullscreen #figurverktoy { position: sticky; bottom: 0; z-index: 2; background: var(--flate); border-top: 1px solid var(--rute); }
+
+/* Polynomdivisjon i fullskjerm: grafen til venstre, oppstillingen og glidebryterne til høyre */
+body[data-side="polynomdivisjon"] .sim:fullscreen {
+  display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); align-content: start;
+  grid-template-areas: "graf divisjon" "graf panel" "valg panel" "verktoy verktoy" "hint hint";
+}
+body[data-side="polynomdivisjon"] .sim:fullscreen .sim-delt { display: contents; }
+body[data-side="polynomdivisjon"] .sim:fullscreen .sim-graf { grid-area: graf; align-self: start; }
+body[data-side="polynomdivisjon"] .sim:fullscreen .sim-graf svg { max-height: calc(100vh - 12rem); }
+body[data-side="polynomdivisjon"] .sim:fullscreen .divisjon-blokk { grid-area: divisjon; border-top: 0; border-left: 1px solid var(--rute); }
+body[data-side="polynomdivisjon"] .sim:fullscreen .sim-side-panel { grid-area: panel; border-left: 1px solid var(--rute); }
+body[data-side="polynomdivisjon"] .sim:fullscreen #visvalg { grid-area: valg; }
+body[data-side="polynomdivisjon"] .sim:fullscreen #figurverktoy { grid-area: verktoy; }
+body[data-side="polynomdivisjon"] .sim:fullscreen .sim-hint { grid-area: hint; }
+body[data-side="polynomdivisjon"] .sim:fullscreen .divisjon { font-size: clamp(1.15rem, 1.75vw, 2.2rem); }
+body[data-side="polynomdivisjon"] .sim:fullscreen .glidere { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.25rem; }
+body[data-side="polynomdivisjon"] .sim:fullscreen .divisjon-resultat { font-size: clamp(1.2rem, 1.7vw, 1.7rem); }
+body[data-side="polynomdivisjon"] .sim:fullscreen .steg-forklaring { font-size: clamp(1.05rem, 1.4vw, 1.35rem); max-width: none; }
