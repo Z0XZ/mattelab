@@ -36,6 +36,11 @@ STATISK = ROT / "statisk"
 DATA = ROT / "data"
 UT = ROT / "docs"
 CACHE = ROT / ".bygg-cache"
+# Fingeravtrykk (sha256) av hver fil slik bygget sist skrev den. Brukes til å oppdage filer
+# i docs/ som er endret for hånd, så bygget ikke overskriver dem i stillhet.
+SKREVET = CACHE / "skrevet.json"
+# Hvilken kildefil hver side i docs/ lages fra (fylles under bygget)
+KILDE_FOR: dict[str, str] = {}
 DOMENE = "mattelab.no"
 
 MENY = [
@@ -571,6 +576,7 @@ def bygg_alt() -> dict[str, bytes]:
             "{{fagvalg}}": "\n".join(f'          <option value="{esc(f["id"])}">{esc(f["navn"])}</option>' for f in tema_data["fag"]),
             "{{skript}}": skript,
             "{{innhold}}": innhold.strip(),
+            "{{kilde}}": s["kilde"],
             "{{rot}}": rot,
         }.items():
             side = side.replace(k, v)
@@ -578,6 +584,7 @@ def bygg_alt() -> dict[str, bytes]:
             rest = re.findall(r"\{\{[^}]*\}\}", side)
             raise Byggefeil(f"{s['kilde']}: ukjent plassholder {rest[0]}")
         filer[s["ut"]] = side.encode("utf-8")
+        KILDE_FOR[s["ut"]] = s["kilde"]
 
     for sti in sorted(STATISK.rglob("*")):
         if sti.is_file() and sti.name != ".DS_Store":
@@ -631,10 +638,30 @@ def sammenlign(filer: dict[str, bytes]):
     return ny, endret, uendret, foreldet
 
 
+def finn_handendret(endret: list[str]) -> list[str]:
+    """Filer i docs/ som skal skrives på nytt, men som ikke er slik bygget sist skrev dem."""
+    try:
+        skrevet = json.loads(SKREVET.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []  # Første bygg med denne kontrollen: ingenting å sammenligne med
+    ut = []
+    for navn in endret:
+        forrige = skrevet.get(navn)
+        if forrige and hashlib.sha256((UT / navn).read_bytes()).hexdigest() != forrige:
+            ut.append(navn)
+    return ut
+
+
+def lagre_skrevet(filer: dict[str, bytes]) -> None:
+    CACHE.mkdir(exist_ok=True)
+    SKREVET.write_text(json.dumps({n: hashlib.sha256(d).hexdigest() for n, d in sorted(filer.items())}, indent=0), encoding="utf-8")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Bygg mattelab.no fra kilde/ til docs/.")
     ap.add_argument("--sjekk", action="store_true", help="tørrkjøring: vis endringer uten å skrive noe")
     ap.add_argument("--rydd", action="store_true", help="slett foreldede filer i docs/ (med sikkerhetskopi)")
+    ap.add_argument("--overskriv", action="store_true", help="overskriv filer i docs/ som er endret for hånd (med sikkerhetskopi)")
     a = ap.parse_args()
     try:
         filer = bygg_alt()
@@ -645,6 +672,22 @@ def main() -> int:
         print("ADVARSEL: " + a_, file=sys.stderr)
     ny, endret, uendret, foreldet = sammenlign(filer)
     sider = lambda l: [x for x in l if x.endswith(".html")]
+    handendret = finn_handendret(endret)
+    if handendret:
+        linjer = "".join(f"\n    ~ docs/{x}" + (f"  (kilde: {KILDE_FOR[x]})" if x in KILDE_FOR else "") for x in handendret)
+        if a.sjekk:
+            print("ADVARSEL: Disse filene i docs/ er endret for hånd siden forrige bygg:" + linjer, file=sys.stderr)
+        elif not a.overskriv:
+            print("FEIL: Disse filene i docs/ er endret for hånd siden forrige bygg, og ville blitt overskrevet:" + linjer
+                  + "\n  Filene i docs/ lages fra kilde/. Gjør endringen i kildefila i stedet."
+                  + "\n  Vil du likevel overskrive, kjør med --overskriv. Da kopieres filene først til .bygg-backup/.", file=sys.stderr)
+            return 1
+        else:
+            kopi = ROT / ".bygg-backup" / (datetime.now().strftime("%Y%m%d-%H%M%S") + "-handendret")
+            for navn in handendret:
+                (kopi / navn).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(UT / navn, kopi / navn)
+            print(f"Tok sikkerhetskopi av {len(handendret)} håndendrede filer i {kopi.relative_to(ROT)}/")
     if a.sjekk:
         print(f"Tørrkjøring – ingenting er skrevet.")
         print(f"  Nye filer:      {len(ny)}" + "".join(f"\n    + {x}" for x in sider(ny)))
@@ -657,6 +700,7 @@ def main() -> int:
         mål = UT / navn
         mål.parent.mkdir(parents=True, exist_ok=True)
         mål.write_bytes(filer[navn])
+    lagre_skrevet(filer)
     print(f"Bygget docs/: {len(ny)} nye, {len(endret)} endrede, {len(uendret)} uendrede filer.")
     if foreldet:
         if a.rydd:

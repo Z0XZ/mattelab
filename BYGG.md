@@ -6,9 +6,12 @@ Byggeskriptet lager hele nettstedet i `docs/` fra `kilde/`, `statisk/` og `data/
 python3 bygg.py            # bygg
 python3 bygg.py --sjekk    # tørrkjøring: lister nye, endrede og foreldede filer, skriver ingenting
 python3 bygg.py --rydd     # bygg, og flytt filer som ikke lenger lages til .bygg-backup/<tid>/
+python3 bygg.py --overskriv  # bygg selv om filer i docs/ er endret for hånd (de kopieres først til .bygg-backup/)
 ```
 
 Skriptet skriver bare filer som faktisk er endret. Det sletter aldri noe uten `--rydd`, og da flyttes filene til en sikkerhetskopi.
+
+**Ikke rediger filene i `docs/`.** De lages på nytt fra `kilde/` hver gang. Hver side har en kommentar øverst som sier hvilken kildefil den lages fra (forsiden: `kilde/sider/index.html`). Skriptet husker et fingeravtrykk av hver fil det skriver (`.bygg-cache/skrevet.json`). Er en fil i `docs/` endret for hånd siden forrige bygg, stopper bygget og sier hvilken kildefil endringen hører hjemme i.
 
 ## Kildefiler
 
