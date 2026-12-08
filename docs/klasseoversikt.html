@@ -63,7 +63,19 @@
   <p class="merknad" id="ko-melding" role="status"></p>
   <div id="ko-tabell"></div>
   <div id="ko-feil"></div>
-  <p class="merknad">Kodene inneholder bare navnet eleven skrev og hvilke oppgaver som var riktige. De lagres bare i denne nettleseren, så siden husker dem neste gang du åpner den. Oppgaver eleven sjekker selv, er ikke med.</p>
+  <section class="ko-oppfolging" id="ko-oppfolging" aria-labelledby="ko-oppf-tittel" hidden>
+    <h2 id="ko-oppf-tittel">Oppfølging</h2>
+    <div class="ko-oppf-valg">
+      <div class="gen-felt"><label for="ko-grense">Ta med oppgaver der færre enn</label>
+        <select id="ko-grense"><option value="0.4">40 % fikk riktig</option><option value="0.5">50 % fikk riktig</option><option value="0.6" selected>60 % fikk riktig</option><option value="0.75">75 % fikk riktig</option><option value="1.01">alle oppgavene</option></select></div>
+      <div class="gen-felt"><label for="ko-oppf-type">Som</label>
+        <select id="ko-oppf-type"><option value="arbeidsark">arbeidsark</option><option value="flervalg">flervalg med typiske feil</option><option value="finnfeilen">finn feilen</option></select></div>
+    </div>
+    <p id="ko-oppf-tekst"></p>
+    <p class="knapperad"><a class="knapp liten" id="ko-oppf-lenke" href="oppgavegenerator.html" target="_blank" rel="noopener">Lag oppfølgingssett</a> <a class="knapp lys liten" id="ko-tavle-lenke" href="oppgavetavle.html" target="_blank" rel="noopener">Vis feilene på tavla</a></p>
+    <p class="merknad">Oppfølgingssettet har to nye oppgaver av samme type for hver oppgave som var vanskelig, med nye tall. Det åpnes i oppgavegeneratoren, der du kan tilpasse det. Tavla viser bare typiske feil som minst to elever gjorde, og ingen navn.</p>
+  </section>
+  <p class="merknad">Kodene inneholder bare navnet eleven skrev og hvilke oppgaver som var riktige. De lagres bare i denne nettleseren, så siden husker dem neste gang du åpner den. Oppgaver eleven sjekker selv, er ikke med. <a href="om.html#personvern">Mer om personvern</a>.</p>
 </div>
 
 <div class="boks-info" id="ko-tom" hidden>

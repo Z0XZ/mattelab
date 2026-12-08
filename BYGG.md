@@ -67,6 +67,16 @@ Bygget stopper med en feilmelding hvis
 - en intern lenke peker på en fil som ikke finnes
 - `data/koblinger.json` viser til et mål eller en ressurs som ikke finnes
 
+## Skjermbilder i veiledningen
+
+Bildene i `kilde/sider/veiledning-oppgavegenerator.html` tas av siden selv med `verktoy/skjermbilder.mjs`. De lagres som WebP i `statisk/bilder/veiledning/`. Kjør skriptet på nytt når generatoren endrer utseende:
+
+```
+python3 bygg.py && node verktoy/skjermbilder.mjs && python3 bygg.py
+```
+
+Skriptet krever Chrome og `cwebp` (`brew install webp`). Tallene er tilfeldige, så bildene blir litt ulike hver gang. QR-koden skjules, fordi den peker til testtjeneren. Navnene i klasseoversikten er oppdiktet.
+
 ## Elevark (PDF)
 
 For hver utforsker med `<section class="oppgaver">` lager skriptet et elevark i `docs/elevark/<navn>.pdf`, og LaTeX-kilden i `docs/elevark/<navn>.tex`. Koden ligger i `verktoy/elevark.py`.

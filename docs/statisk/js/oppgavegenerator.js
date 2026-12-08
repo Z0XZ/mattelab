@@ -307,12 +307,18 @@ if (rot) {
   });
 
   // ---------------------------------------------------------------- 3 Bruk settet
+  /** Kortene med alle visningene, i to grupper. Tegnes én gang, så fokus blir stående når læreren bytter. */
+  function visArkkort() {
+    const kort = (v) => `<label class="gen-arkkort"><input type="radio" name="gen-visning" value="${esc(v.id)}"${v.id === oppsett.visning ? " checked" : ""}>`
+      + `<span class="gen-arkkort-navn">${esc(v.tittel)}</span><span class="gen-arkkort-tekst">${esc(v.kort || "")}</span></label>`;
+    $("gen-visning").innerHTML = Object.entries(GRUPPER).map(([g, navn]) => `<div class="gen-arkgruppe"><p class="gen-arkgruppe-tittel">${esc(navn)}</p>`
+      + `<div class="gen-arkkortene">${Object.values(VISNINGER).filter((v) => v.gruppe === g).map(kort).join("")}</div></div>`).join("");
+  }
+
   function visUtforming() {
-    const velger = $("gen-visning");
-    const valg_ = (v) => `<option value="${v.id}"${v.id === oppsett.visning ? " selected" : ""}>${esc(v.tittel)}</option>`;
-    velger.innerHTML = Object.entries(GRUPPER).map(([g, navn]) => `<optgroup label="${esc(navn)}">${Object.values(VISNINGER).filter((v) => v.gruppe === g).map(valg_).join("")}</optgroup>`).join("");
     const vis = VISNINGER[oppsett.visning];
-    velger.title = vis.beskrivelse;
+    $("gen-valgt-navn").textContent = vis.tittel;
+    $("gen-valgt-tekst").textContent = vis.beskrivelse;
     const boks = $("gen-visning-valg");
     boks.innerHTML = "";
     const valg = valgFor(vis.id);
@@ -325,7 +331,13 @@ if (rot) {
   $("gen-ingress").value = oppsett.ingress;
   $("gen-tittel").addEventListener("input", (e) => { oppsett.tittel = e.target.value; oppdater(); });
   $("gen-ingress").addEventListener("input", (e) => { oppsett.ingress = e.target.value; oppdater(); });
-  $("gen-visning").addEventListener("change", (e) => { oppsett.visning = e.target.value; visUtforming(); oppdater(); });
+  $("gen-visning").addEventListener("change", (e) => {
+    if (e.target.name !== "gen-visning") return;
+    oppsett.visning = e.target.value;
+    visUtforming();
+    oppdater();
+    annonser(`${VISNINGER[oppsett.visning].tittel} er valgt.`, 50);
+  });
   $("gen-elev-losning").checked = hent("oppgavegenerator-losning", "1") !== "0";
   $("gen-elev-losning").addEventListener("change", (e) => { lagre("oppgavegenerator-losning", e.target.checked ? "1" : "0"); oppdater(); });
 
@@ -467,6 +479,7 @@ if (rot) {
 
   visVelg();
   visBlokker();
+  visArkkort();
   visUtforming();
   tegn();
 

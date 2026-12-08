@@ -88,7 +88,7 @@ if (rot) {
   $("fg-slett-alt").addEventListener("click", () => {
     if (!confirm("Slette all fremgang i denne nettleseren? Sprintene, oppgavesettene og lista over det du har bommet på blir borte.")) return;
     try {
-      for (const k of [...nokler("sprint-historikk:"), ...nokler("oppgavesett-"), "bombank"]) localStorage.removeItem(PREFIKS + k);
+      for (const k of [...nokler("sprint-historikk:"), ...nokler("oppgavesett-"), "bombank", "elevnavn"]) localStorage.removeItem(PREFIKS + k);
     } catch (e) { /* lagring er slått av */ }
     vis();
     annonser("All fremgang er slettet.", 50);

@@ -237,6 +237,24 @@ const sprint = {
 
 /** Alle visningene, i den rekkefølgen de vises i menyen. */
 for (const v of [arbeidsark, lapper, sprint]) v.gruppe = "ark";
-/** Grupper i menyen «Type ark». */
-export const GRUPPER = { ark: "Ark", spill: "Spill og aktiviteter" };
+/** Gruppene i steg 3 i generatoren. */
+export const GRUPPER = { ark: "Ark og prøver", spill: "Spill og aktiviteter" };
 export const VISNINGER = { arbeidsark, lapper, sprint, start, flervalg, finnfeilen: finnFeilen, tarsia, loop, domino, memory, bingo, skattejakt, representasjoner };
+
+/** Én linje om hver visning, til kortene i steg 3. Den lange beskrivelsen står under det valgte kortet. */
+const KORT = {
+  arbeidsark: "Oppgaver med plass til å skrive, og fasit bak.",
+  lapper: "Små lapper å klippe ut, gjerne med ulike tall.",
+  sprint: "Mange korte oppgaver på tid.",
+  start: "Fire oppgaver fra ulike tema til starten av timen.",
+  flervalg: "Svaralternativer fra vanlige misoppfatninger.",
+  finnfeilen: "En elevløsning med én feil som skal finnes.",
+  tarsia: "Trekantbrikker som legges sammen.",
+  loop: "«Jeg har …, hvem har …?» for hele klassen.",
+  domino: "Brikker i en kjede fra start til slutt.",
+  memory: "Finn parene av oppgave og svar.",
+  bingo: "Brett med svar, oppgavene på tavla.",
+  skattejakt: "Poster rundt i rommet.",
+  representasjoner: "Sorter graf, uttrykk, tabell og beskrivelse.",
+};
+for (const [id, tekst] of Object.entries(KORT)) VISNINGER[id].kort = tekst;

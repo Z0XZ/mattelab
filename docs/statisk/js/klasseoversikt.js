@@ -4,9 +4,11 @@
 // hele klassen, for eksempel kopiert fra en chat, og ser en tabell over hvem som fikk til hvilke oppgaver,
 // og hvilke typiske feil som går igjen. Oppgavene lages fra den samme lenken som elevene fikk, så nummereringen
 // stemmer. Alt skjer i lærerens nettleser. Kodene lagres bare der, så siden husker dem til neste gang.
+// Fra oversikten kan læreren lage et oppfølgingssett med nye tall for oppgavene klassen strevde med,
+// og vise de typiske feilene som går igjen på tavla (oppgavetavle.html?…&feil=1a.0,2b.1), uten navn.
 
 import { annonser, lagre, hent } from "./felles.js";
-import { rensOppsett, fraKortLenke } from "./oppgavegenerator/hefte.js";
+import { rensOppsett, fraKortLenke, tilLenke, nyttFro, MAKS_BLOKKER, MAKS_ANTALL } from "./oppgavegenerator/hefte.js";
 import { VISNINGER, tilHtml, variantNavn } from "./oppgavegenerator/visninger.js";
 import { elevOppgaver, settNokkel, lesKoder } from "./oppgavegenerator/elevoppgaver.js";
 
@@ -31,6 +33,8 @@ if (rot) {
     const varianter = Array.from({ length: antallVarianter }, (_, v) => elevOppgaver(oppsett, v).filter((x) => x.fasit));
     $("ko-koder").value = hent(lagring, "");
     $("ko-koder").addEventListener("input", () => { lagre(lagring, $("ko-koder").value); vis(); });
+    $("ko-grense").addEventListener("change", () => vis());
+    $("ko-oppf-type").addEventListener("change", () => vis());
     $("ko-tom-knapp").addEventListener("click", () => {
       if (!confirm("Fjerne alle kodene fra denne siden?")) return;
       $("ko-koder").value = "";
@@ -52,6 +56,7 @@ if (rot) {
       if (feilSett) meldinger.push(`${feilSett} ${feilSett === 1 ? "kode hører" : "koder hører"} til et annet oppgavesett og er ikke med.`);
       $("ko-melding").textContent = meldinger.join(" ");
       $("ko-antall").textContent = liste.length ? `${liste.length} ${liste.length === 1 ? "elev" : "elever"}.` : "";
+      $("ko-oppfolging").hidden = !liste.length;
       if (!liste.length) { $("ko-tabell").innerHTML = `<p class="merknad">Lim inn kodene fra elevene, så kommer oversikten her.</p>`; $("ko-feil").innerHTML = ""; return; }
 
       const ids = varianter[0].map((x) => x.id);
@@ -93,6 +98,39 @@ if (rot) {
         ? `<h2>Typiske feil som går igjen</h2><ul class="ko-feilliste">${vanlige.map((t) => `<li><strong>Oppgave ${esc(t.id)}, feil ${t.j + 1}</strong> (${t.antall} ${t.antall === 1 ? "elev" : "elever"}): ${t.hva}</li>`).join("")}</ul>`
           + (antallVarianter > 1 ? `<p class="merknad">Forklaringen er fra den første eleven med feilen. Tallene kan være ulike i de andre variantene.</p>` : "")
         : "";
+      oppfolging(sum, vanlige);
+    }
+
+    /** Oppfølgingssett med nye tall for oppgavene klassen strevde med, og lenke til feilene på tavla. */
+    function oppfolging(sum, vanlige) {
+      const grense = Number($("ko-grense").value);
+      const svake = varianter[0].filter((x, i) => sum[i].svart && sum[i].riktige / sum[i].svart < grense);
+      // Én blokk per oppgavetype og variant, med to oppgaver for hver svak oppgave
+      const blokker = new Map();
+      for (const x of svake) {
+        const def = (x.typeDef.innstillinger || []).find((d) => d.type === "flervalg");
+        const innst = { ...x.innst };
+        if (def) {
+          const v = def.valg.map((d) => d.verdi).find((d) => d === x.o.data?.variant || d === x.o.data?.niva);
+          if (v !== undefined) innst[def.id] = [v];
+        }
+        const n = `${x.typeDef.id}|${JSON.stringify(innst)}`;
+        const b = blokker.get(n) || { type: x.typeDef.id, innst, antall: 0, samlet: !!(x.typeDef.felles || x.typeDef.samles), fro: nyttFro() };
+        b.antall = Math.min(MAKS_ANTALL, b.antall + 2);
+        blokker.set(n, b);
+      }
+      const ny = { v: 1, tittel: `Oppfølging: ${oppsett.tittel || "Oppgaver"}`, ingress: "", visning: $("ko-oppf-type").value, valg: {}, blokker: [...blokker.values()].slice(0, MAKS_BLOKKER) };
+      const lenke = $("ko-oppf-lenke");
+      lenke.href = lenke.getAttribute("href").split("?")[0] + (svake.length ? `?h=${tilLenke(ny)}` : "");
+      lenke.toggleAttribute("aria-disabled", !svake.length);
+      $("ko-oppf-tekst").textContent = svake.length
+        ? `${svake.length} ${svake.length === 1 ? "oppgave" : "oppgaver"} med: ${svake.map((x) => x.id).join(", ")}.`
+        : "Ingen oppgaver er under grensen. Velg en høyere grense for å lage et sett likevel.";
+      // Tavla: typiske feil som minst to elever gjorde
+      const tavle = vanlige.filter((t) => t.antall >= 2);
+      const tl = $("ko-tavle-lenke");
+      tl.hidden = !tavle.length;
+      if (tavle.length) tl.href = tl.getAttribute("href").split("?")[0] + `${location.search}&feil=${tavle.map((t) => `${t.id}.${t.j}`).join(",")}`;
     }
 
     /** Forklaringen på typisk feil nummer j i en oppgave, som tekst (title) eller HTML. */

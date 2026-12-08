@@ -7,6 +7,7 @@ skript: oppgavegenerator.js
 <p class="brodsmuler"><a href="{{rot}}laerer.html">For lærere</a> / Oppgavegenerator</p>
 <h1>Oppgavegenerator</h1>
 <p class="ingress">Velg oppgavetyper fra ett eller flere tema, og tilpass dem. Skriv ut arbeidsark, exit-lapper og sprintark, eller lag spill og aktiviteter som tarsia, domino, bingo og skattejakt. Alt får nye tall og fasit. Eller del en lenke der elevene svarer på nettet og får tilbakemelding med en gang.</p>
+<p class="gen-veiledning"><a href="{{rot}}veiledning-oppgavegenerator.html">Slik bruker du oppgavegeneratoren</a> – en kort veiledning med bilder.</p>
 
 {{katalog}}
 
@@ -51,11 +52,15 @@ skript: oppgavegenerator.js
       <div class="gen-felt gen-tittelfelt"><label for="gen-tittel">Tittel</label><input id="gen-tittel" type="text" maxlength="120" autocomplete="off"></div>
       <div class="gen-felt gen-tittelfelt"><label for="gen-ingress">Tekst under tittelen</label><input id="gen-ingress" type="text" maxlength="400" autocomplete="off" placeholder="For eksempel: Uten hjelpemidler. 30 minutter."></div>
     </div>
+    <fieldset class="gen-arktyper">
+      <legend>Hva vil du lage?</legend>
+      <div id="gen-visning" class="gen-arkvalg"></div>
+    </fieldset>
     <div class="gen-bruk">
       <div class="gen-bruk-del">
-        <h3>Skriv ut</h3>
+        <h3 id="gen-valgt-navn">Arbeidsark</h3>
+        <p class="gen-valgt-tekst" id="gen-valgt-tekst"></p>
         <div class="gen-innst">
-          <div class="gen-felt"><label for="gen-visning">Type ark</label><select id="gen-visning"></select></div>
           <div class="gen-visning-valg" id="gen-visning-valg"></div>
         </div>
         <p class="knapperad">
