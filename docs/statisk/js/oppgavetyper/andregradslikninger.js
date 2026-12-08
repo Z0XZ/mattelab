@@ -118,7 +118,7 @@ export default {
       losning: [...o.losning, svarTex(o)], plass: o.variant.startsWith("abc") || o.variant === "ingen" ? 3 : 2, data: o,
     };
   },
-  sprint: true,
+  sprint: ["utenKonstant", "utenForstegrad", "produkt", "abcHel", "ingen"],
   fasit({ data: o }) {
     if (o.variant === "ingen") return { type: "tall", verdier: [], ingen: true, flere: true, tekst: "ingen" };
     if (o.rotter.some((x) => !Number.isInteger(x * 6))) {

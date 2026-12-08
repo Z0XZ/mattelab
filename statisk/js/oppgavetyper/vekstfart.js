@@ -79,7 +79,7 @@ export default {
     const o = lagOppgave(r.velg(innst.varianter), r);
     return { ...tekster(o), plass: o.variant === "ball" ? 3 : 2, data: o };
   },
-  sprint: true,
+  sprint: ["gjennomsnitt", "momentan"],
   fasit: ({ data: o }) => ({ type: "tall", verdier: [o.fasit], tekst: o.variant === "gjennomsnitt" ? texBrok(o.teller, o.nevner) : String(o.fasit) }),
   kontroller({ data: o }) {
     const h = 1e-6, f = (x) => verdi(o.p, x);

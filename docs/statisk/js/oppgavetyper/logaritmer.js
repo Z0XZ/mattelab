@@ -127,7 +127,7 @@ export default {
     const o = lagOppgave(r.velg(innst.varianter), r);
     return { ...tekster(o), data: o };
   },
-  sprint: true,
+  sprint: ["regn", "regler", "eksp10", "ekspE", "log"],
   fasit({ data: o }) {
     if (o.variant === "andregrad") return { type: "tall", verdier: o.fasit, flere: true, desimaler: 2, tekst: `x = ${o.m === 1 ? "0" : `ln ${o.m}`} og x = ln ${o.n}` };
     if (o.variant === "ekspE" || (o.variant === "log" && o.form === "ln")) return { type: "tall", verdier: [o.fasit], desimaler: 2, tekst: o.variant === "ekspE" ? `ln(${o.m})/${o.b}` : `e^${o.k}` };

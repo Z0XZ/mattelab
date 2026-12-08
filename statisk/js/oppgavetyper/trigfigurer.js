@@ -186,7 +186,7 @@ export default {
     const o = lagOppgave(r.velg(innst.varianter), r);
     return { plass: 3, ...tekster(o), figur: figur(o), data: o };
   },
-  sprint: true,
+  sprint: false,
   fasit({ data: o }) {
     // Mellomsvar rundes av underveis, så svaret godtas innenfor ±0,5
     return { type: "tall", verdier: [o.svar], margin: 0.5, tekst: String(Math.round(o.svar * 10) / 10) };

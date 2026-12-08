@@ -153,7 +153,7 @@ export default {
     const o = lagOppgave(r.velg(innst.varianter), r);
     return { ...tekster(o), figur: figur(o), plass: 3, data: o };
   },
-  sprint: true,
+  sprint: false,
   fasit({ data: o }) {
     if (o.variant === "tangentlikning") return { type: "par", navn: ["a", "b"], verdier: [o.s, o.b], tekst: `a = ${o.s}, b = ${o.b}` };
     if (o.variant === "null") return { type: "tall", verdier: [o.h], tekst: String(o.h) };

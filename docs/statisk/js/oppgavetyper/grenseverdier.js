@@ -89,7 +89,7 @@ export default {
     const o = lagOppgave(r.velg(innst.varianter), r);
     return { ...tekster(o), data: o };
   },
-  sprint: true,
+  sprint: ["forkort", "uendelig"],
   fasit: ({ data: o }) => (o.fasit === null ? { type: "tall", verdier: [], ingen: true, kanIngen: true, tekst: "ingen" }
     : { type: "tall", verdier: [o.fasit], kanIngen: o.variant === "uendelig", tekst: o.variant === "forkort" ? `${o.t}/${o.n}` : String(o.fasit) }),
   kontroller({ data: o }) {

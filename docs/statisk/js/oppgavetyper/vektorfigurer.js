@@ -168,7 +168,7 @@ export default {
     const o = lagOppgave(r.velg(innst.varianter), r);
     return { ...tekster(o), figur: figur(o), plass: o.variant === "dekomponer" || o.variant === "vinkel" ? 4 : 2, data: o };
   },
-  sprint: true,
+  sprint: ["sum", "kombinasjon", "lengde", "parallellogram"],
   fasit({ data: o }) {
     if (o.variant === "sum" || o.variant === "kombinasjon") return { type: "vektor", verdier: o.svar, tekst: v(...o.svar) };
     if (o.variant === "lengde") return Number.isInteger(o.fasit) ? { type: "tall", verdier: [o.fasit], tekst: String(o.fasit) } : { type: "tall", verdier: [o.fasit], desimaler: 1, tekst: `sqrt(${o.svar[0] ** 2 + o.svar[1] ** 2})` };

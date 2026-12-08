@@ -1726,11 +1726,11 @@ console.log("\n16. Oppgavegeneratoren: oppgavetyper, fasit, lenker og utskrift")
   sjekk(synlig.velg === "none" && synlig.topp === "none" && synlig.h1 === "none" && synlig.ark !== "none", "oppgavegenerator: utskrift viser bare arket", JSON.stringify(synlig));
   const tellArk = () => side.evaluate(() => [...document.querySelectorAll("#gen-ark > .ark")].filter((a) => getComputedStyle(a).display !== "none").map((a) => a.classList.contains("ark-fasit") ? "F" : "O").join(""));
   await side.evaluate(() => { document.body.dataset.skriv = "oppgaver"; });
-  sjekk(await tellArk() === "O", "oppgavegenerator: «Oppgaveark» skriver bare ut oppgavene", await tellArk());
+  sjekk(await tellArk() === "O", "oppgavegenerator: «Skriv ut oppgavene» skriver bare ut oppgavene", await tellArk());
   const pdf = await side.pdf({ preferCSSPageSize: true });
   sjekk(pdf.length > 10000, "oppgavegenerator: kan lages som PDF", `${pdf.length} byte`);
   await side.evaluate(() => { document.body.dataset.skriv = "fasit"; });
-  sjekk(await tellArk() === "F", "oppgavegenerator: «Fasit» skriver bare ut fasiten", await tellArk());
+  sjekk(await tellArk() === "F", "oppgavegenerator: «Skriv ut fasiten» skriver bare ut fasiten", await tellArk());
   const pdfFasit = await side.pdf({ preferCSSPageSize: true });
   const sider = (b) => (b.toString("latin1").match(/\/Type\s*\/Page[^s]/g) || []).length;
   sjekk(sider(pdfFasit) === 1, "oppgavegenerator: fasiten alene blir én side, uten blank side foran", `${sider(pdfFasit)} sider`);
@@ -1796,6 +1796,22 @@ console.log("\n16. Oppgavegeneratoren: oppgavetyper, fasit, lenker og utskrift")
     // Med 1T valgt er variantene som bare er for R1, ikke med som standard
     const valgt = await f.evaluate(() => window.mattelabOppgavegenerator.oppsett().blokker.find((b) => b.type === "vekstgraf").innst.varianter);
     sjekk(!valgt.includes("logistisk") && !valgt.includes("bareevne") && valgt.includes("prosent"), "oppgavegenerator: vekstmodeller i 1T har ikke logistisk vekst som standard", JSON.stringify(valgt));
+    // Rasjonale funksjoner i 1T: alltid én brøk (ax + b)/(cx + d), aldri a/(x − b) + c eller h + k/(x − p)
+    const rasj = await f.evaluate(() => {
+      const { TYPER } = window.mattelabOppgavegenerator, ut = [];
+      let s = 7;
+      const r = { tall: () => { s = (s * 16807) % 2147483647; return s / 2147483647; } };
+      r.heltall = (a, b) => a + Math.floor(r.tall() * (b - a + 1)); r.velg = (l) => l[Math.floor(r.tall() * l.length)];
+      const rf = TYPER.find((t) => t.id === "rasjonale-funksjoner"), gr = TYPER.find((t) => t.id === "grafer");
+      const forT1 = rf.innstillinger[0].valg.filter((v) => !v.fag || v.fag.includes("1T")).map((v) => v.verdi);
+      if (forT1.includes("omskriv")) ut.push("omskriv er med i 1T");
+      for (let i = 0; i < 200; i++) {
+        const o = rf.lag(r, { varianter: forT1 }), g = gr.lag(r, { varianter: ["rasjonal"] });
+        for (const t of [o.tekst, o.svar, g.tekst, g.svar]) if (/\\dfrac\{[^{}]*\}\{[^{}]*\}\s*[+-]\s*[0-9a-z]|x - b\} \+ c/.test(t)) ut.push(t.slice(0, 80));
+      }
+      return [...new Set(ut)].slice(0, 3);
+    });
+    sjekk(rasj.length === 0, "oppgavegenerator: rasjonale funksjoner i 1T står alltid som én brøk", rasj.join(" | "));
     sjekk(await f.locator(".katex-error").count() === 0, "oppgavegenerator: ingen feil i formlene i 1T-typene med figur");
     await f.setViewportSize({ width: 360, height: 800 });
     sjekk(await f.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth) <= 0, "oppgavegenerator: ingen sidelengs rulling på 360 px med skisser");
@@ -1876,13 +1892,17 @@ console.log("\n17. Sprint: retting, elevsvar, økt og historikk");
           : f.ingen ? "0" : f.verdier.map((v, i) => (i === 0 ? v + 1 : v)).join(" og ");
         if (sjekk(f, galt).riktig) feil.push(`godtar galt svar «${galt}»`);
         if (f.form === "utvidet" && o.data.uttrykk && sjekk(f, o.data.uttrykk).riktig) feil.push(`godtar svar som ikke er ganget ut: «${o.data.uttrykk}»`);
+        // Sprinten er for drill: kort tekst. Formler telles som halve TeX-lengden.
+        const vis = o.kort ? `${o.instruks || ""} ${o.kort}` : o.tekst;
+        const lengde = vis.replace(/\$[^$]*\$/g, (m) => "x".repeat(Math.round(m.length / 2))).length;
+        if (lengde > 110) feil.push(`for lang tekst til sprint (${lengde} tegn): «${vis.slice(0, 60)}…»`);
       }
       ut[type.id] = feil;
     }
     return ut;
   });
-  sjekk(Object.keys(retting).length === 26, "sprint: 26 oppgavetyper kan rettes automatisk", Object.keys(retting).join(", "));
-  for (const [id, f] of Object.entries(retting)) sjekk(f.length === 0, `sprint: ${id}, 400 oppgaver: fasiten godtas, galt svar og feil form avvises`, f.join(" | "));
+  sjekk(Object.keys(retting).length === 24, "sprint: 24 oppgavetyper er med i sprinten", Object.keys(retting).join(", "));
+  for (const [id, f] of Object.entries(retting)) sjekk(f.length === 0, `sprint: ${id}, 400 oppgaver: fasiten godtas, galt svar og feil form avvises, og teksten er kort nok til drill`, f.join(" | "));
   // Typiske elevsvar
   const elevsvar = await side.evaluate(() => {
     const { sjekk } = window.mattelabSprint;

@@ -35,9 +35,9 @@ const FAMILIER = {
     return { tex: `${c === 1 ? "" : `${c} \\cdot `}${b === 2 ? "2" : "0{,}5"}^x`, f: (x) => c * b ** x, kjenn: `${b > 1 ? "vokser" : "avtar"} raskere og raskere og nærmer seg $x$-aksen ${b > 1 ? "til venstre" : "til høyre"}`, grafen: `en kurve som ${b > 1 ? "vokser" : "avtar"} og nærmer seg x-aksen ${b > 1 ? "til venstre" : "til høyre"}` };
   },
   rasjonal(r) {
+    // k/(x − p) + q skrevet som én brøk: (qx + k − qp)/(x − p)
     const p = r.heltall(-1, 1), k = r.velg([1, 2, -1, -2]), q = r.heltall(-1, 1);
-    const brok = `\\dfrac{${Math.abs(k)}}{${p === 0 ? "x" : `x ${p > 0 ? "-" : "+"} ${Math.abs(p)}`}}`;
-    return { tex: `${k < 0 ? "-" : ""}${brok}${q === 0 ? "" : ` ${q > 0 ? "+" : "-"} ${Math.abs(q)}`}`, f: (x) => k / (x - p) + q, kjenn: `har en loddrett asymptote i $x = ${p}$`, grafen: `en kurve i to deler med en loddrett asymptote i x = ${p}` };
+    return { tex: `\\dfrac{${texPoly([k - q * p, q])}}{${texPoly([-p, 1])}}`, f: (x) => k / (x - p) + q, kjenn: `har en loddrett asymptote i $x = ${p}$`, grafen: `en kurve i to deler med en loddrett asymptote i x = ${p}` };
   },
   rot(r) {
     const c = r.velg([1, 2]), q = r.heltall(-2, 1);
@@ -207,7 +207,7 @@ export default {
     const o = lagOppgave(r.velg(innst.varianter), r);
     return { plass: 3, ...tekster(o), figur: figur(o), data: o };
   },
-  sprint: ["polynom", "potens"],
+  sprint: ["potens"],
   fasit({ data: o }) {
     if (o.variant === "polynom") {
       const ledd = o.rotter.map((x) => (x === 0 ? "x" : `(x${x < 0 ? "+" : "-"}${Math.abs(x)})`)).join("*");

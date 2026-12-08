@@ -63,12 +63,13 @@ export function lagOppgave(variant, r) {
     o.g = (x) => o.s * x + o.m;
     return o;
   }
-  // Rasjonal: f(x) = a/(x − p) + q
-  o.a = ikkeNull(r, -3, 3);
+  // Rasjonal: f(x) = (qx + b)/(x − p) = q + k/(x − p), med loddrett asymptote x = p og vannrett y = q
+  o.k = ikkeNull(r, -3, 3);
   o.p = r.heltall(-3, 3);
-  o.q = r.heltall(-3, 3);
-  o.punkt = [o.p + 1, o.q + o.a];
-  o.f = (x) => o.a / (x - o.p) + o.q;
+  o.q = ikkeNull(r, -3, 3);
+  o.b = o.k - o.q * o.p;
+  o.punkt = [o.p + 1, o.q + o.k];
+  o.f = (x) => (o.q * x + o.b) / (x - o.p);
   return o;
 }
 
@@ -138,11 +139,17 @@ export function tekster(o) {
       losning: [`Les av: $f(${o.x1}) = ${o.f(o.x1)}$ og $f(${o.x2}) = ${o.f(o.x2)}$.`, `$\\dfrac{f(${o.x2}) - f(${o.x1})}{${o.x2} - ${o.x1 < 0 ? `(${o.x1})` : o.x1}} = \\dfrac{${o.f(o.x2) - o.f(o.x1)}}{${o.x2 - o.x1}} = ${o.s}$`],
     };
     default: {
-      const ftex = `f(x) = \\dfrac{${o.a}}{${faktor(o.p).replace(/^\(|\)$/g, "")}}${pm(o.q)}`;
+      const d = -o.p, [x1, y1] = o.punkt;
+      const ftex = `f(x) = \\dfrac{${texLinje(o.q, 1, o.b)}}{${texLinje(1, 1, d)}}`;
       return {
-        tekst: `Figuren viser grafen til $f(x) = \\dfrac{a}{x - b} + c$. Bruk asymptotene og punktet i figuren til å finne $a$, $b$ og $c$.`,
+        tekst: "Figuren viser grafen til $f(x) = \\dfrac{ax + b}{x + d}$. Bruk asymptotene og punktet i figuren til å finne $a$, $b$ og $d$.",
         svar: `Asymptoter $x = ${o.p}$ og $y = ${o.q}$. $${ftex}$`,
-        losning: [`Den loddrette asymptoten er $x = ${o.p}$, så $b = ${o.p}$. Den vannrette er $y = ${o.q}$, så $c = ${o.q}$.`, `Punktet $(${o.punkt[0]}, ${o.punkt[1]})$: $\\dfrac{a}{${o.punkt[0]} - ${o.p < 0 ? `(${o.p})` : o.p}}${pm(o.q)} = ${o.punkt[1]}$ gir $a = ${o.a}$.`, tex(ftex)],
+        losning: [
+          `Den loddrette asymptoten er $x = ${o.p}$. Der er nevneren $x + d = 0$, så $d = ${d}$.`,
+          `Den vannrette asymptoten er $y = ${o.q}$. Når $x$ blir stor, nærmer $f(x)$ seg $\\dfrac{a}{1} = a$, så $a = ${o.q}$.`,
+          `Punktet $(${x1}, ${y1})$: $\\dfrac{${o.q} \\cdot ${x1 < 0 ? `(${x1})` : x1} + b}{${x1}${pm(d)}} = ${y1}$ gir $${o.q * x1} + b = ${y1 * (x1 + d)}$, så $b = ${o.b}$.`,
+          tex(ftex),
+        ],
       };
     }
   }
@@ -163,13 +170,13 @@ export default {
     const o = lagOppgave(r.velg(innst.varianter), r);
     return { ...tekster(o), figur: figur(o), plass: 3, data: o };
   },
-  sprint: true,
+  sprint: ["lineaer", "likning", "vekstfart"],
   fasit({ data: o }) {
     if (o.variant === "lineaer") return { type: "uttrykk", f: (v) => o.f(v.x), tekst: texLinje(o.dy, o.dx, o.b) };
     if (o.variant === "andregrad") return { type: "uttrykk", f: (v) => o.f(v.x), tekst: texPoly(o.p) };
     if (o.variant === "likning") return { type: "tall", verdier: [o.x1, o.x2], flere: true, tekst: `x = ${o.x1} og x = ${o.x2}` };
     if (o.variant === "vekstfart") return { type: "tall", verdier: [o.s], tekst: String(o.s) };
-    return { type: "uttrykk", f: (v) => o.f(v.x), tekst: `${o.a}/(x - ${o.p}) + ${o.q}` };
+    return { type: "uttrykk", f: (v) => o.f(v.x), tekst: `(${o.q}*x + (${o.b}))/(x - (${o.p}))` };
   },
   kontroller(oppgave) {
     const o = oppgave.data, fig = oppgave.figur, feil = [];

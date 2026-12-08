@@ -3,13 +3,19 @@
 // Varianter:
 //   asymptoter  – finn loddrett og vannrett asymptote til f(x) = (ax + b)/(cx + d)
 //   nullpunkt   – definisjonsmengde, nullpunkt og skjæring med y-aksen
-//   omskriv     – skriv f(x) = (ax + b)/(x + d) som h + k/(x − p)
+//   andregrad   – definisjonsmengde, nullpunkter og asymptoter når teller og/eller nevner er andregradsuttrykk
+//   omskriv     – skriv f(x) = (ax + b)/(x + d) som h + k/(x − p) (bare R1)
 //   fraGrafen   – finn a, b og d i (ax + b)/(x + d) fra asymptotene og et punkt
 //   skra        – skrå asymptote til (x² + Bx + C)/(x − p) med polynomdivisjon
+//
+// I 1T står funksjonene alltid som én brøk, (ax + b)/(cx + d) eller med andregradsuttrykk.
+// Teller og nevner har aldri felles nullpunkt, så ingen oppgaver krever grenseverdier.
 //
 // Oppgavene lages baklengs: Vi velger asymptotene og nullpunktet først og regner ut koeffisientene.
 // Da går svarene opp, og fasiten er riktig per konstruksjon. kontroller() sjekker den numerisk.
 // Tekstene er vanlig tekst med formler i $…$. Visningen tegner formlene.
+
+import { texPoly, fraRotter, verdi, ulike, faktor } from "./hjelp.js";
 
 const ggd = (a, b) => (b === 0 ? Math.abs(a) : ggd(b, a % b));
 
@@ -35,6 +41,20 @@ const xMinus = (p) => (p === 0 ? "x" : `x${pm(-p)}`);
 export function lagOppgave(variant, r) {
   const ikkeNull = (a, b) => { let t; do t = r.heltall(a, b); while (t === 0); return t; };
   const o = { variant };
+  if (variant === "andregrad") {
+    // Nevneren: (x − p1)(x − p2), eller x² + k uten nullpunkter. Telleren: lineær eller andregrads,
+    // med nullpunkter som ikke er nullpunkter i nevneren.
+    o.form = r.velg(["lineaer", "andregrad", "andregrad", "utenLoddrett"]);
+    if (o.form === "utenLoddrett") { o.nevnerRotter = []; o.nevner = [r.velg([1, 4, 9]), 0, 1]; }
+    else { o.nevnerRotter = ulike(r, -4, 4, 2).sort((u, v) => u - v); o.nevner = fraRotter(1, o.nevnerRotter); }
+    if (o.form === "lineaer") { o.a = ikkeNull(-3, 3); o.tellerRotter = ulike(r, -5, 5, 1, o.nevnerRotter); }
+    else { o.a = r.velg([1, 1, 2, -1]); o.tellerRotter = ulike(r, -5, 5, 2, o.nevnerRotter).sort((u, v) => u - v); }
+    o.teller = fraRotter(o.a, o.tellerRotter);
+    o.vannrett = o.form === "lineaer" ? 0 : o.a;
+    o.f = (x) => verdi(o.teller, x) / verdi(o.nevner, x);
+    o.ftex = `\\dfrac{${texPoly(o.teller)}}{${texPoly(o.nevner)}}`;
+    return o;
+  }
   if (variant === "skra") {
     // f(x) = x + m + rest/(x − p) = (x² + Bx + C)/(x − p)
     o.p = r.heltall(-4, 4);
@@ -74,6 +94,7 @@ export function oppgavetekst(o) {
   const f = `$f(x) = ${o.ftex}$`;
   switch (o.variant) {
     case "asymptoter": return `Finn asymptotene til ${f}.`;
+    case "andregrad": return `Funksjonen er ${f}. Finn definisjonsmengden, nullpunktene og asymptotene.`;
     case "nullpunkt": return `Funksjonen er ${f}. Finn definisjonsmengden, nullpunktet og skjæringspunktet med $y$-aksen.`;
     case "omskriv": return `Skriv ${f} på formen $f(x) = h + \\dfrac{k}{x - p}$. Hva er asymptotene?`;
     case "fraGrafen": return `Funksjonen $f(x) = \\dfrac{ax + b}{x + d}$ har loddrett asymptote $x = ${o.p}$ og vannrett asymptote $y = ${o.a}$. Grafen går gjennom punktet $(${o.x1}, ${o.y1})$. Finn $a$, $b$ og $d$.`;
@@ -87,9 +108,14 @@ const vannrett = (o) => `$y = ${texBrok(o.a, o.c)}$`;
 const hk = (o) => `${o.a} ${o.k < 0 ? "-" : "+"} \\dfrac{${Math.abs(o.k)}}{${xMinus(o.p)}}`;
 const skra = (o) => `y = x${pm(o.m)}`;
 
+/** «x = 1 og x = −2» i TeX. */
+const xListe = (liste) => liste.map((x) => `$x = ${x}$`).join(" og ");
+
 /** Kort svar til fasiten. */
 export function svar(o) {
   switch (o.variant) {
+    case "andregrad": return `$D_f = ${o.nevnerRotter.length ? `\\mathbb{R} \\setminus \\{${o.nevnerRotter.join(", ")}\\}` : "\\mathbb{R}"}$. Nullpunkter: ${xListe(o.tellerRotter)}. `
+      + `Loddrette asymptoter: ${o.nevnerRotter.length ? xListe(o.nevnerRotter) : "ingen"}. Vannrett asymptote: $y = ${o.vannrett}$.`;
     case "asymptoter": return `Loddrett: ${loddrett(o)}. Vannrett: ${vannrett(o)}.`;
     case "nullpunkt": return `$D_f = \\mathbb{R} \\setminus \\{${o.p}\\}$. Nullpunkt: $x = ${o.n}$. `
       + (o.p === 0 ? "Grafen skjærer ikke $y$-aksen." : `Skjærer $y$-aksen i $\\left(0, ${texBrok(o.b, o.d)}\\right)$.`);
@@ -109,6 +135,17 @@ function fNull(o) {
 /** Løsningsforslag, ett avsnitt per steg. */
 export function losning(o) {
   const ut = [];
+  if (o.variant === "andregrad") {
+    const [p1, p2] = o.nevnerRotter;
+    ut.push(o.nevnerRotter.length
+      ? `Nevneren: $${texPoly(o.nevner)} = ${[p1, p2].sort((u, v) => (u !== 0) - (v !== 0)).map((p) => faktor(p)).join("")} = 0$ gir ${xListe(o.nevnerRotter)}. Telleren er ikke null der, så $D_f = \\mathbb{R} \\setminus \\{${p1}, ${p2}\\}$, og ${xListe(o.nevnerRotter)} er loddrette asymptoter.`
+      : `Nevneren $${texPoly(o.nevner)}$ er alltid positiv, så den er aldri null. $D_f = \\mathbb{R}$, og grafen har ingen loddrette asymptoter.`);
+    ut.push(`Nullpunkter: telleren $${texPoly(o.teller)} = 0$ gir ${xListe(o.tellerRotter)}.`);
+    ut.push(o.form === "lineaer"
+      ? "Når $x$ blir stor, vokser nevneren med $x^2$ mye raskere enn telleren. Da nærmer $f(x)$ seg $0$, så $y = 0$ er vannrett asymptote."
+      : `Når $x$ blir stor, er det $x^2$-leddene som betyr noe: $f(x) \\approx \\dfrac{${o.a === 1 ? "" : o.a === -1 ? "-" : o.a}x^2}{x^2} = ${o.a}$. Vannrett asymptote $y = ${o.a}$.`);
+    return ut;
+  }
   if (o.variant === "asymptoter" || o.variant === "nullpunkt") {
     ut.push(`Nevneren er null når $${lin(o.c, o.d)} = 0$, altså $x = ${o.p}$. Der er telleren $${o.a * o.p + o.b} \\neq 0$.`);
   }
@@ -139,6 +176,14 @@ export function losning(o) {
 export function kontroller(o) {
   const feil = [];
   const f = o.f, nesten = (u, v) => Math.abs(u - v) < 1e-6 * (1 + Math.abs(v));
+  if (o.variant === "andregrad") {
+    for (const p of o.nevnerRotter) if (!(Math.abs(f(p + 1e-7)) > 1e4)) feil.push("ingen loddrett asymptote der nevneren er null");
+    for (const n of o.tellerRotter) if (Math.abs(f(n)) > 1e-12) feil.push("et nullpunkt stemmer ikke");
+    if (o.tellerRotter.some((n) => o.nevnerRotter.includes(n))) feil.push("teller og nevner har felles nullpunkt");
+    if (Math.abs(f(1e6) - o.vannrett) > 1e-4) feil.push("vannrett asymptote stemmer ikke");
+    if (!o.nevnerRotter.length && [-5, 0, 5].some((x) => verdi(o.nevner, x) <= 0)) feil.push("nevneren kan bli null");
+    return feil;
+  }
   // Loddrett asymptote: f blir stor nær x = p (telleren er ikke null der)
   if (!(Math.abs(f(o.p + 1e-7)) > 1e4)) feil.push("ingen loddrett asymptote i x = p");
   if (o.variant === "skra") {
@@ -159,7 +204,8 @@ export function kontroller(o) {
 const VARIANTER = [
   { verdi: "asymptoter", tekst: "Finn asymptotene" },
   { verdi: "nullpunkt", tekst: "Definisjonsmengde, nullpunkt og skjæring med y-aksen" },
-  { verdi: "omskriv", tekst: "Skriv om til h + k/(x − p)" },
+  { verdi: "andregrad", tekst: "Andregradsuttrykk i teller eller nevner" },
+  { verdi: "omskriv", tekst: "Skriv om til h + k/(x − p)", fag: ["R1"] },
   { verdi: "fraGrafen", tekst: "Finn uttrykket fra asymptotene og et punkt" },
   { verdi: "skra", tekst: "Skrå asymptote med polynomdivisjon" },
 ];
@@ -167,16 +213,16 @@ const VARIANTER = [
 export default {
   id: "rasjonale-funksjoner",
   tittel: "Rasjonale funksjoner",
-  beskrivelse: "Asymptoter, definisjonsmengde, nullpunkt og omskriving av rasjonale funksjoner.",
+  beskrivelse: "Asymptoter, definisjonsmengde og nullpunkter til rasjonale funksjoner på formen (ax + b)/(cx + d), også med andregradsuttrykk. Omskriving til h + k/(x − p) i R1.",
   fag: ["1T", "R1"],
   tema: ["funksjoner"],
   ressurser: ["rasjonale-funksjoner", "polynomdivisjon"],
   innstillinger: [
-    { id: "varianter", type: "flervalg", tittel: "Oppgaver", valg: VARIANTER, standard: ["asymptoter", "nullpunkt", "omskriv"] },
+    { id: "varianter", type: "flervalg", tittel: "Oppgaver", valg: VARIANTER, standard: ["asymptoter", "nullpunkt", "andregrad", "omskriv"] },
   ],
   lag(r, innst) {
     const o = lagOppgave(r.velg(innst.varianter), r);
-    return { tekst: oppgavetekst(o), svar: svar(o), losning: losning(o), plass: o.variant === "asymptoter" ? 2 : 3, data: o };
+    return { tekst: oppgavetekst(o), svar: svar(o), losning: losning(o), plass: o.variant === "asymptoter" ? 2 : o.variant === "andregrad" ? 4 : 3, data: o };
   },
   kontroller: (oppgave) => kontroller(oppgave.data),
 };

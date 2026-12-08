@@ -154,7 +154,7 @@ export default {
     const o = lagOppgave(r.velg(innst.varianter), r);
     return { ...tekster(o), figur: figur(o), plass: 3, data: o };
   },
-  sprint: true,
+  sprint: ["eksponentiell", "dobling", "bareevne"],
   fasit({ data: o }) {
     if (o.variant === "eksponentiell") return { type: "uttrykk", f: (v) => o.f(v.x), tekst: `${o.a}*${o.b}^x` };
     if (o.variant === "prosent") return { type: "tall", verdier: [o.pst], tekst: String(o.pst) };

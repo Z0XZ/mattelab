@@ -154,7 +154,7 @@ Siden `oppgavesett.html?h=…` (kilde i `kilde/sider/`, skript `statisk/js/oppga
 
 ## Sprint på skjermen
 
-Svartypene i `fasit(oppgave)` er `tall`, `uttrykk`, `par` (for eksempel `s = 2, t = -1`) og `vektor` (`[3, -2]`, eller et punkt `(3, -2)` med `punkt: true`). Oppgaver med figur viser figuren også i sprinten.
+Svartypene i `fasit(oppgave)` er `tall`, `uttrykk`, `par` (for eksempel `s = 2, t = -1`) og `vektor` (`[3, -2]`, eller et punkt `(3, -2)` med `punkt: true`). Oppgaver med figur viser figuren også i sprinten. Sprinten er for drill i tempo: sett `sprint` bare på varianter som øver én ferdighet i ett eller to korte steg, med kort tekst og uten en praktisk situasjon. Testene stopper sprintvarianter med for lang tekst.
 
 Siden `sprint.html` (kilde i `kilde/sider/`) lar elevene gjøre så mange oppgaver de rekker på 1–5 minutter.
 

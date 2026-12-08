@@ -62,7 +62,7 @@ export default {
       svar: tex(o.svarTex), losning: o.losning, plass: 3, data: o,
     };
   },
-  sprint: ["andregrad", "utenRest"],
+  sprint: ["andregrad"],
   fasit: ({ data: o }) => (o.variant === "andregrad" || o.variant === "utenRest"
     ? { type: "uttrykk", f: (v) => verdi(o.kvotient, v.x), form: "utvidet", tekst: texPoly(o.kvotient) } : null),
   kontroller({ data: o }) {

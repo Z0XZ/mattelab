@@ -21,7 +21,13 @@
 //       // tekst: hele oppgaven. instruks + kort: «Faktoriser.» + «$x^2 - 9$», til deloppgaver og sprintark
 //       // figur: en graf eller en trekant som data, med beskrivelse til skjermlesere (se oppgavegenerator/figurer.js)
 //     },
+//     sprint: ["a", "b"] | true,              // valgfri: variantene som kan brukes i sprinten (krever fasit())
+//     fasit(oppgave) { return { type: "tall", verdier: [2] }; },   // svaret som rettes automatisk, se sprint/retting.js
 //     kontroller(oppgave) { return []; },    // for testene: liste med feil i fasiten
+//
+// Sprinten er for drill i tempo. Ta bare med varianter som øver én ferdighet i ett eller to korte steg,
+// med kort tekst og uten en praktisk situasjon å sette seg inn i. Sammensatte oppgaver, tekstoppgaver
+// og oppgaver med flere mellomregninger hører hjemme på arbeidsark og elevsider. Testene sjekker lengden.
 //   };
 //
 // Tekstene er vanlig tekst med formler i $…$ eller $$…$$ og linjeskift som \n. Ikke HTML.

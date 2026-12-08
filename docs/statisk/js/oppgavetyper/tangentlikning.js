@@ -97,7 +97,7 @@ export default {
       data: o,
     };
   },
-  sprint: [1, 2, 3],
+  sprint: [1, 2],
   fasit: ({ data: o }) => (o.niva === 4 ? null : { type: "uttrykk", f: (v) => o.a * v.x + o.b, form: "utvidet", tekst: texLinje(o.a, o.b) }),
   kontroller({ data: o }) {
     const feil = [];
