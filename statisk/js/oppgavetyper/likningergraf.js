@@ -3,7 +3,7 @@
 // i to gitterpunkter, og ulikheter som f(x) ≤ g(x) og f(x) > 0 lest av grafene.
 // Oppgavene lages baklengs fra skjæringspunktene, så fasiten er riktig per konstruksjon.
 
-import { tex, texPoly, koef, pm, ulike, verdi, fraRotter, nesten } from "./hjelp.js";
+import { tex, texPoly, koef, pm, ulike, verdi, fraRotter, nesten, nokkelTall } from "./hjelp.js";
 
 const VARIANTER = [
   { verdi: "sett", tekst: "Likningssett med to linjer" },
@@ -172,6 +172,26 @@ export default {
     if (o.variant === "sett") return { type: "par", navn: ["x", "y"], verdier: [o.x0, o.y0], tekst: `x = ${o.x0}, y = ${o.y0}` };
     if (o.variant === "linjeParabel") return { type: "tall", verdier: [o.x1, o.x2], flere: true, tekst: `x = ${o.x1} og x = ${o.x2}` };
     return null;
+  },
+  /** Typiske feil, til flervalg og «finn feilen»: { svar, hva, steg, nokkel }. */
+  feil({ data: o }) {
+    const ut = [];
+    const legg = (svar, hva, steg, nokkel) => ut.push({ svar, hva, steg: [...steg, svar], nokkel: nokkel || "s:" + svar.replace(/\s/g, "") });
+    if (o.variant === "sett") {
+      const par = (x, y, hva, steg) => legg(tex(`x = ${x}, \\; y = ${y}`), hva, steg, `par:${[x, y].map((v) => String(Math.round(v * 1e6) / 1e6)).join(";")}`);
+      if (o.x0 !== o.y0) par(o.y0, o.x0, "Byttet $x$ og $y$. Punktet $(a, b)$ har $x = a$ og $y = b$.", [`Skjæringspunktet er $(${o.x0}, ${o.y0})$.`]);
+      const [l1] = o.linjer;
+      if (l1.b !== 0 && Number.isInteger(l1.c / l1.b) && !(o.x0 === 0 && o.y0 === l1.c / l1.b)) par(0, l1.c / l1.b, "Leste av der den ene linja skjærer $y$-aksen. Løsningen er der linjene skjærer hverandre.", [`$l_1$ skjærer $y$-aksen i $(0, ${l1.c / l1.b})$.`]);
+    } else if (o.variant === "linjeParabel") {
+      if (o.y1 !== o.y2) legg(`$x = ${Math.min(o.y1, o.y2)}$ og $x = ${Math.max(o.y1, o.y2)}$`, "Leste av $y$-verdiene. Løsningen er $x$-verdiene der grafene skjærer hverandre.", [`Skjæringspunktene er $(${o.x1}, ${o.y1})$ og $(${o.x2}, ${o.y2})$.`], nokkelTall([o.y1, o.y2]));
+      legg(`$x = ${o.x2}$`, "Fant bare ett av skjæringspunktene.", [`Skjæringspunktet er $(${o.x2}, ${o.y2})$.`], nokkelTall([o.x2]));
+    } else if (o.variant === "ulikhet" || o.variant === "fortegn") {
+      const svar = (u, s) => { const i = intervall(o.x1, o.x2, u, s); return `$${i.ulikhet}$, altså $${i.mengde}$`; };
+      const hva = o.variant === "fortegn" ? `Valgte feil område. Se etter der grafen ligger ${o.tegn === ">" || o.tegn === "≥" ? "over" : "under"} $x$-aksen.` : "Valgte feil område. Se etter hvilken graf som ligger øverst.";
+      legg(svar(!o.utenfor, o.streng), hva, [`Skjæringspunktene er $x = ${o.x1}$ og $x = ${o.x2}$.`]);
+      legg(svar(o.utenfor, !o.streng), o.streng ? "Tok med endepunktene. Med $<$ eller $>$ er de ikke med." : "Glemte endepunktene. Med $\\leq$ eller $\\geq$ er de med.", [`Skjæringspunktene er $x = ${o.x1}$ og $x = ${o.x2}$.`]);
+    }
+    return ut;
   },
   kontroller(oppgave) {
     const o = oppgave.data, feil = [];

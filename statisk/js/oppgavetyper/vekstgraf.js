@@ -4,6 +4,8 @@
 
 import { tex, texDes, nesten } from "./hjelp.js";
 
+const avr6 = (x) => String(Math.round(x * 1e6) / 1e6);
+
 const VARIANTER = [
   { verdi: "eksponentiell", tekst: "Finn a og b i a · bˣ" },
   { verdi: "prosent", tekst: "Prosentvis vekst i en praktisk situasjon" },
@@ -161,6 +163,42 @@ export default {
     if (o.variant === "dobling") return { type: "tall", verdier: [o.T], tekst: String(o.T) };
     if (o.variant === "bareevne") return { type: "tall", verdier: [o.K], tekst: String(o.K) };
     return { type: "par", navn: ["K", "c"], verdier: [o.K, o.c], tekst: `K = ${o.K}, c = ${o.c}` };
+  },
+  /** Typiske feil, til flervalg og «finn feilen»: { svar, hva, steg, nokkel }. */
+  feil({ data: o }) {
+    const ut = [];
+    const legg = (svar, hva, steg, nokkel) => ut.push({ svar, hva, steg: [...steg, svar], nokkel });
+    const t = (x) => des(Math.round(x * 1000) / 1000).replace(",", "{,}");
+    if (o.variant === "eksponentiell") {
+      const modell = (a, b, hva, steg) => { if (a > 0 && b > 0 && b !== 1) legg(tex(`f(x) = ${a === 1 ? "" : `${t(a)} \\cdot `}${t(b)}^x`), hva, steg, `u:${[-2.3, -0.7, 0.4, 1.3, 2.9].map((x) => avr6(a * b ** x)).join(";")}`); };
+      const f1 = o.f(1);
+      modell(o.b, o.a, "Byttet $a$ og $b$. $a$ er startverdien $f(0)$, og $b$ er vekstfaktoren.", [`$a = ${t(o.b)}$ og $b = ${t(o.a)}$`]);
+      modell(o.a, f1 - o.a, "Brukte forskjellen $f(1) - f(0)$ som vekstfaktor. Vekstfaktoren er forholdet $\\dfrac{f(1)}{f(0)}$.", [`$b = ${t(f1)} - ${t(o.a)} = ${t(f1 - o.a)}$`]);
+      modell(f1, o.b, "Brukte $f(1)$ som startverdi. $a$ er $f(0)$.", [`$a = ${t(f1)}$`]);
+    } else if (o.variant === "prosent") {
+      const S = PROSENT[o.sit], opp = o.b > 1;
+      const setning = (op, p) => `${S.ord[0].toUpperCase() + S.ord.slice(1)} ${op ? "øker" : "synker"} med $${t(p)}\\,\\%$ ${S.per}.`;
+      const bt = t(o.b);
+      legg(setning(opp, Math.round(o.b * 100)), "Brukte vekstfaktoren som prosent. Vekstfaktoren $" + bt + "$ betyr en endring på $" + o.pst + "\\,\\%$.", [`$b = ${bt}$`], `t:${Math.round(o.b * 100)}`);
+      legg(setning(!opp, o.pst), `Byttet økning og nedgang. Vekstfaktoren er ${opp ? "større" : "mindre"} enn 1.`, [`$b = ${bt}$`], "s:" + setning(!opp, o.pst).replace(/\s/g, ""));
+      const diff = Math.abs(o.punkter[1][1] - o.punkter[0][1]);
+      if (diff !== o.pst) legg(setning(opp, diff), "Brukte forskjellen mellom verdiene som prosent. Prosent er endringen delt på startverdien.", [`$${t(o.punkter[1][1])} - ${t(o.punkter[0][1])} = ${t(o.punkter[1][1] - o.punkter[0][1])}$`], `t:${avr6(diff)}`);
+    } else if (o.variant === "dobling") {
+      const ord = o.form === "dobling" ? "doblingstiden" : "halveringstiden", Ord = ord[0].toUpperCase() + ord.slice(1);
+      const tid = (v, hva, steg) => legg(`${Ord} er $${t(v)}$.`, hva, steg, `t:${avr6(v)}`);
+      tid(2 * o.T, `Leste av der verdien er ${o.form === "dobling" ? "firedoblet" : "en firedel"}. ${Ord} er tiden til verdien er ${o.form === "dobling" ? "doblet" : "halvert"} én gang.`, [`$f(${2 * o.T}) = ${t(o.f(2 * o.T))}$`]);
+      tid(o.f(o.T), "Svarte med $y$-verdien. Tiden står på $x$-aksen.", [`$f(${o.T}) = ${t(o.f(o.T))}$`]);
+    } else if (o.variant === "bareevne") {
+      const k = (v, hva) => legg(tex(`K = ${t(v)}`), hva, [`Grafen starter i $${t(o.f0)}$ og nærmer seg $y = ${o.K}$.`], `t:${avr6(v)}`);
+      k(o.f0, "Leste av startverdien $f(0)$. Bæreevnen er verdien grafen nærmer seg når $x$ blir stor.");
+      k(o.K / 2, "Leste av der grafen vokser raskest. Det skjer ved halve bæreevnen.");
+    } else {
+      const par = (K, c, hva, steg) => legg(tex(`K = ${t(K)}, \\; c = ${t(c)}`), hva, steg, `par:${avr6(K)};${avr6(c)}`);
+      par(o.K, o.f0, "Brukte startverdien som $c$. Løs $f(0) = \\dfrac{K}{1 + c}$ for $c$.", [`$f(0) = ${t(o.f0)}$`]);
+      par(o.K, o.K / o.f0, "Glemte å trekke fra 1. $\\dfrac{K}{1 + c} = f(0)$ gir $1 + c = \\dfrac{K}{f(0)}$.", [`$c = \\dfrac{${o.K}}{${t(o.f0)}}$`]);
+      if (o.f0 !== o.K) par(o.f0, o.c, "Brukte startverdien som bæreevne. $K$ er verdien grafen nærmer seg.", [`$K = ${t(o.f0)}$`]);
+    }
+    return ut;
   },
   kontroller(oppgave) {
     const o = oppgave.data, fig = oppgave.figur, feil = [];

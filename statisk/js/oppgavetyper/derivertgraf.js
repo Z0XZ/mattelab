@@ -2,7 +2,7 @@
 // Eleven leser av grafen til f eller f′: stigningstallet til en tangent, hvor f′(x) = 0, hvor f vokser,
 // og topp- eller bunnpunktet til f fra grafen til f′. Alle punktene som skal leses av, ligger på hele tall.
 
-import { tex, fraRotter, verdi, deriver, nesten } from "./hjelp.js";
+import { tex, fraRotter, verdi, deriver, nesten, texBrok, nokkelTall } from "./hjelp.js";
 
 const VARIANTER = [
   { verdi: "tangent", tekst: "Finn f′(a) fra tangenten" },
@@ -151,6 +151,31 @@ export default {
     if (o.variant === "nullpunkter") return { type: "tall", verdier: [o.r1, o.r2], flere: true, tekst: `x = ${o.r1} og x = ${o.r2}` };
     if (o.variant === "fraDerivert") return { type: "tall", verdier: [o.fasit], tekst: String(o.fasit) };
     return null;
+  },
+  /** Typiske feil, til flervalg og «finn feilen»: { svar, hva, steg, nokkel }. */
+  feil({ data: o }) {
+    const ut = [];
+    const legg = (svar, hva, steg, nokkel) => ut.push({ svar, hva, steg: [...steg, svar], nokkel: nokkel || "s:" + svar.replace(/\s/g, "") });
+    if (o.variant === "tangent") {
+      const tall = (t, n, hva, steg) => { if (n) legg(tex(`f'(${o.x0}) = ${texBrok(t, n)}`), hva, steg, nokkelTall([t / n])); };
+      tall(o.y0, 1, `Brukte $y$-verdien i punktet. $f'(${o.x0})$ er stigningstallet til tangenten.`, [`$f(${o.x0}) = ${o.y0}$`]);
+      if (o.s) tall(o.x2 - o.x0, o.y2 - o.y0, "Delte endringen i $x$ på endringen i $y$.", [`$\\dfrac{${o.x2} - ${P(o.x0)}}{${o.y2} - ${P(o.y0)}}$`]);
+      if (o.s) tall(-o.s, 1, `Fortegnsfeil. Tangenten ${o.s > 0 ? "stiger" : "synker"} mot høyre.`, [`$\\dfrac{${o.y0} - ${P(o.y2)}}{${o.x2} - ${P(o.x0)}}$`]);
+    } else if (o.variant === "nullpunkter") {
+      if (o.y1 !== o.y2) legg(`$x = ${Math.min(o.y1, o.y2)}$ og $x = ${Math.max(o.y1, o.y2)}$`, "Leste av $y$-verdiene. Svaret er $x$-verdiene til topp- og bunnpunktet.", [`Topp- og bunnpunktet er $(${o.r1}, ${o.y1})$ og $(${o.r2}, ${o.y2})$.`], nokkelTall([o.y1, o.y2]));
+      legg(`$x = ${-o.r2}$ og $x = ${-o.r1}$`, "Fortegnsfeil da du leste av.", [`Topp- og bunnpunktet er i $x = ${-o.r2}$ og $x = ${-o.r1}$.`], nokkelTall([-o.r1, -o.r2]));
+    } else if (o.variant === "fortegn") {
+      const ytre = `$x < ${o.r1}$ og $x > ${o.r2}$`, indre = `$${o.r1} < x < ${o.r2}$`;
+      const [vokser, avtar] = o.a > 0 ? [ytre, indre] : [indre, ytre];
+      legg(`$f'(x) > 0$ og $f$ vokser for ${avtar}. $f'(x) < 0$ og $f$ avtar for ${vokser}.`, "Byttet vokser og avtar. $f$ vokser der grafen stiger mot høyre.", [`Topp- og bunnpunktene er i $x = ${o.r1}$ og $x = ${o.r2}$.`]);
+      const ytre2 = `$x < ${o.y1 < o.y2 ? o.y1 : o.y2}$ og $x > ${Math.max(o.y1, o.y2)}$`, indre2 = `$${Math.min(o.y1, o.y2)} < x < ${Math.max(o.y1, o.y2)}$`;
+      if (o.y1 !== o.y2) legg(`$f'(x) > 0$ og $f$ vokser for ${o.a > 0 ? ytre2 : indre2}. $f'(x) < 0$ og $f$ avtar for ${o.a > 0 ? indre2 : ytre2}.`, "Brukte $y$-verdiene til topp- og bunnpunktet som grenser. Grensene er $x$-verdiene.", [`Topp- og bunnpunktene er $(${o.r1}, ${o.y1})$ og $(${o.r2}, ${o.y2})$.`]);
+    } else {
+      const annen = o.fasit === o.topp ? o.bunn : o.topp, midt = (o.p0 + o.q0) / 2;
+      legg(tex(`x = ${annen}`), `Byttet toppunkt og bunnpunkt. $f$ har ${o.spor === "topp" ? "toppunkt" : "bunnpunkt"} der $f'$ går fra ${o.spor === "topp" ? "positiv til negativ" : "negativ til positiv"}.`, [`$f'(x) = 0$ i $x = ${o.p0}$ og $x = ${o.q0}$.`], nokkelTall([annen]));
+      legg(tex(`x = ${texBrok(o.p0 + o.q0, 2)}`), `Leste av ${o.a > 0 ? "bunnpunktet" : "toppunktet"} til grafen til $f'$. $f$ har topp- og bunnpunkt der $f'(x) = 0$.`, [`Grafen til $f'$ har ${o.a > 0 ? "bunnpunkt" : "toppunkt"} i $x = ${texBrok(o.p0 + o.q0, 2)}$.`], nokkelTall([midt]));
+    }
+    return ut;
   },
   kontroller(oppgave) {
     const o = oppgave.data, fig = oppgave.figur, feil = [];

@@ -3,7 +3,7 @@
 // og finner funksjonsuttrykket, løsningen av en likning eller en gjennomsnittlig vekstfart.
 // Alle punktene som skal leses av, ligger på hele tall i rutenettet.
 
-import { tex, texBrok, texPoly, faktor, fraRotter, verdi, ikkeNull, pm, nesten } from "./hjelp.js";
+import { tex, texBrok, texPoly, faktor, fraRotter, verdi, ikkeNull, pm, nesten, nokkelTall, nokkelUttrykk } from "./hjelp.js";
 
 const VARIANTER = [
   { verdi: "lineaer", tekst: "Lineær funksjon: finn uttrykket" },
@@ -177,6 +177,41 @@ export default {
     if (o.variant === "likning") return { type: "tall", verdier: [o.x1, o.x2], flere: true, tekst: `x = ${o.x1} og x = ${o.x2}` };
     if (o.variant === "vekstfart") return { type: "tall", verdier: [o.s], tekst: String(o.s) };
     return { type: "uttrykk", f: (v) => o.f(v.x), tekst: `(${o.q}*x + (${o.b}))/(x - (${o.p}))` };
+  },
+  /** Typiske feil, til flervalg og «finn feilen»: { svar, hva, steg, nokkel }. */
+  feil({ data: o }) {
+    const ut = [];
+    const uttr = (svar, f, hva, steg) => ut.push({ svar, hva, steg: [...steg, svar], nokkel: nokkelUttrykk(f) });
+    const tall = (verdier, svar, hva, steg) => ut.push({ svar, hva, steg: [...steg, svar], nokkel: nokkelTall(verdier) });
+    if (o.variant === "lineaer") {
+      uttr(tex(`f(x) = ${texLinje(o.dx, o.dy, o.b)}`), (x) => (o.dx / o.dy) * x + o.b, "Delte endringen i $x$ på endringen i $y$. Stigningstallet er $\\dfrac{\\Delta y}{\\Delta x}$.", [`$a = \\dfrac{${o.dx}}{${o.dy}}$`]);
+      uttr(tex(`f(x) = ${texLinje(-o.dy, o.dx, o.b)}`), (x) => -o.a * x + o.b, `Fortegnsfeil i stigningstallet. Linja ${o.a > 0 ? "stiger" : "synker"} mot høyre.`, [`$a = ${texBrok(-o.dy, o.dx)}$`]);
+      const n = -o.b / o.a;
+      if (o.b !== 0 && Number.isInteger(n)) uttr(tex(`f(x) = ${texLinje(o.dy, o.dx, n)}`), (x) => o.a * x + n, "Brukte skjæringen med $x$-aksen som konstantledd. Konstantleddet er der grafen skjærer $y$-aksen.", [`$b = ${n}$`]);
+    } else if (o.variant === "andregrad") {
+      const svar = (a, r1, r2) => `Nullpunkter $x = ${Math.min(r1, r2)}$ og $x = ${Math.max(r1, r2)}$. $f(x) = ${texPoly(fraRotter(a, [r1, r2]))}$`;
+      uttr(svar(-o.a, o.r1, o.r2), (x) => -verdi(o.p, x), o.a < 0 ? "Glemte at $a = -1$. Grafen har toppunkt, så $a < 0$." : "Fortegnsfeil i $a$. Grafen har bunnpunkt, så $a > 0$.", [`$f(x) = ${o.a < 0 ? "" : "-"}${faktor(o.r1)}${faktor(o.r2)}$`]);
+      uttr(svar(o.a, -o.r1, -o.r2), (x) => o.a * (x + o.r1) * (x + o.r2), "Fortegnsfeil i faktorene. Nullpunktet $x = r$ gir faktoren $(x - r)$.", [`$f(x) = ${o.a < 0 ? "-" : ""}${faktor(-o.r1)}${faktor(-o.r2)}$`]);
+    } else if (o.variant === "likning") {
+      const y1 = o.f(o.x1), y2 = o.f(o.x2);
+      if (y1 !== y2) tall([y1, y2], `$x = ${Math.min(y1, y2)}$ og $x = ${Math.max(y1, y2)}$`, "Leste av $y$-verdiene. Løsningen er $x$-verdiene der grafene skjærer hverandre.", [`Skjæringspunktene er $(${o.x1}, ${y1})$ og $(${o.x2}, ${y2})$.`]);
+      tall([o.x1], `$x = ${o.x1}$`, "Fant bare ett av skjæringspunktene.", [`Skjæringspunktet er $(${o.x1}, ${y1})$.`]);
+    } else if (o.variant === "vekstfart") {
+      const dy = o.f(o.x2) - o.f(o.x1), dx = o.x2 - o.x1;
+      if (dy) tall([dx / dy], tex(texBrok(dx, dy)), "Delte endringen i $x$ på endringen i $y$.", [`$\\dfrac{${dx}}{${dy}}$`]);
+      if (dx !== 1) tall([dy], tex(String(dy)), "Delte ikke på lengden av intervallet.", [`$f(${o.x2}) - f(${o.x1}) = ${dy}$`]);
+      if (o.s) tall([-o.s], tex(String(-o.s)), "Trakk fra i feil rekkefølge i telleren.", [`$\\dfrac{f(${o.x1}) - f(${o.x2})}{${o.x2} - ${o.x1 < 0 ? `(${o.x1})` : o.x1}}$`]);
+    } else {
+      const [x1, y1] = o.punkt;
+      const svar = (p, q, b, d) => `Asymptoter $x = ${p}$ og $y = ${q}$. $f(x) = \\dfrac{${texLinje(q, 1, b)}}{${texLinje(1, 1, d)}}$`;
+      // d med feil fortegn: nevneren x − p, og b fra punktet
+      const b1 = y1 * (x1 - o.p) - o.q * x1;
+      if (o.p !== 0) uttr(svar(o.p, o.q, b1, o.p), (x) => (o.q * x + b1) / (x + o.p), "Fortegnsfeil i nevneren. Asymptoten $x = p$ gir nevneren $x - p$.", [`$d = ${o.p}$`]);
+      const b2 = y1 * (x1 - o.q) - o.p * x1;
+      if (o.p !== o.q && o.p !== 0) uttr(svar(o.q, o.p, b2, -o.q), (x) => (o.p * x + b2) / (x - o.q), "Byttet asymptotene. Den loddrette asymptoten er en $x$-verdi, den vannrette er en $y$-verdi.", [`$a = ${o.p}$ og $d = ${-o.q}$`]);
+      if (o.b !== 0 && o.p !== 0) uttr(svar(o.p, o.q, 0, -o.p), (x) => (o.q * x) / (x - o.p), "Glemte å bruke punktet til å finne $b$.", [`$a = ${o.q}$ og $d = ${-o.p}$`]);
+    }
+    return ut;
   },
   kontroller(oppgave) {
     const o = oppgave.data, fig = oppgave.figur, feil = [];

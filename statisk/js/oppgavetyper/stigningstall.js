@@ -7,6 +7,7 @@
 // Øvingen (ovelser/stigningstall.js) og oppgavegeneratoren bruker begge denne fila.
 
 import { tall } from "../felles.js";
+import { nokkelUttrykk } from "./hjelp.js";
 
 /** Tall i TeX: heltall, eller brøk med nevner 2, 3 eller 4. Ellers desimaltall med komma. */
 export function texBrok(x) {
@@ -140,6 +141,19 @@ export default {
   },
   sprint: [1, 2],
   fasit: ({ data: o }) => (o.niva === 4 ? null : { type: "uttrykk", f: (v) => o.a * v.x + o.b, form: "utvidet", tekst: texLinje(o.a, o.b) }),
+  /** Typiske feil, til flervalg og «finn feilen»: { svar, hva, steg, nokkel }. */
+  feil({ data: o }) {
+    const ut = [];
+    // Samme form som det riktige svaret. På nivå 4 kommer prediksjonen fra den feile linja.
+    const svarFor = (a, b) => `$${texLinje(a, b)}$` + (o.niva === 4 ? `, og $f(${o.X}) = ${texBrok(a * o.X + b)}$ ${o.situasjon.y}` : "");
+    const legg = (a, b, hva, steg) => { if (Number.isFinite(a) && Number.isFinite(b) && a !== 0) ut.push({ svar: svarFor(a, b), hva, steg: [...steg, svarFor(a, b)], nokkel: o.niva === 4 ? "s:" + svarFor(a, b).replace(/\s/g, "") : nokkelUttrykk((x) => a * x + b) }); };
+    const { dx, dy, x1, y1 } = o;
+    if (dy) legg(dx / dy, y1 - (dx / dy) * x1, "Delte endringen i $x$ på endringen i $y$. Stigningstallet er $\\dfrac{\\Delta y}{\\Delta x}$.", [`$a = \\dfrac{${dx}}{${dy}}$`]);
+    if (o.niva === 3 && dx !== 1) legg(dy, y1 - dy * x1, `Glemte å dele på $\\Delta x = ${dx}$. Tabellen øker ikke med 1.`, [`$a = ${dy}$`]);
+    if (x1 !== 0) legg(o.a, y1, "Brukte $y$-verdien i punktet som konstantledd. Konstantleddet er $y$-verdien der $x = 0$.", [`$a = ${texBrok(o.a)}$`, `$b = ${texBrok(y1)}$`]);
+    if (o.a * x1 !== 0) legg(o.a, y1 + o.a * x1, "Fortegnsfeil da du regnet ut $b$. Fra $y_1 = a x_1 + b$ blir $b = y_1 - a x_1$.", [`$a = ${texBrok(o.a)}$`, `$b = ${texBrok(y1)} + ${o.a * x1 < 0 ? `(${texBrok(o.a * x1)})` : texBrok(o.a * x1)}$`]);
+    return ut;
+  },
   kontroller({ data: o }) {
     const f = (x) => o.a * x + o.b, feil = [];
     if (Math.abs(f(o.x1) - o.y1) > 1e-9 || Math.abs(f(o.x2) - o.y2) > 1e-9) feil.push("punktene ligger ikke på linja");

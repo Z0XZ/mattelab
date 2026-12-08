@@ -2,7 +2,7 @@
 // Tredjegradsfunksjoner med f′(x) = 3a(x − r1)(x − r2), der r1 og r2 er hele tall med r1 + r2 partall.
 // Da blir alle koeffisientene og alle funksjonsverdiene hele tall.
 
-import { tex, texPoly, fraRotter, verdi, deriver, ulike, faktor, koef, likeFunksjoner } from "./hjelp.js";
+import { tex, texPoly, fraRotter, verdi, deriver, ulike, faktor, koef, likeFunksjoner, nokkelTall, texDes } from "./hjelp.js";
 
 const VARIANTER = [
   { verdi: "nullpunkter", tekst: "Finn der den deriverte er null" },
@@ -72,6 +72,29 @@ export default {
   },
   sprint: ["nullpunkter"],
   fasit: ({ data: o }) => (o.variant === "nullpunkter" ? { type: "tall", verdier: [o.r1, o.r2], flere: true, tekst: `x = ${o.r1} og x = ${o.r2}` } : null),
+  /** Typiske feil, til flervalg og «finn feilen»: { svar, hva, steg, nokkel }. */
+  feil({ data: o }) {
+    const ut = [], f = (x) => verdi(o.p, x);
+    const legg = (svar, hva, steg, nokkel) => ut.push({ svar, hva, steg, nokkel: nokkel || "s:" + svar.replace(/\s/g, "") });
+    const fd = `$f'(x) = ${texPoly(o.d)}$`;
+    if (o.variant === "nullpunkter") {
+      legg(`$x = ${-o.r2}$ og $x = ${-o.r1}$`, "Fortegnsfeil. Faktoren $(x - r)$ gir $x = r$.", [`$f'(x) = ${koef(3 * o.a)}${faktor(-o.r1)}${faktor(-o.r2)}$`], nokkelTall([-o.r1, -o.r2]));
+      // Deriverte uten å gange med eksponenten: a x² + b x + c
+      const [C, B, A] = [o.p[1], o.p[2], o.p[3]], D = B * B - 4 * A * C;
+      if (D > 0) { const v = [(-B - Math.sqrt(D)) / (2 * A), (-B + Math.sqrt(D)) / (2 * A)].sort((s, t) => s - t), t = (x) => (Number.isInteger(x) ? String(x) : `${texDes(x, 2)}`); legg(`$x ${v.every(Number.isInteger) ? "=" : "\\approx"} ${t(v[0])}$ og $x ${v.every(Number.isInteger) ? "=" : "\\approx"} ${t(v[1])}$`, "Glemte å gange med eksponenten da du deriverte.", [`$f'(x) = ${texPoly([C, B, A])}$`], nokkelTall(v)); }
+    } else if (o.variant === "punkter") {
+      legg(`Toppunkt $(${o.bunn[0]}, ${o.bunn[1]})$, bunnpunkt $(${o.topp[0]}, ${o.topp[1]})$.`, "Byttet toppunkt og bunnpunkt. Sjekk fortegnet til $f'$ på hver side.", [fd, `$f(${o.r1}) = ${o.y1}$ og $f(${o.r2}) = ${o.y2}$.`]);
+      legg(`Toppunkt $(${o.topp[0]}, 0)$, bunnpunkt $(${o.bunn[0]}, 0)$.`, "Brukte $f'(x) = 0$ som $y$-verdi. $y$-verdien er $f(x)$.", [fd, `$f'(${o.r1}) = 0$ og $f'(${o.r2}) = 0$.`]);
+      legg(`Toppunkt $(${-o.topp[0]}, ${f(-o.topp[0])})$, bunnpunkt $(${-o.bunn[0]}, ${f(-o.bunn[0])})$.`, "Fortegnsfeil i nullpunktene til $f'$.", [`$f'(x) = ${koef(3 * o.a)}${faktor(-o.r1)}${faktor(-o.r2)}$`]);
+    } else {
+      const ytre = `$x < ${o.r1}$ og $x > ${o.r2}$`, indre = `$${o.r1} < x < ${o.r2}$`;
+      const [vokser, avtar] = o.a > 0 ? [ytre, indre] : [indre, ytre];
+      legg(`Vokser for ${avtar}. Avtar for ${vokser}.`, "Byttet vokser og avtar. $f$ vokser der $f'(x) > 0$.", [fd]);
+      const ytre2 = `$x < ${-o.r2}$ og $x > ${-o.r1}$`, indre2 = `$${-o.r2} < x < ${-o.r1}$`;
+      legg(`Vokser for ${o.a > 0 ? ytre2 : indre2}. Avtar for ${o.a > 0 ? indre2 : ytre2}.`, "Fortegnsfeil i nullpunktene til $f'$.", [`$f'(x) = ${koef(3 * o.a)}${faktor(-o.r1)}${faktor(-o.r2)}$`]);
+    }
+    return ut;
+  },
   kontroller({ data: o }) {
     const feil = [];
     if (!o.p.every(Number.isInteger)) feil.push("koeffisientene er ikke hele tall");

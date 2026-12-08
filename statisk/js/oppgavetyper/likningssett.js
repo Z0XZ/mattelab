@@ -2,7 +2,7 @@
 // To lineære likninger med to ukjente, og en andregradsfunksjon mot en rett linje.
 // Løsningene velges først, så de er hele tall.
 
-import { tex, koef, texPoly, ikkeNull, ulike } from "./hjelp.js";
+import { tex, koef, texPoly, ikkeNull, ulike, texBrok } from "./hjelp.js";
 
 const VARIANTER = [
   { verdi: "lineaert", tekst: "To lineære likninger" },
@@ -56,6 +56,23 @@ export default {
   },
   sprint: ["lineaert"],
   fasit: ({ data: o }) => (o.variant === "lineaert" ? { type: "par", navn: ["x", "y"], verdier: [o.x, o.y], tekst: `x = ${o.x}, y = ${o.y}` } : null),
+  /** Typiske feil, til flervalg og «finn feilen»: { svar, hva, steg, nokkel }. */
+  feil({ data: o }) {
+    if (o.variant !== "lineaert") {
+      const ut = [], [n, m] = o.linje, P = (pkt) => tex(pkt.map(([x, y]) => `(${x}, ${y})`).join(" \\text{ og } "));
+      const legg = (pkt, hva, steg) => ut.push({ svar: P(pkt), hva, steg: [tex(o.sett), ...steg, P(pkt)], nokkel: "s:" + P(pkt).replace(/\s/g, "") });
+      legg(o.punkter.map(([x, y]) => [y, x]), "Byttet $x$ og $y$ i punktene.", []);
+      legg(o.punkter.map(([x]) => [-x, m * -x + n]), "Fortegnsfeil i løsningene av andregradslikningen.", [tex(`x = ${-o.punkter[0][0]} \\lor x = ${-o.punkter[1][0]}`)]);
+      legg(o.punkter.map(([x]) => [x, 0]), "Glemte å regne ut $y$. Sett $x$-verdiene inn i linja.", [tex(`x = ${o.punkter[0][0]} \\lor x = ${o.punkter[1][0]}`)]);
+      return ut;
+    }
+    const ut = [], [[a, b, e]] = o.l;
+    const legg = (x, y, hva, steg) => { if (Number.isFinite(x) && Number.isFinite(y)) ut.push({ svar: tex(`x = ${texBrok(Math.round(x * 6), 6)},\\ y = ${texBrok(Math.round(y * 6), 6)}`), hva, steg: [tex(o.sett), ...steg.map(tex)], nokkel: `par:${[x, y].map((v) => String(Math.round(v * 1e6) / 1e6)).join(";")}` }); };
+    if (o.x !== o.y) legg(o.y, o.x, "Byttet $x$ og $y$ til slutt.", [`x = ${o.y},\\ y = ${o.x}`]);
+    if (b) legg(o.x, (e + a * o.x) / b, "Flyttet $x$-leddet over uten å skifte fortegn da du fant $y$.", [`x = ${o.x}`, `${b === 1 ? "" : b === -1 ? "-" : b}y = ${e} + ${a * o.x < 0 ? `(${a * o.x})` : a * o.x}`]);
+    if (o.y) legg(o.x, -o.y, "Fortegnsfeil da du fant $y$.", [`x = ${o.x}`]);
+    return ut;
+  },
   kontroller({ data: o }) {
     if (o.variant === "lineaert") {
       return o.l.every(([a, b, e]) => a * o.x + b * o.y === e) ? [] : ["løsningen stemmer ikke"];

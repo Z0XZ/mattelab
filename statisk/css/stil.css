@@ -946,6 +946,7 @@ p.gen-fasit { margin: .3rem 0 0; }
 .ark-fasitdeler { display: grid; gap: .3rem; min-width: 0; }
 .ark-fasitdeler.ark-bare-svar { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: .3rem 1.25rem; }
 .ark-fasitdel { display: flex; gap: .4rem; min-width: 0; }
+.ark-fasitdel > .ark-bokstav { flex: none; white-space: nowrap; }
 .ark-fasitdel p { margin: 0; }
 .ark-fasitdel p + p { margin-top: .2rem; }
 .ark-tom { margin: 0; }
@@ -1002,6 +1003,180 @@ p.gen-fasit { margin: .3rem 0 0; }
 .sprint-fasiter > :only-child { grid-column: 1 / -1; }
 .sprint-fasiter > :only-child .sprint-fasit { display: block; columns: 3 12rem; column-gap: 1.5rem; }
 .sprint-fasiter > :only-child .sprint-fasit li { margin-bottom: .15rem; }
+
+/* Melding under forhåndsvisningen (for eksempel oppgavetyper som ikke passer). Skrives ikke ut. */
+.ark-varsel { margin-top: 1.5rem; padding: .6rem .8rem; border-left: 3px solid #b5651d; background: #fbf4ea; font-size: .9375rem; }
+.ark-varsel p { margin: 0; }
+.ark-varsel p + p { margin-top: .4rem; }
+
+/* Tarsia: trekantbrikker. Alt måles i forhold til sidekanten --s, så brikkene skalerer med arket. */
+.ta { position: relative; width: 100%; margin: 0 auto; container-type: inline-size; }
+.ta-linjer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ta-linjer polygon { fill: none; stroke: #16213a; stroke-width: 1.2px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.ta-kant { position: absolute; width: calc(var(--s) * .56); padding-bottom: calc(var(--s) * .028); transform-origin: 0 0; font-size: calc(var(--s) * .049); line-height: 1.2; text-align: center; overflow-wrap: normal; }
+.ta .katex { font-size: 1.08em; white-space: nowrap; }
+.ta-nr { position: absolute; transform: translate(-50%, -50%); font-family: var(--mono); font-size: calc(var(--s) * .05); color: #8a8f9c; }
+.ta-fasit .ta-nr { color: #16213a; font-weight: 700; font-size: calc(var(--s) * .08); }
+.ta-fasit { margin-bottom: 1.25rem; }
+.ta-par { margin: 0; padding-left: 1.5rem; columns: 2 16rem; column-gap: 2rem; font-size: .875rem; }
+.ta-par li { break-inside: avoid; margin-bottom: .2rem; }
+.ta-pil { color: #566077; padding: 0 .2rem; }
+
+/* Loop-kort: åtte kort per ark, med stiplede linjer å klippe langs */
+.loop-kortene { list-style: none; margin: 0; padding: 0 1px 1px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media screen and (max-width: 600px) { .loop-kortene { grid-template-columns: minmax(0, 1fr); } }
+.loop-kort { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 15rem; padding: 6mm 7mm; margin: 0 -1px -1px 0; border: 1px dashed #8a8f9c; break-inside: avoid; }
+.loop-etikett { margin: 0; font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #566077; }
+.loop-svar { margin: .25rem 0 .7rem; padding-bottom: .7rem; border-bottom: 1.5px solid #16213a; font-size: 1.35rem; }
+.loop-sporsmal { margin-top: .25rem; font-size: 1.05rem; }
+.loop-sporsmal .katex { white-space: nowrap; }
+.loop-nr { position: absolute; top: 3mm; right: 4mm; font-family: var(--mono); font-size: .75rem; color: #566077; }
+.loop-fasit { list-style: none; margin: 0; padding: 0; font-size: .9375rem; }
+.loop-fasit li { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr) minmax(0, 13rem); gap: .2rem .8rem; padding: .3rem 0; border-bottom: 1px solid #e3dfd2; break-inside: avoid; }
+@media screen and (max-width: 600px) { .loop-fasit li { grid-template-columns: 2.6rem minmax(0, 1fr); } .loop-fasit li > :last-child { grid-column: 2; } }
+.loop-fasit-nr { font-family: var(--mono); font-weight: 700; }
+.loop-neste { color: #566077; font-size: .85em; white-space: nowrap; }
+
+/* Domino: to halvdeler per brikke, svar til venstre og oppgave til høyre */
+.dom-brikker { list-style: none; margin: 0; padding: 0 1px 1px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media screen and (max-width: 600px) { .dom-brikker { grid-template-columns: minmax(0, 1fr); } }
+.dom-brikke { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 6.5rem; margin: 0 -1px -1px 0; border: 1px solid #16213a; break-inside: avoid; }
+.dom-halv { display: flex; align-items: center; justify-content: center; padding: 3mm 4mm; text-align: center; min-width: 0; }
+.dom-svar { border-right: 2px solid #16213a; font-size: 1.05rem; }
+.dom-oppgave { font-size: .95rem; }
+.dom-svar .katex { white-space: nowrap; }
+.dom-oppgave .katex { white-space: normal; }
+.dom-merke { font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.dom-nr { position: absolute; top: 1.5mm; right: 2.5mm; font-family: var(--mono); font-size: .65rem; color: #8a8f9c; }
+.dom-fasit li { grid-template-columns: 2.6rem minmax(0, 13rem) minmax(0, 1fr); }
+
+/* Memory: oppgavekort og svarkort i et rutenett */
+.mem-kortene { list-style: none; margin: 0; padding: 0 1px 1px 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media screen and (max-width: 600px) { .mem-kortene { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.mem-kort { position: relative; display: flex; align-items: center; justify-content: center; min-width: 0; aspect-ratio: 1; padding: 6mm 3mm 3mm; margin: 0 -1px -1px 0; border: 1px dashed #8a8f9c; text-align: center; break-inside: avoid; }
+.mem-type { position: absolute; top: 2mm; left: 2.5mm; font-size: .65rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #566077; }
+.mem-svar .mem-type::before { content: "✓ "; }
+.mem-sett { position: absolute; top: 2mm; right: 2.5mm; font-family: var(--mono); font-size: .65rem; color: #8a8f9c; }
+.mem-tekst { font-size: .95rem; min-width: 0; }
+.mem-svar .mem-tekst { font-size: 1.2rem; }
+.mem-tekst .katex { white-space: nowrap; }
+
+/* Bingo: brett med svar, og oppgavelista til læreren */
+.bingo-brett { break-inside: avoid; }
+.bingo-brett + .bingo-brett { margin-top: 8mm; padding-top: 8mm; border-top: 1px dashed #8a8f9c; }
+.bingo-hode { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; margin-bottom: .4rem; }
+.bingo-brett .ark-navn { margin-bottom: .6rem; }
+.bingo-ruter { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); width: min(100%, 105mm); margin: 0 auto; border: 2px solid #16213a; }
+.bingo-ruter.bingo-stor { width: min(100%, 170mm); }
+.bingo-rute { display: flex; align-items: center; justify-content: center; aspect-ratio: 1; padding: 2mm; min-width: 0; border: 1px solid #16213a; text-align: center; font-size: 1.1rem; }
+.bingo-rute .katex { white-space: nowrap; }
+.bingo-fri { font-weight: 800; letter-spacing: .1em; text-transform: uppercase; background: #f3f1ea; }
+.bingo-liste { margin: 0; padding-left: 1.75rem; }
+.bingo-liste li { padding: .35rem 0; border-bottom: 1px solid #e3dfd2; break-inside: avoid; }
+.bingo-liste li > div { display: inline; }
+.bingo-figur { margin: .3rem 0; }
+.bingo-figur .fig { max-width: 50mm; }
+
+/* Skattejakt: én post per side (eller to), og svarark */
+.post { display: flex; flex-direction: column; min-width: 0; }
+.post-topp { display: flex; align-items: center; gap: 1.25rem; padding-bottom: 1rem; margin-bottom: 1.25rem; border-bottom: 2px solid #16213a; }
+.post-navn { flex: none; display: grid; place-items: center; width: 5.5rem; height: 5.5rem; border: 3px solid #16213a; border-radius: 50%; font-family: var(--serif); font-size: 3.2rem; font-weight: 700; line-height: 1; }
+.post-svar { margin: .2rem 0 0; font-size: 1.9rem; }
+.post-oppgave { margin-top: .3rem; font-size: 1.45rem; line-height: 1.45; }
+.post-figur .fig { max-width: min(100%, 120mm); }
+.post-fot { margin: auto 0 0; padding-top: 1.5rem; font-size: .9rem; color: #566077; }
+.ark-poster-to .post + .post { margin-top: 10mm; padding-top: 10mm; border-top: 1px dashed #8a8f9c; }
+.ark-poster-to .post-navn { width: 4rem; height: 4rem; font-size: 2.3rem; }
+.ark-poster-to .post-svar { font-size: 1.5rem; }
+.ark-poster-to .post-oppgave { font-size: 1.15rem; }
+.ark-poster-to .post-figur .fig { width: auto; max-width: min(100%, 75mm); max-height: 52mm; }
+.svarark { width: 100%; border-collapse: collapse; }
+.svarark th, .svarark td { border: 1px solid #16213a; padding: .3rem .5rem; text-align: left; }
+.svarark td { height: 11mm; }
+.svarark th:nth-child(1), .svarark td:nth-child(1) { width: 3rem; }
+.svarark th:nth-child(2), .svarark td:nth-child(2) { width: 5rem; }
+
+/* Repetisjonsstart: fire eller seks ruter */
+.start-ruter { display: grid; grid-template-columns: repeat(var(--kol, 2), minmax(0, 1fr)); gap: 0; border: 2px solid #16213a; }
+@media screen and (max-width: 600px) { .gen-papir .start-ruter { grid-template-columns: minmax(0, 1fr); } }
+.start-rute { min-width: 0; padding: .8rem 1rem; border: 1px solid #16213a; }
+.start-type { display: flex; align-items: center; gap: .5rem; margin: 0 0 .5rem; font-size: .8rem; font-weight: 700; color: #566077; }
+.start-nr { display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: #16213a; color: #fff; font-size: .8rem; }
+.start-oppgave { font-size: 1.15rem; }
+.start-figur .fig { max-width: min(100%, 70mm); }
+.start-svar { font-size: 1rem; }
+.start-fasit + .start-fasit { margin-top: 1.25rem; }
+.start-fasit h3 { font-size: 1rem; margin: 0 0 .4rem; }
+
+/* Flervalg: alternativene A–D under oppgaven */
+.fv-valg { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .35rem 1rem; }
+.fv-valg li { display: flex; align-items: baseline; gap: .5rem; min-width: 0; break-inside: avoid; }
+.fv-bokstav { flex: none; display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; border: 1.5px solid currentColor; border-radius: 50%; font-size: .8rem; font-weight: 700; }
+.fv-valg .katex { white-space: nowrap; }
+.fv-tekst { min-width: 0; }
+.fv-valg.fv-lang, .tavle-sporsmal .tavle-valg.fv-lang { grid-template-columns: minmax(0, 1fr); }
+.fv-forklaring p { margin: 0; }
+.fv-feil { margin: .2rem 0 0; padding-left: 1.1rem; font-size: .9375rem; }
+.fv-feil li + li { margin-top: .15rem; }
+.fv-kort { font-size: 1.05rem; line-height: 2; }
+
+/* Finn feilen: elevløsningen i en ramme */
+.ff-losning { margin: .5rem 0 0; padding: .5rem .8rem; border-left: 3px solid #b5651d; background: #fbf4ea; }
+.ff-losning p { margin: 0; }
+.ff-losning p + p { margin-top: .25rem; }
+.ff-etikett { font-size: .8rem; font-weight: 700; color: #566077; }
+.tavle-sporsmal .ff-losning { font-family: var(--sans); font-size: .85em; background: var(--flate); border-left-color: var(--m2); }
+.tavle-sporsmal .ff-etikett { color: var(--dempet); }
+
+/* Fire representasjoner: kort med graf, uttrykk, tabell og beskrivelse */
+.rep-kortene { list-style: none; margin: 0; padding: 0 1px 1px 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media screen and (max-width: 600px) { .rep-kortene { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.rep-kort { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; min-height: 13rem; padding: 7mm 3mm 3mm; margin: 0 -1px -1px 0; border: 1px dashed #8a8f9c; text-align: center; break-inside: avoid; }
+.rep-type { position: absolute; top: 2mm; left: 2.5mm; font-size: .65rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #566077; }
+.rep-figur { margin: 0; width: 100%; }
+.rep-figur .fig { max-width: 100%; max-height: 44mm; margin: 0 auto; }
+.rep-uttrykk { margin: 0; font-size: 1.2rem; }
+.rep-tabell { max-width: 100%; overflow-x: auto; }
+.rep-beskrivelse { margin: 0; font-size: .9rem; }
+.rep-uttrykk .katex, .rep-tabell .katex { white-space: nowrap; }
+.rep-tabell .katex { font-size: .95em; }
+.rep-lag { margin: 0; color: #566077; font-style: italic; }
+.rep-fasit { list-style: none; margin: 0; padding: 0; }
+.rep-rad { display: grid; grid-template-columns: 1.6rem 30mm minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1.3fr); gap: .5rem .9rem; align-items: center; padding: .4rem 0; border-bottom: 1px solid #e3dfd2; font-size: .85rem; break-inside: avoid; }
+@media screen and (max-width: 600px) { .rep-rad { grid-template-columns: 1.6rem minmax(0, 1fr); } .rep-rad > :not(.ark-nr) { grid-column: 2; } }
+.rep-rad-figur .fig { max-width: 30mm; }
+
+/* Oppgaver på tavla (oppgavetavle.html) */
+.tavle-sporsmal .start-ruter { border-color: var(--blekk); }
+.tavle-sporsmal .start-rute { border-color: var(--blekk); padding: 1rem 1.25rem; }
+.tavle-sporsmal .start-type { font-family: var(--sans); font-size: 1rem; color: var(--dempet); }
+.tavle-sporsmal .start-nr { background: var(--blekk); color: var(--papir); }
+.tavle-sporsmal .start-oppgave, .tavle-sporsmal .start-svar { font-size: 1em; }
+@media (max-width: 700px) { .tavle-sporsmal .start-ruter { grid-template-columns: minmax(0, 1fr); } }
+.tavle-svar-innhold .start-ruter { font-family: var(--serif); font-size: 1.15rem; }
+.ot-figur, .start-figur { margin: .75rem 0 0; }
+.ot-figur .fig, .tavle-sporsmal .start-figur .fig { max-width: min(100%, 30rem); }
+.tavle-sporsmal .fig { --fig-bak: var(--papir); }
+.tavle-sporsmal .tavle-valg { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+.tavle-valg .katex { white-space: nowrap; }
+
+@media print {
+  .ark-varsel { display: none; }
+  .dom-brikker { grid-auto-rows: 29mm; }
+  .dom-brikke { min-height: 0; }
+  .mem-kortene { grid-auto-rows: 44mm; }
+  .rep-kortene { grid-auto-rows: 58mm; }
+  .rep-kort { min-height: 0; }
+  .mem-kort { aspect-ratio: auto; }
+  .ark-start .start-ruter { grid-auto-rows: 112mm; }
+  .ark-poster .post { min-height: 255mm; }
+  .ark-poster:not(.ark-poster-to) .post-svar { font-size: 2.4rem; }
+  .ark-poster:not(.ark-poster-to) .post-oppgave { font-size: 1.9rem; }
+  .ark-poster:not(.ark-poster-to) .post-figur .fig { max-width: 150mm; }
+  .ark-poster-to .post { min-height: 118mm; break-inside: avoid; }
+  .loop-kortene { grid-auto-rows: 64mm; }
+  .loop-kort { min-height: 0; }
+}
 
 /* ---------------------------------------------------------------- Sprint på skjermen */
 .sp { margin-top: 1.25rem; max-width: 52rem; }

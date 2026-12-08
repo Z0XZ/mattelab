@@ -11,6 +11,7 @@
 // Testene sjekker at f′ med fasiten, og den ryddige f′, stemmer med en numerisk derivert av f.
 
 import { texPoly } from "../utforskere/polynom-matte.js";
+import { nokkelUttrykk } from "./hjelp.js";
 
 /** Formel i teksten. Visningen tegner den. */
 const tex = (s) => `$${s}$`;
@@ -26,6 +27,22 @@ function brokTex(t, n, nevner) {
 }
 
 export const B = (n) => `\\boxed{\\,\\mathsf{${n}}\\,}`;
+
+/**
+ * Malen med tallene satt inn i boksene, på ryddig form: «+ −3» blir «− 3», 1x blir x, ledd med 0 forsvinner.
+ * Polynomer skrives med texPoly. Brukes til feilsvarene i flervalg.
+ */
+export function fyllMal(o, svar) {
+  if (o.type === "potens" && o.variant <= 2) return texPoly([svar[2], svar[1], svar[0]]);
+  // Tallene settes inn med merker « », så bare de innsatte tallene ryddes
+  let i = 0;
+  let s = o.mal.replace(/\\boxed\{\\,\\mathsf\{[A-Z]\}\\,\}/g, () => `«${texTall(svar[i++])}»`);
+  s = s.replace(/\\dfrac\{«(-?)\\tfrac\{(\d+)\}\{2\}»\}\{/g, (_, m, t) => `${m}\\dfrac{${t}}{2`);
+  s = s.replace(/\\dfrac\{«-([^»]+)»\}/g, "-\\dfrac{«$1»}");
+  s = s.replace(/ \+ «0»(x(\^\{[^}]*\})?)?(?![\d.])/g, "").replace(/«0»(x(\^\{[^}]*\})?)? \+ /g, "").replace(/\(«0» \+ /g, "(");
+  s = s.replace(/\+ -/g, "- ").replace(/\+ «-/g, "- «").replace(/«1»(?=[a-z(\\])/g, "").replace(/«-1»(?=[a-z(\\])/g, "-");
+  return s.replace(/[«»]/g, "");
+}
 
 /** Ledd «+ q» eller «− q» i TeX, tomt for q = 0. */
 const pm = (q) => (q === 0 ? "" : ` ${q < 0 ? "-" : "+"} ${Math.abs(q)}`);
@@ -254,4 +271,20 @@ export default {
   sprint: true,
   fasit: ({ data: o }) => ({ type: "uttrykk", f: (v) => o.df(o.svar)(v.x), punkter: o.punkter, tekst: o.dftex }),
   kontroller: (oppgave) => kontroller(oppgave.data),
+  /**
+   * Typiske feil, til flervalg og «finn feilen»: { svar, hva, steg, nokkel }. Bygger på feilene i
+   * lagOppgave() (de samme som øvingen gir tilbakemelding på), og en fortegnsfeil i første ledd.
+   */
+  feil({ data: o }) {
+    const ut = [];
+    const legg = (svar, hva) => {
+      const tekst = `f'(x) = ${fyllMal(o, svar)}`;
+      ut.push({ svar: tex(tekst), hva, steg: [tex(`f(x) = ${o.ftex}`), tex(tekst)], nokkel: nokkelUttrykk(o.df(svar)) });
+    };
+    for (const f of o.feil) legg(f.svar, f.melding);
+    if (o.svar[0]) legg([-o.svar[0], ...o.svar.slice(1)], "Fortegnsfeil i det første leddet.");
+    // a/x + b√x: glemte ½ fra (√x)' = 1/(2√x)
+    if (o.type === "potens" && o.variant > 2) legg([o.svar[0], 2 * o.svar[1]], "Glemte $\\tfrac{1}{2}$. $(\\sqrt{x})' = \\dfrac{1}{2\\sqrt{x}}$.");
+    return ut;
+  },
 };

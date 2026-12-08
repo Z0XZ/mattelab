@@ -10,6 +10,7 @@
 // Tekstene er vanlig tekst med formler i $…$. Visningen tegner formlene.
 
 import { verdi, deriver, texPoly } from "../utforskere/polynom-matte.js";
+import { nokkelUttrykk } from "./hjelp.js";
 
 /** Ren funksjon: lag en oppgave på et nivå. r er en tilfeldighetsgenerator (se tilfeldig.js). */
 export function lagOppgave(niva, r) {
@@ -99,6 +100,22 @@ export default {
   },
   sprint: [1, 2],
   fasit: ({ data: o }) => (o.niva === 4 ? null : { type: "uttrykk", f: (v) => o.a * v.x + o.b, form: "utvidet", tekst: texLinje(o.a, o.b) }),
+  /** Typiske feil, til flervalg og «finn feilen»: { svar, hva, steg, nokkel }. */
+  feil({ data: o }) {
+    const ut = [];
+    const svarFor = (a, b) => (o.niva === 4 ? `$(${o.x0}, ${o.y0})$ og ` : "") + `$${texLinje(a, b)}$`;
+    const legg = (a, b, hva, steg) => ut.push({ svar: svarFor(a, b), hva, steg: [...steg, svarFor(a, b)], nokkel: o.niva === 4 ? "s:" + svarFor(a, b).replace(/\s/g, "") : nokkelUttrykk((x) => a * x + b) });
+    const { a, b, x0, y0 } = o;
+    if (o.niva === 4) {
+      // Brukte stigningstallet som x-verdi: tangeringspunktet (k, f(k))
+      const k = o.k, yk = verdi(o.p, k), ak = verdi(o.dp, k);
+      if (k !== x0) ut.push({ svar: `$(${k}, ${yk})$ og $${texLinje(ak, yk - ak * k)}$`, hva: `Brukte stigningstallet $${k}$ som $x$-verdi. Løs $f'(x) = ${k}$ for å finne $x$.`, steg: [`$x_0 = ${k}$`, `$(${k}, ${yk})$ og $${texLinje(ak, yk - ak * k)}$`], nokkel: "s:" + `(${k},${yk})${ak};${yk - ak * k}` });
+    }
+    if (y0 !== a && o.niva !== 4) legg(y0, y0 - y0 * x0, `Brukte funksjonsverdien $f(${x0}) = ${y0}$ som stigningstall. Stigningstallet er $f'(${x0})$.`, [`$a = ${y0}$`]);
+    if (b !== 0) legg(a, 0, "Glemte konstantleddet. Tangenten går gjennom punktet, så $b$ må regnes ut.", [`$a = ${a}$`]);
+    if (a * x0 !== 0) legg(a, y0 + a * x0, `Fortegnsfeil da du regnet ut $b$. $${y0} = ${a} \\cdot ${P(x0)} + b$ gir $b = ${y0} - ${P(a * x0)}$.`, [`$${y0} = ${a} \\cdot ${P(x0)} + b$`, `$b = ${y0 + a * x0}$`]);
+    return ut;
+  },
   kontroller({ data: o }) {
     const feil = [];
     if (o.a * o.x0 + o.b !== o.y0) feil.push("tangenten går ikke gjennom punktet");

@@ -17,6 +17,8 @@ if (ramme) {
   const alle = ramme.querySelector(".tavle-alle");
   const fullskjerm = ramme.querySelector(".tavle-fullskjerm");
   styring.hidden = false;
+  // Siden kan kalle kortene noe annet enn spørsmål, for eksempel «Dag»: data-enhet="Dag" data-flertall="dager"
+  const enhet = ramme.dataset.enhet || "Spørsmål", flertall = ramme.dataset.flertall || "spørsmål";
   kort.forEach((k, i) => { k.id ||= `t${i + 1}`; });
 
   const fraAdresse = kort.findIndex((k) => "#" + k.id === location.hash);
@@ -26,12 +28,12 @@ if (ramme) {
   function vis(meld) {
     ramme.classList.toggle("vis-alle", visAlle);
     kort.forEach((k, i) => { k.hidden = !visAlle && i !== nr; });
-    teller.textContent = visAlle ? `${kort.length} spørsmål` : `Spørsmål ${nr + 1} av ${kort.length}`;
+    teller.textContent = visAlle ? `${kort.length} ${flertall}` : `${enhet} ${nr + 1} av ${kort.length}`;
     forrige.disabled = visAlle || nr === 0;
     neste.disabled = visAlle || nr === kort.length - 1;
     alle.setAttribute("aria-pressed", String(visAlle));
     if (!visAlle) history.replaceState(null, "", "#" + kort[nr].id);
-    if (meld && !visAlle) annonser(`Spørsmål ${nr + 1} av ${kort.length}.`, 50);
+    if (meld && !visAlle) annonser(`${enhet} ${nr + 1} av ${kort.length}.`, 50);
   }
 
   function ga(d) {

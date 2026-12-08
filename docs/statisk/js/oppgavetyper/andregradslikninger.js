@@ -2,7 +2,7 @@
 // Ufullstendige likninger (uten konstantledd eller uten førstegradsledd), produktet lik null,
 // abc-formelen med heltallige løsninger, med kvadratrot i svaret, og uten løsning.
 
-import { tex, koef, texPoly, texBrok, texDes, faktor, fraRotter, verdi, ggd, ikkeNull, ulike, nesten } from "./hjelp.js";
+import { tex, koef, texPoly, texBrok, texDes, faktor, fraRotter, verdi, ggd, ikkeNull, ulike, nesten, lin, nokkelTall } from "./hjelp.js";
 
 const VARIANTER = [
   { verdi: "utenKonstant", tekst: "ax² + bx = 0" },
@@ -49,6 +49,7 @@ export function lagOppgave(variant, r) {
     o.p = gangLin(p, -q, s);
     o.rotter = ellerListe([q / p, s]);
     o.eksaktListe = [...new Set([texBrok(q, p), String(s)])];
+    o.fak = { p, q, s };
     o.losning = ["Et produkt er null når en av faktorene er null."];
   } else if (variant === "abcHel") {
     const a = r.velg([1, 1, 2, -1, 3]);
@@ -125,6 +126,61 @@ export default {
       return { type: "tall", verdier: o.rotter, desimaler: 2, flere: true, tekst: o.rotter.map((x) => texDes(x, 2)).join(" og ") };
     }
     return { type: "tall", verdier: o.rotter, flere: true, tekst: (o.eksaktListe || o.rotter.map(String)).map((s) => `x = ${s}`).join(" \\lor ") };
+  },
+  /** Typiske feil, til flervalg og «finn feilen»: { svar, hva, steg, nokkel }. */
+  feil({ data: o }) {
+    const ut = [];
+    const [c, b, a] = o.p;
+    // Løsninger som [verdi, TeX], sortert og uten like
+    const los = (liste, hva, steg) => {
+      const l = [...new Map(liste.map(([v, t]) => [Math.round(v * 1e9), [v, t]])).values()].sort((u, w) => u[0] - w[0]);
+      const t = l.map(([, x]) => `x = ${x}`).join(" \\lor ");
+      ut.push({ svar: tex(t), hva, steg: [tex(o.likning), ...steg, tex(t)], nokkel: nokkelTall(l.map(([v]) => v)) });
+    };
+    const rot = (n) => { const k = Math.round(Math.sqrt(n)); return k * k === n ? [k, String(k)] : [Math.sqrt(n), `\\sqrt{${n}}`]; };
+    if (o.variant === "utenKonstant") {
+      los([[-b / a, texBrok(-b, a)]], "Delte på $x$ og mistet løsningen $x = 0$. Sett heller $x$ utenfor.", [tex(`${lin(a, b)} = 0`)]);
+      los([[0, "0"], [b / a, texBrok(b, a)]], "Fortegnsfeil i den andre løsningen.", [tex(`x(${lin(a, b)}) = 0`)]);
+      if (a !== 1) los([[0, "0"], [-b, String(-b)]], "Glemte å dele på tallet foran $x$ i parentesen.", [tex(`x(${lin(a, b)}) = 0`)]);
+    } else if (o.variant === "utenForstegrad") {
+      const n = -c / a, [v, t] = rot(n);
+      los([[v, t]], "Glemte den negative løsningen. $x^2 = " + n + "$ har to løsninger.", [tex(`x^2 = ${n}`)]);
+      if (n !== 1) los([[-n, String(-n)], [n, String(n)]], "Glemte å ta kvadratroten.", [tex(`x^2 = ${n}`)]);
+      if (a !== 1) { const [w, s] = rot(-c); los([[-w, `-${s}`], [w, s]], "Glemte å dele på tallet foran $x^2$.", [tex(`x^2 = ${-c}`)]); }
+    } else if (o.variant === "produkt") {
+      const { p, q, s } = o.fak;
+      los([[-q / p, texBrok(-q, p)], [-s, String(-s)]], "Fortegnsfeil. $x - a = 0$ gir $x = a$, ikke $x = -a$.", []);
+      if (p !== 1) los([[q, String(q)], [s, String(s)]], "Glemte å dele på tallet foran $x$ i den første faktoren.", []);
+      los([[s, String(s)]], "Tok bare med én av faktorene. Et produkt er null når én av faktorene er null, så det blir to løsninger.", []);
+    } else if (o.variant === "ingen") {
+      const D = b * b - 4 * a * c, v = [(-b - Math.sqrt(-D)) / (2 * a), (-b + Math.sqrt(-D)) / (2 * a)].sort((u, w) => u - w);
+      const svar = `$x = \\dfrac{${-b} \\pm \\sqrt{${-D}}}{${2 * a}}$ ($x \\approx ${texDes(v[0], 2)} \\lor x \\approx ${texDes(v[1], 2)}$)`;
+      ut.push({ svar, hva: "Tok kvadratroten av et negativt tall som om det var positivt. Når $D < 0$, har likningen ingen løsning.", steg: [tex(o.likning), tex(`D = ${D}`), svar], nokkel: nokkelTall(v) });
+      const x0 = -b / (2 * a);
+      ut.push({ svar: tex(`x = ${texBrok(-b, 2 * a)}`), hva: "Trodde at likningen har én løsning når kvadratroten ikke går. Når $D < 0$, finnes ingen løsning.", steg: [tex(o.likning), tex(`D = ${D}`), tex(`x = \\dfrac{${-b}}{${2 * a}}`)], nokkel: nokkelTall([x0]) });
+    } else if (o.variant === "abcRot") {
+      // Samme form som det riktige svaret: forenklet rot og avrundede verdier
+      const D = b * b - 4 * a * c;
+      const rotsvar = (t, n, hva, steg) => {
+        let [m, k] = forenkleRot(D), te = t, ne = n;
+        const g = ggd(ggd(te, m), ne);
+        te /= g; m /= g; ne /= g;
+        if (ne < 0) { te = -te; ne = -ne; }
+        const rd = `${m === 1 ? "" : m}\\sqrt{${k}}`, tt = te === 0 ? `\\pm ${rd}` : `${te} \\pm ${rd}`;
+        const v = [(t - Math.sqrt(D)) / n, (t + Math.sqrt(D)) / n].sort((u, w) => u - w);
+        const svar = `$x = ${ne === 1 ? tt : `\\dfrac{${tt}}{${ne}}`}$ ($x \\approx ${texDes(v[0], 2)} \\lor x \\approx ${texDes(v[1], 2)}$)`;
+        ut.push({ svar, hva, steg: [tex(o.likning), tex(steg), svar], nokkel: nokkelTall(v) });
+      };
+      rotsvar(b, 2 * a, "Fortegnsfeil. I abc-formelen står $-b$ øverst.", `x = \\dfrac{${b} \\pm \\sqrt{${D}}}{${2 * a}}`);
+      rotsvar(-b, a, "Delte på $a$ i stedet for $2a$.", `x = \\dfrac{${-b} \\pm \\sqrt{${D}}}{${a}}`);
+      if (c !== 0) { const D2 = b * b + 4 * a * c; if (D2 > 0) { const v = [(-b - Math.sqrt(D2)) / (2 * a), (-b + Math.sqrt(D2)) / (2 * a)].sort((u, w) => u - w); ut.push({ svar: `$x = \\dfrac{${-b} \\pm \\sqrt{${D2}}}{${2 * a}}$ ($x \\approx ${texDes(v[0], 2)} \\lor x \\approx ${texDes(v[1], 2)}$)`, hva: "Fortegnsfeil i diskriminanten. Den er $b^2 - 4ac$.", steg: [tex(o.likning), tex(`D = ${b * b} + ${4 * a * c < 0 ? `(${4 * a * c})` : 4 * a * c} = ${D2}`)], nokkel: nokkelTall(v) }); } }
+    } else if (o.variant === "abcHel") {
+      const D = b * b - 4 * a * c, r = Math.round(Math.sqrt(D));
+      los([[(b - r) / (2 * a), texBrok(b - r, 2 * a)], [(b + r) / (2 * a), texBrok(b + r, 2 * a)]], "Fortegnsfeil. I abc-formelen står $-b$ øverst.", [tex(`x = \\dfrac{${b} \\pm \\sqrt{${D}}}{${2 * a}}`)]);
+      los([[(-2 * a * b - r) / (2 * a), texBrok(-2 * a * b - r, 2 * a)], [(-2 * a * b + r) / (2 * a), texBrok(-2 * a * b + r, 2 * a)]], "Delte bare rotleddet på $2a$. Hele telleren skal deles på $2a$.", [tex(`x = ${-b} \\pm \\dfrac{\\sqrt{${D}}}{${2 * a}}`)]);
+      los([[(-b - r) / a, texBrok(-b - r, a)], [(-b + r) / a, texBrok(-b + r, a)]], "Delte på $a$ i stedet for $2a$.", [tex(`x = \\dfrac{${-b} \\pm \\sqrt{${D}}}{${a}}`)]);
+    }
+    return ut;
   },
   kontroller({ data: o }) {
     const feil = [];

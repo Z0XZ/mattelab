@@ -123,6 +123,50 @@ export function lagHefte(oppsett, variant = 0) {
   return { blokker, antall };
 }
 
+/**
+ * Et bestemt antall oppgaver med ulike svar, til tarsia og loop-kort, der to like svar ville gjort
+ * puslespillet tvetydig. Oppgavene fordeles på blokkene etter antallet i hver blokk, og blandes.
+ * passer(o, typeDef) sier om en oppgave kan brukes (for eksempel uten figur og med kort tekst).
+ * nokkel(o, typeDef) gir svaret som tekst, eller en liste med tekster (for eksempel tallverdien og
+ * skrivemåten). To oppgaver med en felles nøkkel kommer aldri med.
+ * Gir { oppgaver: [{ o, typeDef }], ubrukte: [typeDef, …] } der ubrukte er typene som ikke ga
+ * en eneste oppgave som passet. Gir færre oppgaver enn antall når det ikke finnes nok ulike svar.
+ */
+export function lagUlike(oppsett, variant, antall, { passer = () => true, nokkel = (o) => o.tekst } = {}) {
+  const kilder = oppsett.blokker.map((b) => ({ b, typeDef: finnType(b.type), r: lagTilfeldigFra(b.fro + variant * 7919 + 104729), fikk: 0, tom: false }));
+  const brukt = new Set(), ut = [];
+  // Én ny oppgave fra blokken, eller null når mange forsøk på rad ikke gir noe nytt
+  const trekk = (k) => {
+    for (let i = 0; i < 40; i++) {
+      const o = k.typeDef.lag(k.r, k.b.innst);
+      if (!passer(o, k.typeDef)) continue;
+      const n = [].concat(nokkel(o, k.typeDef) ?? []);
+      if (!n.length || n.some((x) => brukt.has(x))) continue;
+      n.forEach((x) => brukt.add(x));
+      k.fikk++;
+      ut.push({ o, typeDef: k.typeDef });
+      return o;
+    }
+    k.tom = true;
+    return null;
+  };
+  // Kvoter etter antallet i hver blokk (største rest), så fyll opp fra blokkene som fortsatt gir nye svar
+  const sum = kilder.reduce((s, k) => s + k.b.antall, 0) || 1;
+  const kvote = kilder.map((k) => Math.floor((antall * k.b.antall) / sum));
+  const rest = kilder.map((k, i) => [(antall * k.b.antall) / sum - kvote[i], i]).sort((a, b) => b[0] - a[0]);
+  for (let j = 0; j < antall - kvote.reduce((a, b) => a + b, 0); j++) kvote[rest[j % rest.length][1]]++;
+  kilder.forEach((k, i) => { for (let j = 0; j < kvote[i] && trekk(k); j++); });
+  let aktive = kilder.filter((k) => !k.tom);
+  while (ut.length < antall && aktive.length) {
+    for (const k of aktive) if (ut.length < antall) trekk(k);
+    aktive = aktive.filter((k) => !k.tom);
+  }
+  // Bland, så oppgavetypene kommer om hverandre
+  const r = lagTilfeldigFra(kilder.reduce((s, k) => s + k.b.fro, 0) + variant * 104723);
+  for (let i = ut.length - 1; i > 0; i--) { const j = Math.floor(r.tall() * (i + 1)); [ut[i], ut[j]] = [ut[j], ut[i]]; }
+  return { oppgaver: ut, ubrukte: kilder.filter((k) => !k.fikk).map((k) => k.typeDef) };
+}
+
 // ---------------------------------------------------------------- lenker
 
 const tilB64 = (bytes) => {

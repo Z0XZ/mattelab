@@ -224,5 +224,49 @@ export default {
     const o = lagOppgave(r.velg(innst.varianter), r);
     return { tekst: oppgavetekst(o), svar: svar(o), losning: losning(o), plass: o.variant === "asymptoter" ? 2 : o.variant === "andregrad" ? 4 : 3, data: o };
   },
+  /** Typiske feil, til flervalg og «finn feilen»: { svar, hva, steg, nokkel }. */
+  feil({ data: o }) {
+    const ut = [];
+    // Feilsvarene lages med svar() fra en kopi av oppgaven med feil tall, så de får samme form som det riktige svaret
+    const legg = (endring, hva, steg) => {
+      const svarTekst = svar({ ...o, ...endring });
+      if (svarTekst !== svar(o)) ut.push({ svar: svarTekst, hva, steg: [...steg, svarTekst], nokkel: "s:" + svarTekst.replace(/\s/g, "") });
+    };
+    const f = `$f(x) = ${o.ftex}$`;
+    switch (o.variant) {
+      case "asymptoter":
+        if (o.p !== 0) legg({ p: -o.p }, `Fortegnsfeil. Nevneren er null når $x = ${o.p}$.`, [f]);
+        if (o.c !== 1) legg({ c: 1 }, "Glemte tallet foran $x$ i nevneren. Den vannrette asymptoten er $y = \\dfrac{a}{c}$.", [f]);
+        legg({ a: o.c, c: o.a }, "Delte i feil rekkefølge. Den vannrette asymptoten er $y = \\dfrac{a}{c}$, tallet foran $x$ i telleren delt på tallet i nevneren.", [f]);
+        break;
+      case "nullpunkt":
+        if (o.n !== 0) legg({ n: -o.n }, "Fortegnsfeil i nullpunktet. Telleren er null når $x = " + o.n + "$.", [f]);
+        if (o.b !== 0 && o.p !== 0) legg({ b: o.d, d: o.b }, "Delte i feil rekkefølge. Skjæringen med $y$-aksen er $f(0) = \\dfrac{b}{d}$.", [f]);
+        if (o.p !== 0) legg({ p: -o.p, d: -o.d }, "Fortegnsfeil i definisjonsmengden. Nevneren er null når $x = " + o.p + "$.", [f]);
+        break;
+      case "omskriv":
+        legg({ k: -o.k }, "Fortegnsfeil i resten.", [f]);
+        if (o.p !== 0) legg({ p: -o.p }, "Fortegnsfeil i nevneren.", [f]);
+        if (o.k !== o.a) legg({ a: o.k, k: o.a }, "Byttet $h$ og $k$. $h$ er kvotienten, og $k$ er resten.", [f]);
+        break;
+      case "fraGrafen": {
+        // d med feil fortegn, og b regnet ut fra punktet med den feile d
+        legg({ d: o.p, b: o.y1 * (o.x1 + o.p) - o.a * o.x1 }, `Fortegnsfeil i nevneren. Asymptoten $x = ${o.p}$ gir $x + d = 0$, altså $d = ${-o.p}$.`, [`$d = ${o.p}$`]);
+        legg({ b: o.y1 }, "Brukte $y$-verdien i punktet som $b$. Sett inn punktet og løs for $b$.", [`$b = ${o.y1}$`]);
+        break;
+      }
+      case "skra":
+        if (o.p !== 0) legg({ m: o.m - 2 * o.p, p: -o.p }, `Delte med $x ${o.p < 0 ? "-" : "+"} ${Math.abs(o.p)}$. Fortegnsfeil: den loddrette asymptoten er $x = ${o.p}$.`, [f]);
+        if (o.m !== 0) legg({ m: 0 }, "Tok bare med $x$ fra polynomdivisjonen. Den skrå asymptoten er hele kvotienten.", [f]);
+        if (o.p !== 0) legg({ p: -o.p }, "Fortegnsfeil i den loddrette asymptoten.", [f]);
+        break;
+      case "andregrad":
+        if (o.nevnerRotter.length) legg({ nevnerRotter: o.tellerRotter.length === 2 ? o.tellerRotter : o.nevnerRotter, tellerRotter: o.tellerRotter.length === 2 ? o.nevnerRotter : o.tellerRotter }, "Byttet teller og nevner. Nullpunktene er der telleren er null, og asymptotene der nevneren er null.", [f]);
+        legg({ vannrett: o.form === "lineaer" ? o.a : 0 }, o.form === "lineaer" ? "Telleren har lavere grad enn nevneren, så den vannrette asymptoten er $y = 0$." : "Telleren og nevneren har samme grad, så den vannrette asymptoten er forholdet mellom tallene foran $x^2$.", [f]);
+        if (o.nevnerRotter.length) legg({ nevnerRotter: o.nevnerRotter.map((x) => -x).sort((u, v) => u - v) }, "Fortegnsfeil i nullpunktene til nevneren.", [f]);
+        break;
+    }
+    return ut;
+  },
   kontroller: (oppgave) => kontroller(oppgave.data),
 };

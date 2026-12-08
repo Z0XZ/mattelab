@@ -1,7 +1,7 @@
 // Oppgavetype: logaritmer, eksponentiallikninger og logaritmelikninger (R1).
 // Regning med lg og ln uten hjelpemidler, og likninger med eksakte svar som ln 3 eller e².
 
-import { tex, texBrok, ikkeNull, ulike, pm, nesten } from "./hjelp.js";
+import { tex, texBrok, ikkeNull, ulike, pm, nesten, nokkelTall } from "./hjelp.js";
 
 const VARIANTER = [
   { verdi: "regn", tekst: "Regn ut lg og ln" },
@@ -132,6 +132,60 @@ export default {
     if (o.variant === "andregrad") return { type: "tall", verdier: o.fasit, flere: true, desimaler: 2, tekst: `x = ${o.m === 1 ? "0" : `ln ${o.m}`} og x = ln ${o.n}` };
     if (o.variant === "ekspE" || (o.variant === "log" && o.form === "ln")) return { type: "tall", verdier: [o.fasit], desimaler: 2, tekst: o.variant === "ekspE" ? `ln(${o.m})/${o.b}` : `e^${o.k}` };
     return { type: "tall", verdier: [o.fasit], tekst: String(o.fasit) };
+  },
+  /** Typiske feil, til flervalg og «finn feilen»: { svar, hva, steg, nokkel }. */
+  feil({ data: o }) {
+    const ut = [];
+    const legg = (t, v, hva, steg = []) => { if (v === "ingen" || Number.isFinite(v)) ut.push({ svar: tex(t), hva, steg: [...steg, tex(t)].map((x) => (x.startsWith("$") ? x : tex(x))), nokkel: v === "ingen" ? "ingen" : nokkelTall([v]) }); };
+    if (o.variant === "regn") {
+      if (o.form === "lg") {
+        legg(String(-o.n), -o.n, "Fortegnsfeil. Et tall mellom 0 og 1 har negativ logaritme.");
+        if (o.n >= 1) legg(String(o.n + 1), o.n + 1, `Telte sifrene i stedet for nullene. $10^{${o.n + 1}}$ har ${o.n + 2} sifre.`);
+        if (o.n !== 0) legg(String(10 * o.n), 10 * o.n, "Ganget eksponenten med 10. $\\lg 10^n = n$.");
+      } else if (o.form === "ln") {
+        legg(`${o.n}e`, o.n * Math.E, "Lot $e$ stå igjen. $\\ln e^n = n$, fordi $\\ln$ og $e^x$ opphever hverandre.");
+        legg(String(-o.n), -o.n, "Fortegnsfeil.");
+      } else if (o.n < 0) {
+        legg(String(-o.n), -o.n, "Fortegnsfeil. $\\dfrac{1}{e^n} = e^{-n}$, så logaritmen er negativ.");
+        legg(texBrok(1, -o.n), 1 / -o.n, "Tok den omvendte brøken av eksponenten.");
+      } else {
+        legg(String(2 * o.n), 2 * o.n, "Glemte kvadratroten. $\\sqrt{e^{2n}} = e^n$.");
+        legg(String(-o.n), -o.n, "Fortegnsfeil.");
+      }
+    } else if (o.variant === "regler") {
+      if (o.form === "sum") {
+        legg(`\\lg ${o.p + o.q}`, Math.log10(o.p + o.q), "La sammen tallene. $\\lg a + \\lg b = \\lg(a \\cdot b)$.", [`\\lg ${o.p} + \\lg ${o.q} = \\lg(${o.p} + ${o.q})`]);
+        legg(String(o.p * o.q), o.p * o.q, "Glemte å ta logaritmen til slutt.", [`\\lg ${o.p} + \\lg ${o.q} = ${o.p} \\cdot ${o.q}`]);
+      } else if (o.form === "differanse") {
+        legg(`\\lg ${o.q - o.p}`, Math.log10(o.q - o.p), "Trakk fra tallene. $\\lg a - \\lg b = \\lg \\dfrac{a}{b}$.", [`\\lg ${o.q} - \\lg ${o.p} = \\lg(${o.q} - ${o.p})`]);
+        legg(String(o.q / o.p), o.q / o.p, "Glemte å ta logaritmen til slutt.", [`\\lg ${o.q} - \\lg ${o.p} = \\dfrac{${o.q}}{${o.p}}`]);
+      } else {
+        legg(`\\lg ${o.p * o.q * o.c}`, Math.log10(o.p * o.q * o.c), "Ganget med tallet foran logaritmen. $n \\lg a = \\lg a^n$.", [`${o.p} \\lg ${o.q} + \\lg ${o.c} = \\lg(${o.p} \\cdot ${o.q} \\cdot ${o.c})`]);
+        legg(String(o.q ** o.p * o.c), o.q ** o.p * o.c, "Glemte å ta logaritmen til slutt.", [`${o.p} \\lg ${o.q} + \\lg ${o.c} = ${o.q}^{${o.p}} \\cdot ${o.c}`]);
+      }
+    } else if (o.variant === "eksp10") {
+      const px = o.p === 1 ? "x" : `${o.p}x`;
+      legg(`x = ${texBrok(o.n + o.q, o.p)}`, (o.n + o.q) / o.p, "Flyttet tallet over uten å skifte fortegn.", [`${px} = ${o.n + o.q}`]);
+      if (o.p !== 1) legg(`x = ${texBrok(o.n - o.p * o.q, o.p)}`, (o.n - o.p * o.q) / o.p, "Delte bare $x$-leddet på tallet foran $x$.", [`x${pm(o.q)} = ${texBrok(o.n, o.p)}`]);
+      if (o.n >= 1 && o.n <= 3) legg(`x = ${texBrok(10 ** o.n - o.q, o.p)}`, (10 ** o.n - o.q) / o.p, "Skrev ikke høyresiden som en tierpotens, og satte eksponenten lik tallet.", [`${px}${pm(o.q)} = ${10 ** o.n}`]);
+    } else if (o.variant === "ekspE") {
+      const bx = o.b === 1 ? "x" : `${o.b}x`;
+      if (o.a !== 1) legg(`x = ${lnTex(o.c, o.b)}`, Math.log(o.c) / o.b, "Delte ikke på tallet foran $e$ før du tok logaritmen.", [`${bx} = \\ln ${o.c}`]);
+      legg(`x = ${texBrok(o.m, o.b)}`, o.m / o.b, "Glemte å ta logaritmen. $e^{u} = m$ gir $u = \\ln m$.", [`e^{${bx}} = ${o.m}`, `${bx} = ${o.m}`]);
+      if (o.b !== 1) legg(`x = \\ln ${o.m} - ${o.b}`, Math.log(o.m) - o.b, "Trakk fra i stedet for å dele på tallet foran $x$.", [`${bx} = \\ln ${o.m}`]);
+    } else if (o.variant === "log") {
+      if (o.form === "ln") {
+        legg(`x = 10^{${o.k}}`, 10 ** o.k, "Brukte 10 som grunntall. Grunntallet til $\\ln$ er $e$.");
+        legg(`x = ${o.k}e`, o.k * Math.E, "Ganget med $e$ i stedet for å opphøye. $\\ln x = k$ gir $x = e^k$.");
+      } else {
+        const inni = `${o.p === 1 ? "" : o.p}x${pm(o.q)}`;
+        legg(`x = ${texBrok(10 * o.n - o.q, o.p)}`, (10 * o.n - o.q) / o.p, "Ganget med 10 i stedet for å opphøye. $\\lg u = n$ gir $u = 10^n$.", [`${inni} = ${10 * o.n}`]);
+        legg(`x = ${texBrok(o.n - o.q, o.p)}`, (o.n - o.q) / o.p, "Fjernet $\\lg$ uten å opphøye.", [`${inni} = ${o.n}`]);
+      }
+    } else if (o.variant === "andregrad") {
+      ut.push({ svar: `$x = ${o.m}$ og $x = ${o.n}$`, hva: "Glemte at $u = e^x$. Til slutt må du løse $e^x = u$.", steg: [`$u = ${o.m}$ eller $u = ${o.n}$`, `$x = ${o.m}$ og $x = ${o.n}$`], nokkel: nokkelTall([o.m, o.n]) });
+    }
+    return ut;
   },
   kontroller({ data: o }) {
     const feil = [];

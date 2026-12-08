@@ -3,22 +3,20 @@
 // En visning gjør et hefte om til noe som kan skrives ut eller brukes på skjermen.
 // Hver visning har innstillinger med samme skjema som oppgavetypene, og en funksjon
 //   vis({ oppsett, valg, lag }) → HTML
+// og eventuelt tavle({ oppsett, valg }) → { tittel, intro, kort: [{ html, svar }] } til «Vis på tavla» (oppgavetavle.html).
 // der lag(variant) gir oppgavene (se hefte.js). En ny visning, for eksempel tavlevisning
 // eller eksport til LaTeX, legges til i VISNINGER nederst. Oppgavetypene trenger ingen endring.
 
-import { tex } from "../utforsker.js";
+import { tilHtml } from "./tekst.js";
 import { tegnFigur } from "./figurer.js";
+import { tarsia, loop, domino, memory, bingo, skattejakt, start } from "./spill.js";
+import { flervalg, finnFeilen } from "./diagnose.js";
+import { representasjoner } from "./representasjoner.js";
+import { lagHefte } from "./hefte.js";
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-/** Tekst med $…$, $$…$$ og \n til HTML. Teksten utenfor formlene escapes. */
-export function tilHtml(tekst) {
-  return String(tekst).split(/(\$\$[^$]+\$\$|\$[^$]+\$)/).map((del) => {
-    if (del.startsWith("$$")) return `<span class="ark-formel">${tex(del.slice(2, -2), true)}</span>`;
-    if (del.startsWith("$") && del.length > 1) return tex(del.slice(1, -1));
-    return esc(del).replace(/\n/g, "<br>");
-  }).join("");
-}
+export { tilHtml };
 
 const BOKSTAVER = "abcdefghijklmnopqrstuvwxyz";
 /** Navnet på en variant: A, B, C … */
@@ -140,6 +138,14 @@ const arbeidsark = {
     }
     return ark.join("") + fasiter.join("");
   },
+  /** Oppgavene én og én på storskjermen, med løsningsforslaget bak «Vis svar». */
+  tavle({ oppsett }) {
+    const kort = lagHefte(oppsett, 0).blokker.flatMap((b) => b.oppgaver.map((o) => ({
+      html: tilHtml(o.tekst) + figurHtml(o, "ot-figur"),
+      svar: (o.losning && o.losning.length ? o.losning : [o.svar]).map((l) => `<p>${tilHtml(l)}</p>`).join(""),
+    })));
+    return { tittel: oppsett.tittel || "Oppgaver", intro: "Oppgavene én og én. Løsningsforslaget ligger bak «Vis svar».", kort };
+  },
 };
 
 const lapper = {
@@ -230,4 +236,7 @@ const sprint = {
 };
 
 /** Alle visningene, i den rekkefølgen de vises i menyen. */
-export const VISNINGER = { arbeidsark, lapper, sprint };
+for (const v of [arbeidsark, lapper, sprint]) v.gruppe = "ark";
+/** Grupper i menyen «Type ark». */
+export const GRUPPER = { ark: "Ark", spill: "Spill og aktiviteter" };
+export const VISNINGER = { arbeidsark, lapper, sprint, start, flervalg, finnfeilen: finnFeilen, tarsia, loop, domino, memory, bingo, skattejakt, representasjoner };

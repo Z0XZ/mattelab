@@ -9,6 +9,7 @@
 
 import { texBrok } from "./stigningstall.js";
 import { tall } from "../felles.js";
+import { nokkelUttrykk, nokkelTall } from "./hjelp.js";
 
 /** Ren funksjon: lag en oppgave på et nivå. r er en tilfeldighetsgenerator fra lagTilfeldig(). */
 export function lagOppgave(niva, r) {
@@ -109,6 +110,30 @@ export default {
       losning.push(l ? `$${texKvadrat(1, o.p, 0)} = ${-o.q}$ gir $${l}$.` : `$${texKvadrat(1, o.p, 0)} = ${-o.q}$. Et kvadrat kan ikke være negativt, så likningen har ingen løsning.`);
     }
     return { tekst: oppgavetekst(o), svar, losning, plass: o.niva === 3 ? 3 : 2, data: o };
+  },
+  /** Typiske feil, til flervalg og «finn feilen»: { svar, hva, steg, nokkel }. */
+  feil({ data: o }) {
+    const ut = [], a = o.a, p = o.p, c = o.c, uttr = texAndregrad(o.a, o.b, o.c);
+    if (o.niva === 3) {
+      const leggL = (verdier, t, hva) => ut.push({ svar: t, hva, steg: [`$${uttr} = 0$`, `$${texKvadrat(1, p, 0)} = ${-o.q}$`, t], nokkel: verdier === "ingen" ? "ingen" : nokkelTall(verdier) });
+      if (o.q < 0) {
+        const s = Math.sqrt(-o.q), hel = Number.isInteger(s);
+        leggL([-p + s], hel ? `$x = ${-p + s}$` : `$x = ${-p} + \\sqrt{${-o.q}}$`, "Glemte den negative roten. $u^2 = d$ gir $u = \\pm\\sqrt{d}$.");
+        leggL([p - s, p + s], hel ? `$x = ${p - s} \\lor x = ${p + s}$` : `$x = ${p} \\pm \\sqrt{${-o.q}}$`, "Fortegnsfeil. $(x + p)^2 = d$ gir $x = -p \\pm \\sqrt{d}$.");
+        if (-o.q !== 1) leggL([-p - o.q, -p + o.q].sort((u, v) => u - v), `$x = ${-p + o.q} \\lor x = ${-p - o.q}$`, "Glemte å ta kvadratroten.");
+      } else {
+        const s = Math.sqrt(o.q), hel = Number.isInteger(s);
+        leggL([-p - s, -p + s], hel ? `$x = ${-p - s} \\lor x = ${-p + s}$` : `$x = ${-p} \\pm \\sqrt{${o.q}}$`, "Glemte fortegnet. $(x + p)^2 = -q$ er negativt, og et kvadrat kan ikke være negativt.");
+      }
+      return ut;
+    }
+    const legg = (pp, qq, hva) => ut.push({ svar: `$${uttr} = ${texKvadrat(a, pp, qq)}$`, hva, steg: [`$${uttr} = ${texKvadrat(a, pp, qq)}$`], nokkel: nokkelUttrykk((x) => a * (x + pp) ** 2 + qq) });
+    legg(p, c, "Glemte å trekke fra kvadratet av halve tallet foran $x$.");
+    legg(-p, o.q, "Fortegnsfeil i parentesen. Tallet i parentesen har samme fortegn som tallet foran $x$.");
+    if (a === 1) legg(2 * p, c - 4 * p * p, "Brukte hele tallet foran $x$ i parentesen. Det skal være halvparten.");
+    else legg(p, c - p * p, `Glemte å gange $p^2$ med $${a}$ da du trakk fra.`);
+    legg(p, c + p * p, "La til kvadratet i stedet for å trekke det fra.");
+    return ut;
   },
   kontroller({ data: o }) {
     const feil = [];

@@ -5,6 +5,8 @@
 
 import { tex, texDes, ikkeNull, nesten } from "./hjelp.js";
 
+const avr6 = (x) => String(Math.round(x * 1e6) / 1e6);
+
 const VARIANTER = [
   { verdi: "sum", tekst: "Sum og differanse" },
   { verdi: "kombinasjon", tekst: "Lineærkombinasjon, for eksempel 2u − v" },
@@ -175,6 +177,42 @@ export default {
     if (o.variant === "vinkel") return { type: "tall", verdier: [o.fasit], desimaler: 1, tekst: texDes(o.fasit, 1) };
     if (o.variant === "parallellogram") return { type: "vektor", punkt: true, verdier: o.D, tekst: `(${o.D[0]}, ${o.D[1]})` };
     return { type: "par", navn: ["s", "t"], verdier: [o.s, o.t], tekst: `s = ${o.s}, t = ${o.t}` };
+  },
+  /** Typiske feil, til flervalg og «finn feilen»: { svar, hva, steg, nokkel }. */
+  feil({ data: o }) {
+    const ut = [];
+    const legg = (svar, hva, steg, nokkel) => ut.push({ svar, hva, steg: [...steg, svar], nokkel });
+    const les = `Les av: $${pil("u")} = ${v(...(o.u || [0, 0]))}$ og $${pil("v")} = ${v(...(o.w2 || [0, 0]))}$.`;
+    if (o.variant === "sum" || o.variant === "kombinasjon") {
+      const k = kombTex(o.k1, "u", o.k2, "v");
+      const vek = (x, y, hva) => legg(tex(`${k} = ${v(x, y)}`), hva, [les], `vektor:${avr6(x)};${avr6(y)}`);
+      const [u, w] = [o.u, o.w2];
+      vek(o.k1 * u[0] - o.k2 * w[0], o.k1 * u[1] - o.k2 * w[1], "Fortegnsfeil foran $" + pil("v") + "$.");
+      if (o.k1 !== 1) vek(u[0] + o.k2 * w[0], u[1] + o.k2 * w[1], "Glemte å gange $" + pil("u") + "$ med tallet foran.");
+      if (w[0] !== w[1]) vek(o.k1 * u[0] + o.k2 * w[1], o.k1 * u[1] + o.k2 * w[0], "Leste av $" + pil("v") + "$ med koordinatene i feil rekkefølge. Første koordinat er bortover.");
+    } else if (o.variant === "lengde") {
+      const k = kombTex(1, "u", o.k2, "v"), [x, y] = o.svar, n = x * x + y * y;
+      const lengde = (verdi, t, hva, steg) => legg(tex(`|${k}| = ${t}`), hva, [les, ...steg], `t:${avr6(verdi)}`);
+      lengde(n, String(n), "Glemte kvadratroten. Lengden er $\\sqrt{x^2 + y^2}$.", [tex(`${k} = ${v(x, y)}`)]);
+      lengde(Math.abs(x) + Math.abs(y), String(Math.abs(x) + Math.abs(y)), "La sammen koordinatene. Lengden er $\\sqrt{x^2 + y^2}$.", [tex(`${k} = ${v(x, y)}`)]);
+      const lu = Math.hypot(...o.u), lv = Math.hypot(...o.w2);
+      legg(tex(`|${k}| \\approx ${texDes(lu + lv, 1)}`), "La sammen lengdene. Lengden av en sum er ikke summen av lengdene.", [les], `t:${avr6(lu + lv)}`);
+    } else if (o.variant === "vinkel") {
+      const vinkel = (a, hva) => legg(tex(`\\angle(${pil("u")}, ${pil("v")}) \\approx ${texDes(a, 1)}^\\circ`), hva, [les], `t:${avr6(a)}`);
+      if (o.sk !== 0) vinkel(180 - o.fasit, "Fortegnsfeil i skalarproduktet.");
+      vinkel(o.fasit * RAD, "Kalkulatoren stod i radianer. Den må stå i grader.");
+      const lu = Math.hypot(...o.u), lv = Math.hypot(...o.w2);
+      if (Math.abs(o.sk / (lu + lv)) <= 1) vinkel(Math.acos(o.sk / (lu + lv)) / RAD, "La sammen lengdene i nevneren. Det skal være produktet $|\\vec{u}| \\cdot |\\vec{v}|$.");
+    } else if (o.variant === "parallellogram") {
+      const pkt = (x, y, hva, steg) => legg(tex(`D(${x}, ${y})`), hva, steg, `vektor:${avr6(x)};${avr6(y)}`);
+      pkt(o.A[0] + o.B[0] - o.C[0], o.A[1] + o.B[1] - o.C[1], `Gikk feil vei. $${pil("AD")}$ skal være lik $${pil("BC")}$, ikke $${pil("CB")}$.`, [`$${pil("AD")} = ${v(o.B[0] - o.C[0], o.B[1] - o.C[1])}$`]);
+      pkt(o.B[0] + o.C[0] - o.A[0], o.B[1] + o.C[1] - o.A[1], "Laget parallellogrammet $ABDC$. Hjørnene skal komme i rekkefølgen $A$, $B$, $C$, $D$ rundt figuren.", [`$${pil("CD")} = ${pil("AB")} = ${v(o.B[0] - o.A[0], o.B[1] - o.A[1])}$`]);
+    } else {
+      const par = (s, t, hva) => legg(tex(`s = ${s}, \\; t = ${t}`), hva, [`Les av: $${pil("u")} = ${v(...o.u)}$, $${pil("v")} = ${v(...o.w2)}$ og $${pil("w")} = ${v(...o.w)}$.`], `par:${avr6(s)};${avr6(t)}`);
+      if (o.s !== o.t) par(o.t, o.s, "Byttet $s$ og $t$. $s$ hører til $" + pil("u") + "$.");
+      par(-o.s, o.t, "Fortegnsfeil i $s$. Sjekk ved å regne ut $s" + pil("u") + " + t" + pil("v") + "$.");
+    }
+    return ut;
   },
   kontroller(oppgave) {
     const o = oppgave.data, fig = oppgave.figur, feil = [];

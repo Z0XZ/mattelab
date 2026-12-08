@@ -14,7 +14,7 @@
 
 import { annonser, gjeldendeFag, lagre, hent } from "./felles.js";
 import { TYPER, finnType, nyBlokk, rensOppsett, rensInnst, tomtOppsett, lagHefte, tilLenke, fraLenke, tilKortLenke, nyttFro, MAKS_ANTALL, MAKS_BLOKKER } from "./oppgavegenerator/hefte.js";
-import { VISNINGER, tilHtml, grupper, figurHtml } from "./oppgavegenerator/visninger.js";
+import { VISNINGER, GRUPPER, tilHtml, grupper, figurHtml } from "./oppgavegenerator/visninger.js";
 import { tegnFigur } from "./oppgavegenerator/figurer.js";
 import { sjekk } from "./sprint/retting.js";
 
@@ -277,7 +277,8 @@ if (rot) {
   // ---------------------------------------------------------------- 3 Bruk settet
   function visUtforming() {
     const velger = $("gen-visning");
-    velger.innerHTML = Object.values(VISNINGER).map((v) => `<option value="${v.id}"${v.id === oppsett.visning ? " selected" : ""}>${esc(v.tittel)}</option>`).join("");
+    const valg_ = (v) => `<option value="${v.id}"${v.id === oppsett.visning ? " selected" : ""}>${esc(v.tittel)}</option>`;
+    velger.innerHTML = Object.entries(GRUPPER).map(([g, navn]) => `<optgroup label="${esc(navn)}">${Object.values(VISNINGER).filter((v) => v.gruppe === g).map(valg_).join("")}</optgroup>`).join("");
     const vis = VISNINGER[oppsett.visning];
     velger.title = vis.beskrivelse;
     const boks = $("gen-visning-valg");
@@ -359,7 +360,7 @@ if (rot) {
     const harFasit = !!$("gen-ark").querySelector(".ark-fasit");
     for (const id of ["gen-skriv-oppg", "gen-skriv-alt", "gen-kopier-elev"]) $(id).disabled = tom;
     $("gen-skriv-fasit").disabled = tom || !harFasit;
-    $("gen-skriv-fasit").textContent = vis.id === "arbeidsark" && valg.fasit === "losning" ? "Løsningsforslag" : "Fasit";
+    $("gen-skriv-fasit").textContent = vis.id === "arbeidsark" && valg.fasit === "losning" ? "Skriv ut løsningsforslaget" : "Skriv ut fasiten";
 
     const kode = tilLenke(oppsett);
     const p = new URLSearchParams(location.search);
@@ -374,6 +375,11 @@ if (rot) {
     const sprint = $("gen-sprint");
     sprint.href = sprint.getAttribute("href").split("?")[0] + (tom ? "" : `?h=${kode}&min=${valgFor("sprint").minutter}`);
     sprint.toggleAttribute("aria-disabled", tom);
+    // Bingo og repetisjonsstart kan vises på storskjermen
+    const tavle = $("gen-tavle");
+    tavle.hidden = !vis.tavle;
+    tavle.href = tavle.getAttribute("href").split("?")[0] + (tom ? "" : `?h=${kode}`);
+    tavle.toggleAttribute("aria-disabled", tom);
   }
 
   let elevNr = 0, sisteElev = "";

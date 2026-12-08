@@ -4,6 +4,8 @@
 
 import { tex, texDes, nesten } from "./hjelp.js";
 
+const avr6 = (x) => String(Math.round(x * 1e6) / 1e6);
+
 const VARIANTER = [
   { verdi: "gjennomsnittlig", tekst: "Gjennomsnittlig vekstfart fra en sekant" },
   { verdi: "momentan", tekst: "Momentan vekstfart fra en tangent" },
@@ -158,6 +160,32 @@ export default {
     if (o.variant === "tangentlikning") return { type: "par", navn: ["a", "b"], verdier: [o.s, o.b], tekst: `a = ${o.s}, b = ${o.b}` };
     if (o.variant === "null") return { type: "tall", verdier: [o.h], tekst: String(o.h) };
     return { type: "tall", verdier: [o.s], tekst: String(o.s) };
+  },
+  /** Typiske feil, til flervalg og «finn feilen»: { svar, hva, steg, nokkel }. */
+  feil({ data: o }) {
+    const ut = [], S = SITUASJONER[o.sit], fn = S.fn;
+    const legg = (svar, hva, steg, nokkel) => ut.push({ svar, hva, steg: [...steg, svar], nokkel });
+    if (o.variant === "gjennomsnittlig") {
+      const fart = (s, hva, steg) => { if (Number.isFinite(s)) legg(`$${texT(s)}$ ${S.enhet}. Det betyr at ${S.tolk(s)} i gjennomsnitt ${S.fraTil(o.x1, o.x2)}.`, hva, steg, `t:${avr6(s)}`); };
+      const dy = o.y2 - o.y1, dx = o.x2 - o.x1;
+      if (Math.abs(dx / dy) >= 0.1) fart(Math.round((dx / dy) * 100) / 100, `Delte endringen i $t$ på endringen i $${fn}$.`, [`$\\dfrac{${dx}}{${dy}}$`]);
+      fart(dy, "Delte ikke på hvor lang tid det gikk.", [`$${o.y2} - ${o.y1 < 0 ? `(${o.y1})` : o.y1} = ${dy}$`]);
+      fart(-o.s, "Trakk fra i feil rekkefølge, og fikk feil fortegn.", [`$\\dfrac{${o.y1} - ${o.y2}}{${dx}}$`]);
+    } else if (o.variant === "momentan") {
+      const fart = (s, hva, steg) => { if (Number.isFinite(s)) legg(`$${fn}'(${o.x0}) = ${texT(s)}$ ${S.enhet}. Det betyr at ${S.tolk(s)} akkurat da.`, hva, steg, `t:${avr6(s)}`); };
+      fart(o.y0, `Brukte funksjonsverdien. Den momentane vekstfarten er stigningstallet til tangenten.`, [`$${fn}(${o.x0}) = ${o.y0}$`]);
+      if (Math.abs((o.x2 - o.x0) / (o.y2 - o.y0)) >= 0.1) fart(Math.round(((o.x2 - o.x0) / (o.y2 - o.y0)) * 100) / 100, `Delte endringen i $t$ på endringen i $${fn}$.`, [`$\\dfrac{${o.x2 - o.x0}}{${o.y2 - o.y0}}$`]);
+      fart(-o.s, "Fortegnsfeil i stigningstallet.", [`$\\dfrac{${o.y0} - ${o.y2}}{${o.x2 - o.x0}}$`]);
+    } else if (o.variant === "tangentlikning") {
+      const par = (a, b, hva, steg) => legg(`$a = ${texT(a)}$ og $b = ${texT(b)}$, så tangenten er $y = ${texT(a)}t ${b < 0 ? "-" : "+"} ${texT(Math.abs(b))}$.`, hva, steg, `par:${avr6(a)};${avr6(b)}`);
+      par(o.s, o.y0, "Brukte $y$-verdien i punktet som $b$. $b$ er der tangenten skjærer $y$-aksen.", [`$b = ${o.y0}$`]);
+      par(o.s, o.y0 + o.s * o.x0, "Fortegnsfeil da du regnet ut $b$. $b = y_0 - a \\cdot t_0$.", [`$b = ${o.y0} + ${texT(o.s)} \\cdot ${o.x0}$`]);
+      par(o.y0, o.y0 - o.y0 * o.x0, "Brukte funksjonsverdien som stigningstall.", [`$a = ${o.y0}$`]);
+    } else {
+      if (o.k !== o.h) legg(`Når $t = ${texT(o.k)}$. ${S.null(o.k)}`, "Svarte med den største verdien. Spørsmålet er når, altså $t$-verdien.", [`Toppunktet er $(${o.h}, ${texT(o.k)})$.`], `t:${avr6(o.k)}`);
+      legg(`Når $t = 0$. ${S.null(0)}`, "Trodde vekstfarten er null der grafen starter. Vekstfarten er null der tangenten er vannrett.", ["Grafen starter i $t = 0$."], "t:0");
+    }
+    return ut;
   },
   kontroller(oppgave) {
     const o = oppgave.data, fig = oppgave.figur, feil = [];

@@ -85,6 +85,17 @@ export function ulike(r, a, b, n, unntatt = []) {
   return ut;
 }
 
+/**
+ * Fingeravtrykk av et svar, så to like svar kan oppdages selv om de er skrevet ulikt.
+ * Samme format som svarNokler() i oppgavegenerator/spill.js: tall som «t:2;5», uttrykk som verdiene i fem punkter.
+ * Typiske feil (feltet feil() i en oppgavetype) bruker dette, så flervalg aldri får et feilsvar som er likt det riktige.
+ */
+const avtrykk = (x) => (Number.isFinite(x) ? String(Math.round(x * 1e6) / 1e6) : "?");
+export const nokkelTall = (verdier) => "t:" + [...new Set(verdier.map(avtrykk))].sort().join(";");
+/** Fingeravtrykk av et uttrykk i a og b (potensregler), i de samme punktene som retting.js bruker for to variabler. */
+export const nokkelUttrykkAB = (f) => "u:" + [0, 1, 2, 3, 4].map((k) => { try { return avtrykk(f(0.4 + 0.37 * (k + 1), 0.4 + 0.37 * (k + 1) * 2)); } catch (e) { return "?"; } }).join(";");
+export const nokkelUttrykk = (f) => "u:" + [-2.3, -0.7, 0.4, 1.3, 2.9].map((x) => { try { return avtrykk(f(x)); } catch (e) { return "?"; } }).join(";");
+
 /** Er to tall nesten like? */
 export const nesten = (u, v, tol = 1e-9) => Math.abs(u - v) <= tol * (1 + Math.abs(v));
 

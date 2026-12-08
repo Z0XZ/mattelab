@@ -2,7 +2,7 @@
 // En delt funksjon med et skjøtepunkt i x = a. Venstre del ender i (a, yL), høyre del starter i (a, yR),
 // og f(a) er yL, yR, et annet tall eller ikke definert. Fylt punkt er med, åpen ring er ikke med.
 
-import { tex, nesten } from "./hjelp.js";
+import { tex, nesten, nokkelTall } from "./hjelp.js";
 
 const VARIANTER = [
   { verdi: "venstre", tekst: "Grenseverdi fra venstre" },
@@ -111,6 +111,41 @@ export default {
     if (o.variant === "grense") return o.grense === null ? { type: "tall", verdier: [], ingen: true, kanIngen: true, tekst: "ingen" } : { type: "tall", verdier: [o.grense], kanIngen: true, tekst: String(o.grense) };
     if (o.variant === "verdi") return o.fa === null ? { type: "tall", verdier: [], ingen: true, kanIngen: true, tekst: "ingen" } : { type: "tall", verdier: [o.fa], kanIngen: true, tekst: String(o.fa) };
     return null;
+  },
+  /** Typiske feil, til flervalg og «finn feilen»: { svar, hva, steg, nokkel }. */
+  feil({ data: o }) {
+    const ut = [], a = o.a;
+    const legg = (svar, hva, nokkel) => ut.push({ svar, hva, steg: [`Fra venstre går grafen mot $y = ${o.yL}$, og fra høyre mot $y = ${o.yR}$.`, svar], nokkel });
+    const lim = (side, v) => tex(`\\lim\\limits_{x \\to ${a}${side}} f(x) = ${v}`);
+    if (o.variant === "venstre" || o.variant === "hoyre") {
+      const [side, rett, annen, ord] = o.variant === "venstre" ? ["^-", o.yL, o.yR, "venstre"] : ["^+", o.yR, o.yL, "høyre"];
+      if (annen !== rett) legg(lim(side, annen), `Brukte grenseverdien fra ${ord === "venstre" ? "høyre" : "venstre"}. Følg grafen inn mot $x = ${a}$ fra ${ord}.`, nokkelTall([annen]));
+      if (o.fa !== null && o.fa !== rett) legg(lim(side, o.fa), `Brukte funksjonsverdien $f(${a})$. Grenseverdien er hva grafen nærmer seg, ikke hva den er i punktet.`, nokkelTall([o.fa]));
+      if (a !== rett) legg(lim(side, a), `Leste av $x$-verdien. Grenseverdien er $y$-verdien grafen nærmer seg.`, nokkelTall([a]));
+      if (rett !== 0) legg(lim(side, -rett), "Fortegnsfeil da du leste av.", nokkelTall([-rett]));
+    } else if (o.variant === "kontinuerlig") {
+      const t = (svar, hva) => legg(svar, hva, "s:" + svar.replace(/\s/g, ""));
+      if (o.kont) t("Nei. Grenseverdien eksisterer ikke.", `Grafen nærmer seg $${o.grense}$ fra begge sider, så grenseverdien finnes, og den er lik $f(${a})$.`);
+      else if (o.grense === null) t(`Ja. Grenseverdien er $${o.fa}$, og den er lik $f(${a})$.`, "Brukte bare grenseverdien fra én side. Grenseverdiene fra venstre og høyre er ulike.");
+      else if (o.fa === null) t(`Ja. Grenseverdien er $${o.grense}$, og den er lik $f(${a})$.`, `Det er ingen fylte punkter i $x = ${a}$, så $f(${a})$ er ikke definert.`);
+      else t(`Ja. Grenseverdien er $${o.grense}$, og $f(${a})$ er definert.`, "Både grenseverdien og funksjonsverdien finnes, men de må også være like.");
+    } else if (o.variant === "grense") {
+      if (o.grense === null) {
+        legg(lim("", o.yL), "Brukte bare grenseverdien fra venstre. Når grenseverdiene fra venstre og høyre er ulike, finnes ikke grenseverdien.", nokkelTall([o.yL]));
+        if (o.fa !== null) legg(lim("", o.fa), `Brukte funksjonsverdien $f(${a})$. Grenseverdien er hva grafen nærmer seg.`, nokkelTall([o.fa]));
+      } else {
+        legg("Grenseverdien eksisterer ikke.", `Trodde at ${o.fa === null ? "hullet" : "punktet"} i $x = ${a}$ betyr at grenseverdien mangler. Grafen nærmer seg det samme tallet fra begge sider.`, "ingen");
+        if (o.fa !== null && o.fa !== o.grense) legg(lim("", o.fa), `Brukte funksjonsverdien $f(${a})$. Grenseverdien er hva grafen nærmer seg, ikke hva den er i punktet.`, nokkelTall([o.fa]));
+      }
+    } else if (o.variant === "verdi") {
+      const verdi = (v) => tex(`f(${a}) = ${v}`);
+      if (o.fa === null) legg(verdi(o.yL), "Brukte den åpne ringen. En åpen ring betyr at punktet ikke er med.", nokkelTall([o.yL]));
+      else {
+        legg(`$f(${a})$ er ikke definert.`, "Trodde at funksjonen ikke er definert fordi grafen har et brudd. Det fylte punktet er funksjonsverdien.", "ingen");
+        for (const v of [...new Set([o.yL, o.yR])]) if (v !== o.fa) legg(verdi(v), "Brukte en åpen ring. Det er det fylte punktet som er funksjonsverdien.", nokkelTall([v]));
+      }
+    }
+    return ut;
   },
   kontroller(oppgave) {
     const o = oppgave.data, fig = oppgave.figur, feil = [];

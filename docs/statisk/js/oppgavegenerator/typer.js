@@ -17,13 +17,18 @@
 //       { id, type: "avpaa",    tittel, standard: true },
 //     ],
 //     lag(r, innst) {                        // ren funksjon. Samme frø gir samme oppgave
-//       return { tekst, instruks?, kort?, svar, losning?: [...], plass?: 1–5, figur?, data };
+//       return { tekst, instruks?, kort?, svar, kortSvar?, losning?: [...], plass?: 1–5, figur?, data };
+//       // kortSvar: svaret uten begrunnelse («Noen ganger»), til flervalg, tarsia og lignende
 //       // tekst: hele oppgaven. instruks + kort: «Faktoriser.» + «$x^2 - 9$», til deloppgaver og sprintark
 //       // figur: en graf eller en trekant som data, med beskrivelse til skjermlesere (se oppgavegenerator/figurer.js)
 //     },
 //     sprint: ["a", "b"] | true,              // valgfri: variantene som kan brukes i sprinten (krever fasit())
 //     fasit(oppgave) { return { type: "tall", verdier: [2] }; },   // svaret som rettes automatisk, se sprint/retting.js
 //     kontroller(oppgave) { return []; },    // for testene: liste med feil i fasiten
+//     feil(oppgave) { return [{ svar, hva, steg, nokkel }]; },  // valgfri: typiske feilsvar til flervalg og «finn feilen».
+//                                            // svar i TeX, hva forklarer misoppfatningen, steg er elevens gale utregning,
+//                                            // nokkel er nokkelTall() eller nokkelUttrykk() fra hjelp.js
+//     apen: true,                            // valgfri: mange svar er riktige, så typen passer ikke i tarsia, loop og lignende
 //
 // Sprinten er for drill i tempo. Ta bare med varianter som øver én ferdighet i ett eller to korte steg,
 // med kort tekst og uten en praktisk situasjon å sette seg inn i. Sammensatte oppgaver, tekstoppgaver
@@ -65,12 +70,15 @@ import likningergraf from "../oppgavetyper/likningergraf.js";
 import funksjonsgraf from "../oppgavetyper/funksjonsgraf.js";
 import vekstfartgraf from "../oppgavetyper/vekstfartgraf.js";
 import trigfigurer from "../oppgavetyper/trigfigurer.js";
+import giEtEksempel from "../oppgavetyper/gi-et-eksempel.js";
+import passerIkkeInn from "../oppgavetyper/passer-ikke-inn.js";
+import alltidNoenAldri from "../oppgavetyper/alltid-noen-ganger-aldri.js";
 
 /** Alle oppgavetypene, omtrent i den rekkefølgen temaene kommer i 1T. I generatoren grupperes de etter første tema. */
 export const TYPER = [
   kvadratsetningene, faktorisering, potensregler, rasjonaleUttrykk, polynomdivisjon, fullforKvadratet,
   lineaereLikninger, andregradslikninger, likningssett, andregradsulikheter, likningergraf,
-  stigningstall, andregradsfunksjoner, rasjonale, grafer, funksjonsgraf,
+  stigningstall, andregradsfunksjoner, rasjonale, grafer, funksjonsgraf, giEtEksempel, passerIkkeInn, alltidNoenAldri,
   grenseverdier, grensergraf,
   vekstfart, vekstfartgraf, tangentlikning, derivasjonsregler, ekstremalpunkter, derivertgraf,
   logaritmer,

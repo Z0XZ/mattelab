@@ -12,6 +12,15 @@ const VARIANTER = [
 
 const TEGN = { ">": ">", "≥": "\\geq", "<": "<", "≤": "\\leq" };
 
+/** Svaret på ulikheten for nullpunktene r1 < r2: utenfor eller mellom, med eller uten likhet. */
+export function ulikhetSvar(r1, r2, utenfor, streng) {
+  const [lt, gt] = streng ? ["<", ">"] : ["\\leq", "\\geq"];
+  const [v, h] = streng ? ["\\langle", "\\rangle"] : ["[", "]"];
+  return utenfor
+    ? `$x ${lt} ${r1} \\lor x ${gt} ${r2}$, altså $x \\in \\langle \\leftarrow, ${r1} ${h} \\cup ${v} ${r2}, \\rightarrow \\rangle$`
+    : `$${r1} ${lt} x ${lt} ${r2}$, altså $x \\in ${v} ${r1}, ${r2} ${h}$`;
+}
+
 export function lagOppgave(variant, r) {
   const o = { variant };
   o.a = variant === "faktorisert" ? r.velg([1, 1, 2, -1]) : r.velg([1, 1, 1, -1, 2]);
@@ -68,6 +77,15 @@ export default {
     const o = lagOppgave(r.velg(innst.varianter), r);
     const svar = `$${o.svarTex}$, altså $${o.intervall}$`;
     return { instruks: "Løs ulikhetene.", tekst: `Løs ulikheten $${o.ulikhet}$.`, kort: tex(o.ulikhet), svar, losning: [...o.losning, svar], plass: 3, data: o };
+  },
+  /** Typiske feil, til flervalg og «finn feilen»: { svar, hva, steg, nokkel }. */
+  feil({ data: o }) {
+    const ut = [], streng = o.tegn === ">" || o.tegn === "<";
+    const legg = (r1, r2, utenfor, str, hva, steg) => { const svar = ulikhetSvar(r1, r2, utenfor, str); ut.push({ svar, hva, steg: [tex(o.ulikhet), ...steg, svar], nokkel: "s:" + svar.replace(/\s/g, "") }); };
+    legg(o.r1, o.r2, !o.utenfor, streng, `Valgte feil område på fortegnslinja. Uttrykket er ${o.a > 0 ? "positivt" : "negativt"} utenfor nullpunktene.`, [`Nullpunktene er $x = ${o.r1}$ og $x = ${o.r2}$.`]);
+    legg(o.r1, o.r2, o.utenfor, !streng, streng ? "Tok med nullpunktene. Med $<$ eller $>$ er uttrykket ikke null, så endepunktene er ikke med." : "Glemte nullpunktene. Med $\\leq$ eller $\\geq$ er endepunktene med.", [`Nullpunktene er $x = ${o.r1}$ og $x = ${o.r2}$.`]);
+    legg(-o.r2, -o.r1, o.utenfor, streng, "Fortegnsfeil i nullpunktene. Faktoren $(x - r)$ gir $x = r$.", [`Nullpunktene er $x = ${-o.r2}$ og $x = ${-o.r1}$.`]);
+    return ut;
   },
   kontroller({ data: o }) {
     for (let x = -10; x <= 10; x += 0.25) if (o.oppfylt(x) !== o.iSvaret(x)) return [`svaret stemmer ikke i x = ${x}: ${o.ulikhet}`];

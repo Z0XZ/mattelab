@@ -4,7 +4,7 @@
 // Trekanten heter ABC med den rette vinkelen i C. Siden a = BC står overfor A, b = AC er hosliggende
 // katet til A, og c = AB er hypotenusen. Svarene rundes av til én desimal.
 
-import { tex, texDes } from "./hjelp.js";
+import { tex, texDes, nokkelTall } from "./hjelp.js";
 
 const VARIANTER = [
   { verdi: "side", tekst: "Finn en side" },
@@ -132,6 +132,38 @@ export default {
   fasit({ data: o }) {
     if (o.variant === "eksakt") return { type: "tall", verdier: [EKSAKT_TALL[o.fn][o.v]], tekst: EKSAKT[o.fn][o.v] };
     return { type: "tall", verdier: [o.fasit], desimaler: 1, tekst: texDes(o.fasit, 1) };
+  },
+  /** Typiske feil, til flervalg og «finn feilen»: { svar, hva, steg, nokkel }. */
+  feil({ data: o }) {
+    const ut = [];
+    if (o.variant === "eksakt") {
+      const annen = { sin: "cos", cos: "sin", tan: null }[o.fn];
+      const legg = (t, v, hva) => ut.push({ svar: tex(t), hva, steg: [tex(`\\${o.fn} ${o.v}^\\circ = ${t}`)], nokkel: nokkelTall([v]) });
+      if (annen) legg(EKSAKT[annen][o.v], EKSAKT_TALL[annen][o.v], `Byttet sinus og cosinus. $\\${o.fn} ${o.v}^\\circ$ er ${o.fn === "sin" ? "motstående katet" : "hosliggende katet"} delt på hypotenusen.`);
+      else if (o.v !== 45) legg(EKSAKT.tan[90 - o.v], EKSAKT_TALL.tan[90 - o.v], "Delte i feil rekkefølge. $\\tan v = \\dfrac{\\sin v}{\\cos v}$.");
+      for (const v of [30, 45, 60]) if (v !== o.v) legg(EKSAKT[o.fn][v], EKSAKT_TALL[o.fn][v], `Brukte verdien for $${v}^\\circ$ i stedet for $${o.v}^\\circ$.`);
+      return ut;
+    }
+    const tall = (x) => texDes(x, 1);
+    if (o.variant === "side") {
+      const u = NAVN[o.ukjent], s = o.verdi;
+      const gang = o.gitt === "c" || (o.gitt === "b" && o.ukjent === "a");
+      const regn = (fn, gange, grader = true) => { const v = Math[fn]((grader ? o.A * RAD : o.A)); return gange ? s * v : s / v; };
+      const legg = (v, hva, formel) => { if (v > 0 && Number.isFinite(v)) ut.push({ svar: tex(`${u} \\approx ${tall(v)}`), hva, steg: [tex(`${u} = ${formel} \\approx ${tall(v)}`)], nokkel: nokkelTall([v]) }); };
+      const uttr = (fn, gange) => (gange ? `${s} \\cdot \\${fn} ${o.A}^\\circ` : `\\dfrac{${s}}{\\${fn} ${o.A}^\\circ}`);
+      const annen = { sin: "cos", cos: "sin", tan: "sin" }[o.fn];
+      legg(regn(annen, gang), `Brukte $\\${annen}$ i stedet for $\\${o.fn}$. Sjekk hvilken side som er motstående, hosliggende og hypotenus.`, uttr(annen, gang));
+      legg(regn(o.fn, !gang), gang ? "Delte i stedet for å gange." : "Ganget i stedet for å dele.", uttr(o.fn, !gang));
+      legg(regn(o.fn, gang, false), "Kalkulatoren stod i radianer. Den må stå i grader.", uttr(o.fn, gang));
+      return ut;
+    }
+    const [p, q] = o.par, A = o.fasit;
+    const legg = (v, hva, steg) => { if (v > 0 && Number.isFinite(v)) ut.push({ svar: tex(`\\angle A \\approx ${tall(v)}^\\circ`), hva, steg: [...steg, tex(`\\angle A \\approx ${tall(v)}^\\circ`)], nokkel: nokkelTall([v]) }); };
+    const brok = `\\dfrac{${NAVN[p]}}{${NAVN[q]}}`;
+    legg(90 - A, `Brukte feil funksjon, eller byttet sidene. ${NAVN[p]} er ${p === "a" ? "motstående" : "hosliggende"} katet til $A$.`, [tex(`\\${{ sin: "cos", cos: "sin", tan: "tan" }[o.fn]} A = ${o.fn === "tan" ? `\\dfrac{${NAVN.b}}{${NAVN.a}}` : brok}`)]);
+    legg(A * RAD, "Kalkulatoren stod i radianer. Den må stå i grader.", [tex(`\\${o.fn} A = ${brok}`)]);
+    if (o.fn !== "tan") legg(Math.atan(o.sider[p] / o.sider[q]) / RAD, "Brukte tangens. Når hypotenusen er med, er det sinus eller cosinus.", [tex(`\\tan A = ${brok}`)]);
+    return ut;
   },
   kontroller({ data: o }) {
     if (o.variant === "eksakt") {

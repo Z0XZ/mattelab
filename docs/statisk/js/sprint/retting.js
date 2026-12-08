@@ -6,6 +6,8 @@
 //   { type: "uttrykk", f: (v) => tall, variabler: ["x"], punkter?, form?: "faktorisert" | "utvidet" | "forenklet" }
 //   { type: "par",     navn: ["x", "y"], verdier: [2, -1] }
 //   { type: "vektor",  verdier: [3, -2], punkt?: true }      en vektor [3, -2] eller et punkt (3, -2)
+//   { type: "egenskap", krav: [{ tekst, sjekk: (g) => bool, melding: (g) => tekst }] }
+//                        mange svar er riktige: elevens uttrykk i x blir funksjonen g, og hvert krav sjekkes
 // og tekst: riktig svar slik en elev kunne skrevet det (brukes av testene).
 //
 // sjekk(fasit, svar) gir { riktig, melding }. Meldingen forklarer hvorfor et svar ikke kunne
@@ -36,7 +38,7 @@ export function svarTex(fasit, tekst) {
   if (!t) return "";
   if (/ingen/i.test(t)) return "\\text{ingen}";
   try {
-    if (fasit.type === "uttrykk") return tilTex(tolk(utenNavn(t)));
+    if (fasit.type === "uttrykk" || fasit.type === "egenskap") return tilTex(tolk(utenNavn(t)));
     if (fasit.type === "vektor") {
       const d = vektorDeler(t).map((x) => tilTex(tolk(x)));
       return d.length === 2 ? (fasit.punkt ? `(${d.join(", ")})` : `[${d.join(", ")}]`) : "";
@@ -53,6 +55,7 @@ export function hjelpFor(fasit) {
   if (fasit.type === "par") return `Skriv ${fasit.navn.map((n) => `${n} = …`).join(", ")}`;
   if (fasit.type === "vektor") return fasit.punkt ? "Skriv punktet som (3, -2)." : "Skriv vektoren som [3, -2].";
   if (fasit.type === "uttrykk") return "Skriv for eksempel 3x^2 - 2x + 1 eller (x + 3)(x - 5). Bruk ^ for potens og sqrt( ) for rot.";
+  if (fasit.type === "egenskap") return "Mange svar er riktige. Skriv funksjonsuttrykket, for eksempel 2(x - 1)^2 + 3, (2x + 1)/(x - 3) eller 5*0.5^x.";
   if (fasit.flere) return "Flere løsninger: skriv «og» mellom, for eksempel x = 2 og x = -3. Ingen løsning: skriv «ingen».";
   if (fasit.kanIngen) return "Skriv tallet, eller «ingen» hvis det ikke finnes.";
   if (fasit.margin != null) return "Rund av til én desimal.";
@@ -115,6 +118,15 @@ export function sjekk(fasit, svar) {
       if (deler.length !== 2) return { riktig: false, melding: fasit.punkt ? "Skriv punktet som (x, y)." : "Skriv vektoren som [x, y].", uleselig: true };
       const v = deler.map(tallverdi);
       return { riktig: v.every((x, i) => nesten(x, fasit.verdier[i], 1e-9)) };
+    }
+    if (fasit.type === "egenskap") {
+      // Mange svar er riktige: sjekk egenskapene til elevens funksjon
+      const tre = tolk(utenNavn(tekst));
+      const ukjente = Object.keys(telling(tre)).filter((n) => n !== "x" && n !== "e" && n !== "π");
+      if (ukjente.length) return { riktig: false, melding: `Bruk x, ikke ${ukjente.join(", ")}.` };
+      const g = (x) => regn(tre, { x });
+      for (const k of fasit.krav) if (!k.sjekk(g)) return { riktig: false, melding: k.melding ? k.melding(g) : `Svaret oppfyller ikke kravet ${k.tekst}.` };
+      return { riktig: true };
     }
     // Uttrykk: sammenlign verdiene i flere punkter, og sjekk formen
     const tre = tolk(utenNavn(tekst));

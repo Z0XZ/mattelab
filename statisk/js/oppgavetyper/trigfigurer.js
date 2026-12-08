@@ -4,6 +4,8 @@
 
 import { tex, texDes, nesten } from "./hjelp.js";
 
+const avr6 = (x) => String(Math.round(x * 1e6) / 1e6);
+
 const VARIANTER = [
   { verdi: "hoyde", tekst: "Høyden og arealet av en trekant" },
   { verdi: "firkant", tekst: "Arealet av en firkant med diagonal" },
@@ -190,6 +192,39 @@ export default {
   fasit({ data: o }) {
     // Mellomsvar rundes av underveis, så svaret godtas innenfor ±0,5
     return { type: "tall", verdier: [o.svar], margin: 0.5, tekst: String(Math.round(o.svar * 10) / 10) };
+  },
+  /** Typiske feil, til flervalg og «finn feilen»: { svar, hva, steg, nokkel }. */
+  feil({ data: o }) {
+    const ut = [];
+    // Svarene rettes med ±0,5, så et feilsvar må ligge minst 1 unna det riktige
+    const legg = (verdi, svar, hva, steg) => { if (verdi > 0 && Number.isFinite(verdi) && Math.abs(verdi - o.svar) >= 1) ut.push({ svar, hva, steg: [...steg, svar], nokkel: `t:${avr6(verdi)}` }); };
+    if (o.variant === "hoyde") {
+      const svar = (h, T) => `$h \\approx ${d2(h)}$ cm og arealet er $${d1(T)}$ cm²`;
+      const h1 = o.b * cos(o.A);
+      legg((o.c * h1) / 2, svar(h1, (o.c * h1) / 2), "Brukte cosinus. Høyden står overfor vinkel $A$, så det er sinus.", [tex(`h = ${o.b} \\cdot \\cos ${o.A}^\\circ`)]);
+      legg(o.c * o.h, svar(o.h, o.c * o.h), "Glemte å dele på 2. Arealet av en trekant er $\\dfrac{g \\cdot h}{2}$.", [tex(`T = ${o.c} \\cdot ${d2(o.h)}`)]);
+      const h3 = o.c * sin(o.A);
+      legg((o.c * h3) / 2, svar(h3, (o.c * h3) / 2), "Brukte feil side. Høyden fra $C$ finnes i trekanten med hypotenusen $AC$.", [tex(`h = ${o.c} \\cdot \\sin ${o.A}^\\circ`)]);
+    } else if (o.variant === "firkant") {
+      const svar = (T) => `Arealet er $${d1(T)}$ cm².`;
+      legg(o.T1, svar(o.T1), "Regnet bare ut arealet av den ene trekanten.", [`$T_1 \\approx ${d2(o.T1)}$`]);
+      const T2b = 0.5 * o.p * o.m * sin(o.beta);
+      legg(o.T1 + T2b, svar(o.T1 + T2b), "Brukte $AB$ i stedet for diagonalen $BD$ i den andre trekanten.", [`$T_2 = \\tfrac{1}{2} \\cdot ${o.p} \\cdot ${o.m} \\cdot \\sin ${o.beta}^\\circ$`]);
+      legg(2 * o.svar, svar(2 * o.svar), "Glemte $\\tfrac{1}{2}$ i arealsetningen.", [`$T_1 = ${o.p} \\cdot ${o.q} \\cdot \\sin ${o.A}^\\circ$`]);
+    } else if (o.variant === "diagonal") {
+      const svar = (v) => tex(`v \\approx ${d1(v)}^\\circ`);
+      legg(180 - o.svar, svar(180 - o.svar), "Fortegnsfeil i cosinussetningen. Telleren er $m^2 + n^2 - BD^2$.", [`$\\cos v = \\dfrac{${o.bd2} - ${o.m}^2 - ${o.n}^2}{2 \\cdot ${o.m} \\cdot ${o.n}}$`]);
+      const c2 = (o.m ** 2 + o.n ** 2 - o.bd) / (2 * o.m * o.n);
+      if (Math.abs(c2) <= 1) legg(grader(c2), svar(grader(c2)), "Brukte $BD$ i stedet for $BD^2$ i cosinussetningen.", [`$\\cos v = \\dfrac{${o.m}^2 + ${o.n}^2 - ${d2(o.bd)}}{2 \\cdot ${o.m} \\cdot ${o.n}}$`]);
+      if (Math.abs(2 * o.cosC) <= 1) legg(grader(2 * o.cosC), svar(grader(2 * o.cosC)), "Glemte 2-tallet i nevneren.", [`$\\cos v = \\dfrac{${o.m ** 2 + o.n ** 2 - o.bd2}}{${o.m * o.n}}$`]);
+    } else {
+      const svar = (h) => `Tårnet er omtrent $${d1(h)}$ m høyt.`;
+      legg(o.bt * sin(o.alfa), svar(o.bt * sin(o.alfa)), `Brukte vinkelen ved $A$ i trekanten $BFT$. Der er vinkelen ved $B$ lik $${o.beta}^\\circ$.`, [`$h = BT \\cdot \\sin ${o.alfa}^\\circ$`]);
+      legg(o.d * tan(o.alfa), svar(o.d * tan(o.alfa)), "Regnet som om $AB$ var avstanden til foten av tårnet.", [`$h = ${o.d} \\cdot \\tan ${o.alfa}^\\circ$`]);
+      const btR = (o.d * Math.sin(o.alfa)) / Math.sin(o.beta - o.alfa), hR = btR * Math.sin(o.beta);
+      legg(hR, svar(hR), "Kalkulatoren stod i radianer. Den må stå i grader.", [`$BT \\approx ${d2(btR)}$ m`]);
+    }
+    return ut;
   },
   kontroller(oppgave) {
     const o = oppgave.data, feil = [];

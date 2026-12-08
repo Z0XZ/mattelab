@@ -2,7 +2,10 @@
 // Tredjegradsfunksjoner fra nullpunktene, potensfunksjoner a · xᵇ fra to punkter, verdimengden til en
 // andregradsfunksjon med avgrenset definisjonsmengde, og å kjenne igjen grafene til ulike funksjonstyper.
 
-import { tex, texBrok, texPoly, faktor, fraRotter, verdi, ulike, nesten } from "./hjelp.js";
+import { tex, texBrok, texPoly, faktor, fraRotter, verdi, ulike, nesten, nokkelUttrykk } from "./hjelp.js";
+
+const parNokkel = (x, y) => `par:${[x, y].map((v) => String(Math.round(v * 1e6) / 1e6)).join(";")}`;
+const tekstNokkel = (t) => "s:" + String(t).replace(/\s/g, "");
 
 const VARIANTER = [
   { verdi: "polynom", tekst: "Tredjegradsfunksjon fra nullpunktene" },
@@ -215,6 +218,41 @@ export default {
     }
     if (o.variant === "potens") return { type: "par", navn: ["a", "b"], verdier: [o.a, o.b], tekst: `a = ${o.a}, b = ${o.b}` };
     return null;
+  },
+  /** Typiske feil, til flervalg og «finn feilen»: { svar, hva, steg, nokkel }. */
+  feil({ data: o }) {
+    const ut = [];
+    const legg = (svar, hva, steg, nokkel) => ut.push({ svar, hva, steg: [...steg, svar], nokkel: nokkel || tekstNokkel(svar) });
+    if (o.variant === "polynom") {
+      const [r1, r2, r3] = o.rotter, pent = (a) => [1, -1, 2, -2, 0.5, -0.5, 3, -3].includes(a);
+      const form = (a, s) => tex(`f(x) = ${koefTex(a)}${s.map((x) => faktor(x)).join("")}`);
+      if (o.a !== 1) legg(form(1, o.rotter), "Glemte å bruke punktet til å finne $a$.", [`$f(x) = ${faktor(r1)}${faktor(r2)}${faktor(r3)}$`], nokkelUttrykk((x) => (x - r1) * (x - r2) * (x - r3)));
+      const k = (o.px + r1) * (o.px + r2) * (o.px + r3);
+      if (k !== 0 && pent(o.py / k)) legg(form(o.py / k, [-r1, -r2, -r3]), "Fortegnsfeil i faktorene. Nullpunktet $x = r$ gir faktoren $(x - r)$.", [`$f(x) = a${faktor(-r1)}${faktor(-r2)}${faktor(-r3)}$`], nokkelUttrykk((x) => (o.py / k) * (x + r1) * (x + r2) * (x + r3)));
+      legg(form(-o.a, o.rotter), "Fortegnsfeil da du løste for $a$.", [`$a = ${texTall(-o.a)}$`], nokkelUttrykk((x) => -verdi(o.p, x)));
+    } else if (o.variant === "potens") {
+      const par = (a, b, hva, steg) => legg(tex(`a = ${texTall(a)}, \\; b = ${texTall(b)}`), hva, steg, parNokkel(a, b));
+      par(o.a, -o.b, `Fortegnsfeil i eksponenten. Grafen ${o.b > 0 ? "stiger" : "synker"}, så $b ${o.b > 0 ? ">" : "<"} 0$.`, [`$b = ${texTall(-o.b)}$`]);
+      par(o.y2, o.b, `Brukte feil punkt for $a$. $a$ er funksjonsverdien i $x = 1$.`, [`$a = ${texTall(o.y2)}$`]);
+      const q = o.y2 / o.a;
+      if (q !== o.b) par(o.a, q, `Satte $b$ lik $${o.x2}^b$. Finn eksponenten $b$ som gir $${o.x2}^b = ${texTall(q)}$.`, [`$${o.x2}^b = ${texTall(q)}$`]);
+    } else if (o.variant === "verdimengde") {
+      const vf = (a, b) => tex(`V_f = [${texTall(a)}, ${texTall(b)}]`);
+      const ender = [o.f(o.dp), o.f(o.dq)];
+      if (Math.min(...ender) !== o.min || Math.max(...ender) !== o.max) legg(vf(Math.min(...ender), Math.max(...ender)), `Brukte bare endepunktene. ${o.a > 0 ? "Bunnpunktet" : "Toppunktet"} ligger inne i definisjonsmengden.`, [`$f(${o.dp}) = ${texTall(ender[0])}$ og $f(${o.dq}) = ${texTall(ender[1])}$`]);
+      legg(vf(o.dp, o.dq), "Skrev definisjonsmengden. Verdimengden er $y$-verdiene grafen har.", [`$D_f = [${o.dp}, ${o.dq}]$`]);
+      if (o.dp !== o.min || o.dq !== o.max) legg(vf(Math.min(o.dp, o.min), Math.max(o.dq, o.max)), "Blandet $x$- og $y$-verdier.", [`$x$ fra $${o.dp}$ til $${o.dq}$, $y$ fra $${texTall(o.min)}$ til $${texTall(o.max)}$`]);
+    } else {
+      // Kjenn igjen: bytt to av bokstavene
+      const svar = (rekke) => NAVN.map((n, g) => `$${n}$: ${BOKST[rekke.indexOf(g)]}`).join(", ");
+      for (const [i, j] of [[0, 1], [1, 2]]) {
+        const r = [...o.rekke];
+        [r[i], r[j]] = [r[j], r[i]];
+        const g = r[i];
+        legg(svar(r), `Byttet to av uttrykkene. Grafen til $${NAVN[g]}$ ${o.funk[g].kjenn}, så $${NAVN[g]}$ hører til ${BOKST[o.rekke.indexOf(g)]}.`, [svar(r)]);
+      }
+    }
+    return ut;
   },
   kontroller(oppgave) {
     const o = oppgave.data, fig = oppgave.figur, feil = [];

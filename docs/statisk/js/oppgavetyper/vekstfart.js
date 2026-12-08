@@ -2,7 +2,7 @@
 // Gjennomsnittlig vekstfart for et polynom på et intervall, momentan vekstfart med den deriverte,
 // og en ball som kastes opp, med enheter.
 
-import { tex, texPoly, texBrok, deriver, verdi, ikkeNull, P } from "./hjelp.js";
+import { tex, texPoly, texBrok, deriver, verdi, ikkeNull, P, nokkelTall } from "./hjelp.js";
 
 const VARIANTER = [
   { verdi: "gjennomsnitt", tekst: "Gjennomsnittlig vekstfart" },
@@ -81,6 +81,35 @@ export default {
   },
   sprint: ["gjennomsnitt", "momentan"],
   fasit: ({ data: o }) => ({ type: "tall", verdier: [o.fasit], tekst: o.variant === "gjennomsnitt" ? texBrok(o.teller, o.nevner) : String(o.fasit) }),
+  /** Typiske feil, til flervalg og «finn feilen»: { svar, hva, steg, nokkel }. */
+  feil({ data: o }) {
+    const ut = [], f = `f(x) = ${texPoly(o.p)}`;
+    const tall = (t, n, hva, steg) => { if (n && Number.isFinite(t / n)) ut.push({ svar: tex(texBrok(t, n)), hva, steg: steg.map(tex), nokkel: nokkelTall([t / n]) }); };
+    if (o.variant === "gjennomsnitt") {
+      const { teller: T, nevner: N, x1, x2 } = o;
+      tall(N, T, "Byttet teller og nevner. Vekstfarten er endringen i $y$ delt på endringen i $x$.", [`\\dfrac{${x2} - ${P(x1)}}{f(${x2}) - f(${x1})} = \\dfrac{${N}}{${T}}`]);
+      if (N !== 1) tall(T, 1, "Delte ikke på lengden av intervallet.", [`f(${x2}) - f(${x1}) = ${verdi(o.p, x2)} - ${P(verdi(o.p, x1))} = ${T}`]);
+      tall(verdi(deriver(o.p), x2), 1, `Regnet ut den momentane vekstfarten i $x = ${x2}$, ikke den gjennomsnittlige.`, [`f'(x) = ${texPoly(deriver(o.p))}`, `f'(${x2}) = ${verdi(deriver(o.p), x2)}`]);
+    } else if (o.variant === "momentan") {
+      const x0 = o.x0, glemt = o.p.slice(1);
+      tall(verdi(o.p, x0), 1, "Satte inn i $f(x)$, ikke i $f'(x)$. Den momentane vekstfarten er den deriverte.", [f, `f(${x0}) = ${verdi(o.p, x0)}`]);
+      tall(verdi(glemt, x0), 1, "Glemte å gange med eksponenten da du deriverte.", [`f'(x) = ${texPoly(glemt)}`, `f'(${x0}) = ${verdi(glemt, x0)}`]);
+      tall(-o.fasit, 1, "Fortegnsfeil da du satte inn i den deriverte.", [`f'(x) = ${texPoly(deriver(o.p))}`, `f'(${x0}) = ${-o.fasit}`]);
+    } else if (o.variant === "ball") {
+      const ball = (v, hva, steg) => { if (Number.isFinite(v) && v !== o.fasit) { const svar = tekster({ ...o, fasit: v }).svar; ut.push({ svar, hva, steg: [...steg.map(tex), svar], nokkel: nokkelTall([v]) }); } };
+      if (o.momentan) {
+        ball(verdi(o.p, o.t), "Regnet ut høyden $h(t)$, ikke farten $h'(t)$.", [`h(${o.t}) = ${verdi(o.p, o.t)}`]);
+        ball(verdi(o.p.slice(1), o.t), "Glemte å gange med eksponenten da du deriverte.", [`h'(t) = ${texPoly(o.p.slice(1), "t")}`]);
+        ball(-o.fasit, "Fortegnsfeil da du satte inn i den deriverte.", [`h'(t) = ${texPoly(deriver(o.p), "t")}`]);
+      } else {
+        const dh = verdi(o.p, o.t2) - verdi(o.p, o.t1);
+        if (o.t2 - o.t1 !== 1) ball(dh, "Delte ikke på tiden.", [`h(${o.t2}) - h(${o.t1}) = ${dh}`]);
+        ball(verdi(deriver(o.p), o.t2), `Regnet ut farten akkurat i $t = ${o.t2}$, ikke i gjennomsnitt.`, [`h'(${o.t2}) = ${verdi(deriver(o.p), o.t2)}`]);
+        ball(-o.fasit, "Trakk fra i feil rekkefølge.", [`\\dfrac{h(${o.t1}) - h(${o.t2})}{${o.t2} - ${o.t1}}`]);
+      }
+    }
+    return ut;
+  },
   kontroller({ data: o }) {
     const h = 1e-6, f = (x) => verdi(o.p, x);
     if (o.variant === "gjennomsnitt") return Math.abs((f(o.x2) - f(o.x1)) / (o.x2 - o.x1) - o.fasit) < 1e-12 ? [] : ["gjennomsnittet stemmer ikke"];

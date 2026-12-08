@@ -2,7 +2,7 @@
 // Sidene a, b og c står overfor vinklene A, B og C. Svarene rundes av til én desimal.
 // Hver oppgave lager hele trekanten, og kontroller() sjekker den med koordinater.
 
-import { tex, texDes } from "./hjelp.js";
+import { tex, texDes, nokkelTall } from "./hjelp.js";
 
 const VARIANTER = [
   { verdi: "areal", tekst: "Arealsetningen" },
@@ -130,6 +130,38 @@ export default {
   },
   sprint: true,
   fasit: ({ data: o }) => ({ type: "tall", verdier: [o.fasit], desimaler: 1, tekst: texDes(o.fasit, 1) }),
+  /** Typiske feil, til flervalg og «finn feilen»: { svar, hva, steg, nokkel }. */
+  feil({ data: o }) {
+    const ut = [], t = o.t, d = (x) => texDes(x, 1);
+    const legg = (navn, v, hva, steg, vinkel = false) => { if (v > 0 && Number.isFinite(v)) ut.push({ svar: tex(`${navn} \\approx ${vinkel ? grad(d(v)) : d(v)}`), hva, steg: steg.map(tex), nokkel: nokkelTall([v]) }); };
+    const sin = (v) => Math.sin(v * RAD), cos = (v) => Math.cos(v * RAD);
+    if (o.variant === "areal") {
+      legg("T", t.a * t.b * sin(t.C), "Glemte å dele på 2. Arealet er $\\tfrac{1}{2}ab \\sin C$.", [`T = ${t.a} \\cdot ${t.b} \\cdot \\sin ${grad(t.C)}`]);
+      legg("T", 0.5 * t.a * t.b, "Glemte $\\sin C$. Høyden er ikke den andre siden.", [`T = \\tfrac{1}{2} \\cdot ${t.a} \\cdot ${t.b}`]);
+      legg("T", 0.5 * t.a * t.b * Math.sin(t.C), "Kalkulatoren stod i radianer. Den må stå i grader.", [`T = \\tfrac{1}{2} \\cdot ${t.a} \\cdot ${t.b} \\cdot \\sin ${grad(t.C)}`]);
+    } else if (o.variant === "cosinusSide") {
+      const k = t.a * t.a + t.b * t.b, m = 2 * t.a * t.b;
+      legg("c", Math.sqrt(k + m * cos(t.C)), "Fortegnsfeil. Cosinussetningen har $-2ab \\cos C$.", [`c^2 = ${k} + ${m} \\cos ${grad(t.C)}`]);
+      legg("c", k - m * cos(t.C), "Glemte å ta kvadratroten. Formelen gir $c^2$.", [`c^2 = ${k} - ${m} \\cos ${grad(t.C)}`]);
+      legg("c", Math.sqrt((k - m) * cos(t.C)), "Regnet $(a^2 + b^2 - 2ab) \\cdot \\cos C$. Bare $2ab$ skal ganges med $\\cos C$.", [`c^2 = (${k} - ${m}) \\cos ${grad(t.C)}`]);
+    } else if (o.variant === "cosinusVinkel") {
+      const c = Math.round(t.c), x = (t.a * t.a + t.b * t.b - c * c) / (2 * t.a * t.b);
+      legg("C", 180 - o.fasit, "Fortegnsfeil i telleren. Det er $a^2 + b^2 - c^2$.", [`\\cos C = \\dfrac{${c * c} - ${t.a * t.a} - ${t.b * t.b}}{${2 * t.a * t.b}}`], true);
+      legg("C", o.fasit * RAD, "Kalkulatoren stod i radianer. Den må stå i grader.", [`\\cos C = ${d(x)}`], true);
+      if (Math.abs(2 * x) <= 1) legg("C", Math.acos(2 * x) / RAD, "Glemte 2-tallet i nevneren. Det er $2ab$.", [`\\cos C = \\dfrac{${t.a * t.a} + ${t.b * t.b} - ${c * c}}{${t.a * t.b}}`], true);
+    } else if (o.variant === "sinusSide") {
+      const C = 180 - o.A - o.B;
+      legg("b", (t.a * sin(o.A)) / sin(o.B), "Byttet vinklene. Siden $b$ står overfor vinkel $B$.", [`b = \\dfrac{${t.a} \\cdot \\sin ${grad(o.A)}}{\\sin ${grad(o.B)}}`]);
+      legg("b", (t.a * sin(C)) / sin(o.A), `Brukte vinkel $C = ${grad(C)}$. Siden $b$ står overfor vinkel $B$.`, [`b = \\dfrac{${t.a} \\cdot \\sin ${grad(C)}}{\\sin ${grad(o.A)}}`]);
+      legg("b", (t.a * Math.sin(o.B)) / Math.sin(o.A), "Kalkulatoren stod i radianer. Den må stå i grader.", [`b = \\dfrac{${t.a} \\cdot \\sin ${grad(o.B)}}{\\sin ${grad(o.A)}}`]);
+    } else if (o.variant === "sinusVinkel") {
+      const y = (t.a * sin(o.A)) / t.b;
+      legg("B", 180 - o.fasit, `Valgte den stumpe vinkelen. Siden $b < a$, er $B < A = ${grad(o.A)}$, så $B$ er spiss.`, [`\\sin B = ${d(Math.sin(o.fasit * RAD))}`], true);
+      if (y <= 1) legg("B", Math.asin(y) / RAD, "Byttet sidene. $\\dfrac{\\sin B}{b} = \\dfrac{\\sin A}{a}$.", [`\\sin B = \\dfrac{${t.a} \\cdot \\sin ${grad(o.A)}}{${t.b}}`], true);
+      legg("B", o.fasit * RAD, "Kalkulatoren stod i radianer. Den må stå i grader.", [`\\sin B = ${d(Math.sin(o.fasit * RAD))}`], true);
+    }
+    return ut;
+  },
   kontroller({ data: o }) {
     // Plasser trekanten: C i origo, A på x-aksen (CA = b), B i vinkel C fra x-aksen (CB = a)
     const t = o.t, feil = [];

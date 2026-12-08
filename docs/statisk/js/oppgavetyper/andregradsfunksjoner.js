@@ -3,7 +3,9 @@
 // og funksjonsuttrykket fra toppunkt eller nullpunkter og ett punkt til.
 // Oppgavene lages fra toppunktformen a(x − h)² + k eller nullpunktsformen a(x − r1)(x − r2).
 
-import { tex, koef, texPoly, faktor, fraRotter, verdi, ikkeNull, ulike, likeFunksjoner } from "./hjelp.js";
+import { tex, koef, texPoly, faktor, fraRotter, verdi, ikkeNull, ulike, likeFunksjoner, nokkelUttrykk } from "./hjelp.js";
+
+const tekstNokkel = (t) => "s:" + String(t).replace(/\s/g, "");
 
 const VARIANTER = [
   { verdi: "toppunkt", tekst: "Symmetrilinje og topp- eller bunnpunkt" },
@@ -76,6 +78,41 @@ export default {
   lag(r, innst) {
     const o = lagOppgave(r.velg(innst.varianter), r);
     return { ...tekster(o), plass: o.variant.startsWith("fra") ? 4 : 3, data: o };
+  },
+  /** Typiske feil, til flervalg og «finn feilen»: { svar, hva, steg, nokkel }. */
+  feil({ data: o }) {
+    const ut = [];
+    const legg = (svar, hva, steg, nokkel) => ut.push({ svar, hva, steg, nokkel: nokkel || tekstNokkel(svar) });
+    if (o.variant === "toppunkt") {
+      const punkt = (h, navn) => `Symmetrilinje $x = ${h}$. ${navn} $(${h}, ${o.f(h)})$.`;
+      const b = o.p[1], a2 = 2 * o.a;
+      if (o.h !== 0) {
+        legg(punkt(-o.h, o.navn), "Glemte minustegnet i $x = -\\dfrac{b}{2a}$.", [`$x = \\dfrac{${b}}{${a2}} = ${-o.h}$`, `$f(${-o.h}) = ${o.f(-o.h)}$`]);
+        legg(punkt(2 * o.h, o.navn), "Delte på $a$ i stedet for $2a$.", [`$x = -\\dfrac{${b}}{${o.a}} = ${2 * o.h}$`, `$f(${2 * o.h}) = ${o.f(2 * o.h)}$`]);
+      }
+      legg(punkt(o.h, o.navn === "Bunnpunkt" ? "Toppunkt" : "Bunnpunkt"), `Valgte feil type punkt. Når $a ${o.a > 0 ? "> 0" : "< 0"}$, har grafen ${o.navn.toLowerCase()}.`, [`$x = ${o.h}$ og $f(${o.h}) = ${o.k}$`, `Siden $a ${o.a > 0 ? "> 0" : "< 0"}$, er det et ${o.navn === "Bunnpunkt" ? "toppunkt" : "bunnpunkt"}.`]);
+    } else if (o.variant === "nullpunkter") {
+      const tekst = (s1, s2, y) => `Nullpunkter $x = ${Math.min(s1, s2)}$ og $x = ${Math.max(s1, s2)}$. Skjærer $y$-aksen i $(0, ${y})$.`;
+      legg(tekst(-o.r1, -o.r2, o.p[0]), "Fortegnsfeil i nullpunktene. Faktoren $(x - r)$ gir $x = r$.", [`$${koef(o.a)}${faktor(-o.r1)}${faktor(-o.r2)} = 0$`]);
+      if (o.a !== 1 && o.p[0] % o.a === 0) legg(tekst(o.r1, o.r2, o.p[0] / o.a), "Delte konstantleddet på $a$. Skjæringen med $y$-aksen er $f(0)$, som er konstantleddet.", [`$f(0) = \\dfrac{${o.p[0]}}{${o.a}}$`]);
+      if (o.p[0] !== 0) legg(`Nullpunkter $x = ${o.r1}$ og $x = ${o.r2}$. Skjærer $y$-aksen i $(${o.p[0]}, 0)$.`, "Byttet koordinatene. Punktet på $y$-aksen har $x = 0$.", [`$f(0) = ${o.p[0]}$`]);
+    } else if (o.variant === "fraToppunkt") {
+      const [x0, y0] = o.punkt, form = (a, h) => `f(x) = ${texPoly([a * h * h + o.k, -2 * a * h, a])}`;
+      const legg2 = (a, h, hva, steg) => { if (Number.isInteger(a) && a !== 0) legg(tex(form(a, h)), hva, steg, nokkelUttrykk((x) => a * (x - h) ** 2 + o.k)); };
+      if (x0 + o.h !== 0 && o.h !== 0) legg2((y0 - o.k) / (x0 + o.h) ** 2, -o.h, "Fortegnsfeil i parentesen. Toppunktet $(h, k)$ gir $(x - h)^2$.", [`$f(x) = a${faktor(-o.h)}^2${o.k === 0 ? "" : ` ${o.k < 0 ? "-" : "+"} ${Math.abs(o.k)}`}$`]);
+      if (o.k !== 0) { const a = y0 / (x0 - o.h) ** 2; if (Number.isInteger(a) && a !== 0) legg(tex(`f(x) = ${texPoly(fraRotter(a, [o.h, o.h]))}`), "Glemte $k$ da du satte inn punktet.", [`$${y0} = a \\cdot (${x0} - ${o.h < 0 ? `(${o.h})` : o.h})^2$`], nokkelUttrykk((x) => a * (x - o.h) ** 2)); }
+      legg2(-o.a, o.h, "Fortegnsfeil da du løste for $a$.", [`$a = ${-o.a}$`]);
+    } else {
+      const [x0, y0] = o.punkt;
+      const form = (a, r1, r2) => tex(`f(x) = ${texPoly(fraRotter(a, [r1, r2]))}`);
+      if (o.a !== 1) legg(form(1, o.r1, o.r2), "Glemte å finne $a$. Punktet bestemmer tallet foran.", [`$f(x) = ${faktor(o.r1)}${faktor(o.r2)}$`], nokkelUttrykk((x) => (x - o.r1) * (x - o.r2)));
+      const d = (x0 + o.r1) * (x0 + o.r2);
+      if (d !== 0 && Number.isInteger(y0 / d) && y0 / d !== 0) legg(form(y0 / d, -o.r1, -o.r2), "Fortegnsfeil i faktorene. Nullpunktet $x = r$ gir faktoren $(x - r)$.", [`$f(x) = a${faktor(-o.r1)}${faktor(-o.r2)}$`], nokkelUttrykk((x) => (y0 / d) * (x + o.r1) * (x + o.r2)));
+      legg(form(-o.a, o.r1, o.r2), "Fortegnsfeil da du løste for $a$.", [`$a = ${-o.a}$`], nokkelUttrykk((x) => -o.a * (x - o.r1) * (x - o.r2)));
+    }
+    // Typen har ingen automatisk fasit, så feilsvar som har samme verdi som det riktige, siles bort her
+    const rett = nokkelUttrykk(o.f);
+    return ut.filter((f) => f.nokkel !== rett);
   },
   kontroller({ data: o }) {
     const feil = [];

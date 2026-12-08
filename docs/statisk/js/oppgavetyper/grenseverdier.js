@@ -2,7 +2,7 @@
 // Grenseverdier der telleren og nevneren begge går mot null (faktoriser og forkort), grenseverdier når
 // x går mot uendelig, og en konstant som gjør en delt funksjon kontinuerlig.
 
-import { tex, texBrok, texPoly, fraRotter, verdi, faktor, ikkeNull, ulike, pm, nesten } from "./hjelp.js";
+import { tex, texBrok, texPoly, fraRotter, verdi, faktor, ikkeNull, ulike, pm, nesten, nokkelTall } from "./hjelp.js";
 
 const VARIANTER = [
   { verdi: "forkort", tekst: "0/0: faktoriser og forkort" },
@@ -92,6 +92,32 @@ export default {
   sprint: ["forkort", "uendelig"],
   fasit: ({ data: o }) => (o.fasit === null ? { type: "tall", verdier: [], ingen: true, kanIngen: true, tekst: "ingen" }
     : { type: "tall", verdier: [o.fasit], kanIngen: o.variant === "uendelig", tekst: o.variant === "forkort" ? `${o.t}/${o.n}` : String(o.fasit) }),
+  /** Typiske feil, til flervalg og «finn feilen»: { svar, hva, steg, nokkel }. */
+  feil({ data: o }) {
+    const ut = [];
+    const tall = (t, n, hva, steg = []) => { if (n !== 0 && Number.isFinite(t / n)) ut.push({ svar: tex((o.variant === "kontinuitet" ? "m = " : "") + texBrok(t, n)), hva, steg: steg.map(tex), nokkel: nokkelTall([t / n]) }); };
+    const ingen = (hva, steg = []) => // Uten punktum, som det riktige svaret i flervalg (kortSvar fjerner punktumet)
+      ut.push({ svar: "Grenseverdien eksisterer ikke", hva, steg: [...steg.map(tex), "Grenseverdien eksisterer ikke."], nokkel: "ingen" });
+    if (o.variant === "forkort") {
+      ingen("Satte inn og fikk $\\tfrac{0}{0}$. Det betyr ikke at grenseverdien mangler, men at du må faktorisere og forkorte.", [`\\dfrac{${verdi(o.teller, o.a)}}{${verdi(o.nevner, o.a)}}`]);
+      tall(0, 1, "Regnet $\\tfrac{0}{0} = 0$. Faktoriser og forkort i stedet.", [`\\dfrac{0}{0} = 0`]);
+      const Pa = (x) => (x < 0 ? `(${x})` : String(x));
+      tall(-o.t, o.n, "Fortegnsfeil da du satte inn etter forkortingen. Faktoren $(x - b)$ gir $a - b$ når $x = a$.",
+        [o.form === "lineaer" ? `${o.b} - ${Pa(o.a)} = ${o.b - o.a}` : `\\dfrac{${o.b} - ${Pa(o.a)}}{${o.a} - ${Pa(o.c)}} = ${texBrok(o.b - o.a, o.a - o.c)}`]);
+    } else if (o.variant === "uendelig") {
+      const gT = o.teller.length - 1, gN = o.nevner.length - 1, tT = o.teller[gT], nN = o.nevner[gN];
+      if (o.form !== "lik") tall(tT, nN, "Delte tallene foran de høyeste potensene, men gradene er ulike.", [`\\dfrac{${tT}}{${nN}}`]);
+      if (o.nevner[0] !== 0) tall(o.teller[0], o.nevner[0], "Delte konstantleddene. Når $x$ blir stor, er det leddene med høyest grad som teller.", [`\\dfrac{${o.teller[0]}}{${o.nevner[0]}}`]);
+      if (o.form !== "hoyere") ingen("Trodde at $\\tfrac{\\infty}{\\infty}$ betyr at grenseverdien ikke finnes. Del teller og nevner med den høyeste potensen i nevneren.", ["\\dfrac{\\infty}{\\infty}"]);
+      if (o.form !== "lavere") tall(0, 1, "Trodde at alle brøker går mot null når $x$ blir stor.", ["\\text{Brøken går mot } 0"]);
+    } else {
+      const P = (x) => (x < 0 ? `(${x})` : String(x));
+      tall(o.a * o.a + o.k + o.p * o.a, 1, "Fortegnsfeil da du flyttet leddet over.", [`m = ${o.a * o.a + o.k} + ${P(o.p * o.a)}`]);
+      if (o.a < 0) tall(-(o.a * o.a) + o.k - o.p * o.a, 1, `Regnet $${P(o.a)}^2$ som negativt. $${P(o.a)}^2 = ${o.a * o.a}$.`, [`${P(o.a)}^2${pm(o.k)} = ${-(o.a * o.a) + o.k}`]);
+      tall(o.k, 1, "Satte inn $x = 0$ i stedet for punktet der funksjonen deles.", [`m = ${o.k}`]);
+    }
+    return ut;
+  },
   kontroller({ data: o }) {
     const feil = [];
     if (o.variant === "forkort") {

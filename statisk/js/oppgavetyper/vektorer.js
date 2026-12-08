@@ -2,7 +2,7 @@
 // Vektor mellom to punkter, lengde, skalarprodukt, parallelle og ortogonale vektorer,
 // og vektorer som skal leses av i en figur.
 
-import { tex, texDes, ikkeNull, nesten } from "./hjelp.js";
+import { tex, texDes, ikkeNull, nesten, texBrok } from "./hjelp.js";
 
 const VARIANTER = [
   { verdi: "mellom", tekst: "Vektoren mellom to punkter" },
@@ -126,6 +126,44 @@ export default {
     if (o.variant === "mellom") return null;
     if (o.variant === "lengde") return { type: "tall", verdier: [o.fasit], desimaler: Number.isInteger(o.fasit) ? null : 1, tekst: Number.isInteger(o.fasit) ? String(o.fasit) : `sqrt(${o.u[0] ** 2 + o.u[1] ** 2})` };
     return { type: "tall", verdier: [o.fasit], tekst: String(o.fasit) };
+  },
+  /** Typiske feil, til flervalg og «finn feilen»: { svar, hva, steg, nokkel }. */
+  feil({ data: o }) {
+    const ut = [];
+    const tall = (v, t, hva, steg) => { if (Number.isFinite(v)) ut.push({ svar: `$${t}$`, hva, steg: steg.map((s) => `$${s}$`), nokkel: "t:" + String(Math.round(v * 1e6) / 1e6) }); };
+    const rotTex = (n) => { const k = Math.round(Math.sqrt(n)); return k * k === n ? String(k) : `\\sqrt{${n}} \\approx ${String(Math.round(Math.sqrt(n) * 100) / 100).replace(".", "{,}")}`; };
+    if (o.variant === "lengde") {
+      const [x, y] = o.u, n = x * x + y * y;
+      tall(n, String(n), "Glemte kvadratroten. Lengden er $\\sqrt{x^2 + y^2}$.", [`\\overrightarrow{AB} = [${x}, ${y}]`, `|\\overrightarrow{AB}| = ${P(x)}^2 + ${P(y)}^2 = ${n}`]);
+      tall(Math.abs(x) + Math.abs(y), String(Math.abs(x) + Math.abs(y)), "La sammen koordinatene. Lengden er $\\sqrt{x^2 + y^2}$.", [`\\overrightarrow{AB} = [${x}, ${y}]`, `|\\overrightarrow{AB}| = ${Math.abs(x)} + ${Math.abs(y)}`]);
+      const m = Math.abs(x * x - y * y);
+      if (m) tall(Math.sqrt(m), rotTex(m), "Trakk fra i stedet for å legge sammen kvadratene.", [`\\overrightarrow{AB} = [${x}, ${y}]`, `|\\overrightarrow{AB}| = \\sqrt{${Math.max(x * x, y * y)} - ${Math.min(x * x, y * y)}}`]);
+    } else if (o.variant === "mellom") {
+      const [A, B] = [o.A, o.B];
+      const vek = (x, y, hva, steg) => ut.push({ svar: `$[${x}, ${y}]$`, hva, steg: steg.map((s) => `$${s}$`), nokkel: `v:${x};${y}` });
+      vek(A[0] - B[0], A[1] - B[1], "Trakk fra i feil rekkefølge. $\\overrightarrow{AB}$ er sluttpunkt minus startpunkt: $B - A$.", [`\\overrightarrow{AB} = [${A[0]} - ${P(B[0])}, ${A[1]} - ${P(B[1])}]`]);
+      vek(A[0] + B[0], A[1] + B[1], "La sammen koordinatene. $\\overrightarrow{AB} = [x_B - x_A, y_B - y_A]$.", [`\\overrightarrow{AB} = [${A[0]} + ${P(B[0])}, ${A[1]} + ${P(B[1])}]`]);
+      if (B[0] - A[0] !== B[1] - A[1]) vek(B[1] - A[1], B[0] - A[0], "Byttet koordinatene.", [`\\overrightarrow{AB} = [${B[1] - A[1]}, ${B[0] - A[0]}]`]);
+    } else if (o.variant === "ortogonal" || o.variant === "parallell") {
+      const t = (v, hva, steg) => { if (Number.isFinite(v)) ut.push({ svar: `$t = ${texBrok(Math.round(v * 12), 12)}$`, hva, steg: steg.map((s) => `$${s}$`), nokkel: "t:" + String(Math.round(v * 1e6) / 1e6) }); };
+      if (o.variant === "ortogonal") {
+        const { a, c, d } = o;
+        t((a * c) / d, "Fortegnsfeil da du løste likningen.", [`${P(a)} \\cdot ${P(c)} + t \\cdot ${P(d)} = 0`, `t = \\dfrac{${a * c}}{${d}}`]);
+        t(-(a * d) / c, "Ganget feil koordinater sammen. Skalarproduktet er $x_1x_2 + y_1y_2$.", [`${P(a)} \\cdot ${P(d)} + t \\cdot ${P(c)} = 0`]);
+        t((a * d) / c, "Brukte kravet for parallelle vektorer. Vinkelrette vektorer har skalarprodukt null.", [`${P(a)} \\cdot ${P(d)} - t \\cdot ${P(c)} = 0`]);
+      } else {
+        const { b, c, d } = o;
+        t((b * d) / c, "Satte opp forholdet feil. $[t, b] = k[c, d]$ gir $\\dfrac{t}{c} = \\dfrac{b}{d}$.", [`\\dfrac{t}{${d}} = \\dfrac{${b}}{${c}}`]);
+        t(-(b * c) / d, "Fortegnsfeil.", [`t = -\\dfrac{${b} \\cdot ${P(c)}}{${d}}`]);
+        t(-(b * d) / c, "Brukte kravet for vinkelrette vektorer. Parallelle vektorer er et tall ganger hverandre.", [`t \\cdot ${P(c)} + ${P(b)} \\cdot ${P(d)} = 0`]);
+      }
+    } else if (o.variant === "skalar") {
+      const [a, b] = o.u, [c, d] = o.w;
+      tall(a * d + b * c, String(a * d + b * c), "Ganget koordinatene på kryss. Skalarproduktet er $x_1x_2 + y_1y_2$.", [`${P(a)} \\cdot ${P(d)} + ${P(b)} \\cdot ${P(c)} = ${a * d + b * c}`]);
+      tall(a * c - b * d, String(a * c - b * d), "Trakk fra i stedet for å legge sammen.", [`${P(a)} \\cdot ${P(c)} - ${P(b)} \\cdot ${P(d)} = ${a * c - b * d}`]);
+      tall(a + c + b + d, String(a + c + b + d), "La sammen koordinatene i stedet for å gange dem.", [`${P(a)} + ${P(c)} + ${P(b)} + ${P(d)} = ${a + b + c + d}`]);
+    }
+    return ut;
   },
   kontroller(oppgave) {
     const o = oppgave.data, feil = [];
