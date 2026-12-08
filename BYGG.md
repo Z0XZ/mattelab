@@ -135,7 +135,7 @@ Siden `oppgavegenerator.html` (kilde i `kilde/sider/`) har tre steg, som på fys
 - `statisk/js/oppgavegenerator/visninger.js` har visningene (arbeidsark, exit-lapper, sprintark). En ny visning legges til i `VISNINGER`.
 - Oppgaver med samme `instruks` og en kort form (`kort`) samles til én oppgave med deloppgaver a), b), c) når typen har `samles: true`. Sprintarket samler dem alltid.
 - Felles hjelp for TeX og polynomer ligger i `statisk/js/oppgavetyper/hjelp.js`.
-- **Figurer:** En oppgave kan ha `figur` (en graf med kurver, punkter, asymptoter og vektorer, eller en trekant) som data. `statisk/js/oppgavegenerator/figurer.js` tegner den som SVG. Figuren må ha `beskrivelse`, som skjermlesere leser opp. Sett `figurer: true` på typen, så får den merket «figur» i steg 1.
+- **Figurer:** En oppgave kan ha `figur` (en graf med kurver, fylte og åpne punkter, asymptoter, hjelpelinjer og vektorer, eller en trekant) som data. Feltene er forklart øverst i `figurer.js`. `statisk/js/oppgavegenerator/figurer.js` tegner den som SVG. Figuren må ha `beskrivelse`, som skjermlesere leser opp. Sett `figurer: true` på typen, så får den merket «figur» i steg 1.
 - **Varianter:** Arbeidsarket kan ha 1–4 varianter (A, B …) med nye tall i de samme oppgavetypene. Fasiten har alle variantene.
 - PDF lages med nettleserens utskrift (`@page hefte` i `stil.css`).
 - Kompetansemålene til en oppgavetype hentes fra koblingene i `data/koblinger.json` til øvingen (`ovelse:`) og de andre ressursene (`ressurser:`) typen hører til.
@@ -153,6 +153,8 @@ Siden `oppgavesett.html?h=…` (kilde i `kilde/sider/`, skript `statisk/js/oppga
 - QR-koden lages med qrcode-generator 1.4.4 (MIT-lisens) i `statisk/lib/qrcode/`, som lastes først når den trengs.
 
 ## Sprint på skjermen
+
+Svartypene i `fasit(oppgave)` er `tall`, `uttrykk`, `par` (for eksempel `s = 2, t = -1`) og `vektor` (`[3, -2]`, eller et punkt `(3, -2)` med `punkt: true`). Oppgaver med figur viser figuren også i sprinten.
 
 Siden `sprint.html` (kilde i `kilde/sider/`) lar elevene gjøre så mange oppgaver de rekker på 1–5 minutter.
 

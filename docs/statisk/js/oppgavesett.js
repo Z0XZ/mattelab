@@ -8,8 +8,7 @@
 import { annonser, lagre, hent } from "./felles.js";
 import { rensOppsett, fraKortLenke, lagHefte } from "./oppgavegenerator/hefte.js";
 import { VISNINGER, tilHtml, grupper, figurHtml, variantNavn } from "./oppgavegenerator/visninger.js";
-import { sjekk, delSvar, utenNavn, hjelpFor } from "./sprint/retting.js";
-import { tolk, tilTex } from "./sprint/uttrykk.js";
+import { sjekk, hjelpFor, svarTex } from "./sprint/retting.js";
 import { tex } from "./utforsker.js";
 
 const $ = (id) => document.getElementById(id);
@@ -130,11 +129,8 @@ if (rot) {
       inn.addEventListener("input", () => {
         const t = inn.value.trim();
         melding.textContent = "";
-        try {
-          if (!t || /ingen/i.test(t)) { forhand.innerHTML = ""; return; }
-          const deler = x.fasit.type === "uttrykk" ? [t] : delSvar(t);
-          forhand.innerHTML = "Du skrev: " + deler.map((d) => tex(tilTex(tolk(utenNavn(d))))).join(", &nbsp;");
-        } catch (e) { forhand.innerHTML = ""; }
+        const lest = svarTex(x.fasit, t);
+        forhand.innerHTML = lest ? "Du skrev: " + tex(lest) : "";
       });
       form.addEventListener("submit", (e) => {
         e.preventDefault();

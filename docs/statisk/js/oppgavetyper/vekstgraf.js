@@ -1,0 +1,147 @@
+// Oppgavetype: vekstmodeller fra en graf (R1).
+// Eksponentiell modell f(x) = a · bˣ fra punkter på grafen, doblings- og halveringstid,
+// og logistisk vekst f(x) = K / (1 + c · e^(−rx)) med bæreevne K.
+
+import { tex, texDes, nesten } from "./hjelp.js";
+
+const VARIANTER = [
+  { verdi: "eksponentiell", tekst: "Finn a og b i a · bˣ" },
+  { verdi: "dobling", tekst: "Doblings- og halveringstid" },
+  { verdi: "bareevne", tekst: "Logistisk vekst: bæreevnen" },
+  { verdi: "logistisk", tekst: "Logistisk vekst: finn K og c" },
+];
+
+// a og b som gir hele tall i x = 0, 1 og 2
+const EKSP = [[1, 2], [2, 2], [3, 2], [5, 2], [1, 3], [2, 3], [8, 0.5], [16, 0.5], [32, 0.5], [4, 1.5], [16, 0.75]];
+// K og c der f(0) = K / (1 + c) er et helt tall
+const LOGISTISK = [[20, 1], [20, 3], [20, 4], [20, 9], [50, 1], [50, 4], [50, 9], [100, 1], [100, 3], [100, 4], [100, 9], [200, 1], [200, 3], [200, 4], [200, 9]];
+
+/** Tall til figuren og teksten: 0,5 med komma. */
+const des = (x) => String(x).replace(".", ",");
+
+export function lagOppgave(variant, r) {
+  const o = { variant };
+  if (variant === "eksponentiell") {
+    [o.a, o.b] = r.velg(EKSP);
+    o.f = (x) => o.a * o.b ** x;
+    o.punkter = [0, 1, 2].map((x) => [x, o.f(x)]);
+  } else if (variant === "dobling") {
+    o.form = r.velg(["dobling", "halvering"]);
+    o.T = r.heltall(2, 5);
+    o.a = o.form === "dobling" ? r.velg([2, 3, 5, 10]) : r.velg([8, 16, 40, 80]);
+    o.f = (x) => o.a * (o.form === "dobling" ? 2 : 0.5) ** (x / o.T);
+    o.punkter = [0, o.T, 2 * o.T].map((x) => [x, o.f(x)]);
+  } else {
+    [o.K, o.c] = r.velg(LOGISTISK);
+    o.r = r.velg([0.5, 1]);
+    o.f = (x) => o.K / (1 + o.c * Math.exp(-o.r * x));
+    o.f0 = o.K / (1 + o.c);
+  }
+  return o;
+}
+
+export function figur(o) {
+  if (o.variant === "eksponentiell") {
+    const ymax = Math.max(...o.punkter.map((p) => p[1]), o.f(3));
+    return {
+      type: "graf", vindu: [-1.5, 4, -ymax * 0.1, ymax * 1.15], steg: [1, null],
+      kurver: [{ f: o.f, navn: "f" }],
+      punkter: o.punkter.map(([x, y]) => ({ x, y, tekst: `(${x}, ${des(y)})` })),
+      beskrivelse: `Grafen til en eksponentiell funksjon f gjennom punktene ${o.punkter.map(([x, y]) => `(${x}, ${des(y)})`).join(", ")}. Punktene er markert med koordinatene.`,
+    };
+  }
+  if (o.variant === "dobling") {
+    const ymax = Math.max(o.a, o.f(0)) * (o.form === "dobling" ? 4.6 : 1.15);
+    return {
+      type: "graf", vindu: [-1, 2 * o.T + 1.5, -ymax * 0.08, ymax], steg: [1, o.form === "dobling" ? o.a : o.a / 4],
+      kurver: [{ f: o.f, navn: "f" }],
+      punkter: o.punkter.map(([x, y]) => ({ x, y })),
+      beskrivelse: `Grafen til en eksponentielt ${o.form === "dobling" ? "voksende" : "avtagende"} funksjon f. Den går gjennom ${o.punkter.map(([x, y]) => `(${x}, ${des(y)})`).join(", ")}, og punktene er markert.`,
+    };
+  }
+  // Logistisk: x til grafen nesten har nådd K
+  const xmax = Math.ceil(Math.log(o.c / 0.03) / o.r);
+  const g = {
+    type: "graf", vindu: [-1, xmax, -o.K * 0.08, o.K * 1.2], steg: [xmax > 10 ? 2 : 1, o.K / 5],
+    kurver: [{ f: o.f, navn: "f" }],
+    vannrette: [o.K],
+    beskrivelse: `Grafen til en logistisk funksjon f som vokser mot den stiplede linja y = ${o.K}.`,
+  };
+  if (o.variant === "logistisk") {
+    g.punkter = [{ x: 0, y: o.f0, tekst: `(0, ${des(o.f0)})` }];
+    g.beskrivelse += ` Punktet (0, ${des(o.f0)}) er markert.`;
+  }
+  return g;
+}
+
+export function tekster(o) {
+  if (o.variant === "eksponentiell") {
+    const ftex = `f(x) = ${o.a === 1 ? "" : `${o.a} \\cdot `}${des(o.b).replace(",", "{,}")}^x`;
+    return {
+      tekst: "Figuren viser grafen til $f(x) = a \\cdot b^x$. Bruk punktene til å finne $a$ og $b$.",
+      svar: tex(ftex),
+      losning: [`$f(0) = a = ${o.a}$`, `$f(1) = a \\cdot b = ${des(o.f(1)).replace(",", "{,}")}$ gir $b = \\dfrac{${des(o.f(1)).replace(",", "{,}")}}{${o.a}} = ${des(o.b).replace(",", "{,}")}$.`, tex(ftex)],
+    };
+  }
+  if (o.variant === "dobling") {
+    const ord = o.form === "dobling" ? "doblingstiden" : "halveringstiden";
+    return {
+      tekst: `Figuren viser en eksponentiell modell $f$. Finn ${ord}.`,
+      svar: `${ord[0].toUpperCase() + ord.slice(1)} er $${o.T}$.`,
+      losning: [`$f(0) = ${o.a}$.`, `$f(x) = ${o.form === "dobling" ? 2 * o.a : des(o.a / 2).replace(",", "{,}")}$ når $x = ${o.T}$, så ${ord} er $${o.T}$.`, `Sjekk: Etter $${2 * o.T}$ er verdien $${des(o.f(2 * o.T)).replace(",", "{,}")}$.`],
+    };
+  }
+  const modell = `f(x) = \\dfrac{K}{1 + c \\cdot e^{-${o.r === 1 ? "" : texDes(o.r, 1)}x}}`;
+  if (o.variant === "bareevne") return {
+    tekst: `Figuren viser en logistisk modell $${modell}$. Hva er bæreevnen $K$?`,
+    svar: tex(`K = ${o.K}`),
+    losning: [`Grafen nærmer seg den vannrette linja $y = ${o.K}$ når $x$ blir stor.`, `Bæreevnen er $K = ${o.K}$.`],
+  };
+  return {
+    tekst: `Figuren viser en logistisk modell $${modell}$. Bruk figuren til å finne $K$ og $c$.`,
+    svar: tex(`K = ${o.K}, \\; c = ${o.c}`),
+    losning: [`Grafen nærmer seg $y = ${o.K}$, så $K = ${o.K}$.`, `$f(0) = \\dfrac{${o.K}}{1 + c} = ${o.f0}$ gir $1 + c = ${1 + o.c}$, så $c = ${o.c}$.`],
+  };
+}
+
+export default {
+  id: "vekstgraf",
+  figurer: true, // alle oppgavene har figur
+  tittel: "Vekstmodeller fra graf",
+  beskrivelse: "Les av grafer til eksponentielle og logistiske modeller: a og b i a · bˣ, doblings- og halveringstid, bæreevne og konstanten c.",
+  fag: ["R1"],
+  tema: ["vekst"],
+  ressurser: ["vekst", "modellering-og-regresjon"],
+  innstillinger: [
+    { id: "varianter", type: "flervalg", tittel: "Oppgaver", valg: VARIANTER, standard: ["eksponentiell", "dobling", "logistisk"] },
+  ],
+  lag(r, innst) {
+    const o = lagOppgave(r.velg(innst.varianter), r);
+    return { ...tekster(o), figur: figur(o), plass: 3, data: o };
+  },
+  sprint: true,
+  fasit({ data: o }) {
+    if (o.variant === "eksponentiell") return { type: "uttrykk", f: (v) => o.f(v.x), tekst: `${o.a}*${o.b}^x` };
+    if (o.variant === "dobling") return { type: "tall", verdier: [o.T], tekst: String(o.T) };
+    if (o.variant === "bareevne") return { type: "tall", verdier: [o.K], tekst: String(o.K) };
+    return { type: "par", navn: ["K", "c"], verdier: [o.K, o.c], tekst: `K = ${o.K}, c = ${o.c}` };
+  },
+  kontroller(oppgave) {
+    const o = oppgave.data, fig = oppgave.figur, feil = [];
+    const [x0, x1, y0, y1] = fig.vindu;
+    for (const p of fig.punkter || []) {
+      if (!(p.x > x0 && p.x < x1 && p.y > y0 && p.y < y1)) feil.push("et punkt er utenfor figuren");
+      if (!nesten(o.f(p.x), p.y)) feil.push("et punkt ligger ikke på grafen");
+    }
+    if (o.variant === "eksponentiell" && !o.punkter.every(([, y]) => Number.isInteger(y * 4))) feil.push("punktene har for mange desimaler");
+    if (o.variant === "dobling") {
+      const k = o.form === "dobling" ? 2 : 0.5;
+      if (!nesten(o.f(o.T), k * o.a)) feil.push("doblings- eller halveringstiden stemmer ikke");
+    }
+    if (o.variant === "logistisk" || o.variant === "bareevne") {
+      if (!Number.isInteger(o.f0)) feil.push("f(0) er ikke et helt tall");
+      if (!(o.f(x1) > 0.95 * o.K && o.f(x1) < o.K)) feil.push("grafen når ikke nær bæreevnen");
+    }
+    return feil;
+  },
+};

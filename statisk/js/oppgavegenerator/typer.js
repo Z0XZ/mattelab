@@ -51,17 +51,22 @@ import ekstremalpunkter from "../oppgavetyper/ekstremalpunkter.js";
 import grenseverdier from "../oppgavetyper/grenseverdier.js";
 import logaritmer from "../oppgavetyper/logaritmer.js";
 import vektorer from "../oppgavetyper/vektorer.js";
+import derivertgraf from "../oppgavetyper/derivertgraf.js";
+import grensergraf from "../oppgavetyper/grensergraf.js";
+import vektorfigurer from "../oppgavetyper/vektorfigurer.js";
+import vekstgraf from "../oppgavetyper/vekstgraf.js";
 
 /** Alle oppgavetypene, omtrent i den rekkefølgen temaene kommer i 1T. I generatoren grupperes de etter første tema. */
 export const TYPER = [
   kvadratsetningene, faktorisering, potensregler, rasjonaleUttrykk, polynomdivisjon, fullforKvadratet,
   lineaereLikninger, andregradslikninger, likningssett, andregradsulikheter,
   stigningstall, andregradsfunksjoner, rasjonale, grafer,
-  grenseverdier,
-  vekstfart, tangentlikning, derivasjonsregler, ekstremalpunkter,
+  grenseverdier, grensergraf,
+  vekstfart, tangentlikning, derivasjonsregler, ekstremalpunkter, derivertgraf,
   logaritmer,
+  vekstgraf,
   trigonometri, trekantsetninger,
-  vektorer,
+  vektorer, vektorfigurer,
 ];
 
 export const finnType = (id) => TYPER.find((t) => t.id === id) || null;

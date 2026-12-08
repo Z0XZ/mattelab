@@ -10,9 +10,8 @@
 import { annonser, lagre, hent } from "./felles.js";
 import { lagTilfeldigFra } from "./tilfeldig.js";
 import { TYPER, finnType, rensOppsett, fraLenke } from "./oppgavegenerator/hefte.js";
-import { VISNINGER, tilHtml } from "./oppgavegenerator/visninger.js";
-import { sjekk, delSvar, utenNavn, hjelpFor } from "./sprint/retting.js";
-import { tolk, tilTex } from "./sprint/uttrykk.js";
+import { VISNINGER, tilHtml, figurHtml } from "./oppgavegenerator/visninger.js";
+import { sjekk, hjelpFor, svarTex } from "./sprint/retting.js";
 import { tex } from "./utforsker.js";
 
 const $ = (id) => document.getElementById(id);
@@ -142,7 +141,8 @@ if (rot) {
     okt.na = nesteOppgave();
     const { o, fasit } = okt.na;
     $("sp-instruks").innerHTML = o.kort ? tilHtml(o.instruks || okt.na.type.felles || "") : "";
-    $("sp-oppgave").innerHTML = tilHtml(o.kort || o.tekst);
+    // Oppgaver med figur (for eksempel «Les av grafen») viser figuren under teksten
+    $("sp-oppgave").innerHTML = tilHtml(o.kort || o.tekst) + (o.kort ? "" : figurHtml(o, "sp-figur"));
     $("sp-oppgave").classList.toggle("lang", !o.kort);
     $("sp-hjelp").textContent = hjelpFor(fasit);
     $("sp-svar").value = "";
@@ -211,13 +211,8 @@ if (rot) {
     const tekst = $("sp-svar").value.trim();
     $("sp-melding").textContent = "";
     if (!tekst || !okt?.na) { $("sp-forhand").innerHTML = ""; return; }
-    try {
-      const deler = okt.na.fasit.type === "uttrykk" ? [tekst] : delSvar(tekst);
-      if (/ingen/i.test(tekst)) { $("sp-forhand").textContent = "Ingen løsning"; return; }
-      $("sp-forhand").innerHTML = deler.map((d) => tex(tilTex(tolk(utenNavn(d))))).join(", &nbsp;");
-    } catch (e) {
-      $("sp-forhand").innerHTML = "";
-    }
+    const lest = svarTex(okt.na.fasit, tekst);
+    $("sp-forhand").innerHTML = lest ? tex(lest) : "";
   });
 
   function ferdig(avbrutt = false) {

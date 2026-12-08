@@ -7,8 +7,10 @@
 // Figurtyper:
 //   { type: "graf", vindu: [xmin, xmax, ymin, ymax], steg?: [sx, sy], rute?: [rx, ry],
 //     kurver?: [{ f: (x) => y, navn?: "f", stil?: 1 | 2, fra?, til? }],
-//     punkter?: [{ x, y, tekst? }], loddrette?: [x], vannrette?: [y],      // stiplede linjer (asymptoter)
-//     piler?: [{ fra: [x, y], til: [x, y], navn? }],                        // vektorer
+//     punkter?: [{ x, y, tekst?, apen? }],                                  // apen: åpen ring (punktet er ikke med)
+//     loddrette?: [x], vannrette?: [y],                                     // stiplede linjer (asymptoter)
+//     streker?: [{ fra: [x, y], til: [x, y] }],                             // tynne hjelpelinjer, for eksempel sider i en figur
+//     piler?: [{ fra: [x, y], til: [x, y], navn?, stil?: 1 | 2 }],          // vektorer
 //     beskrivelse }                                                         // tekst til skjermlesere
 //   { type: "trekant", punkter: [[x, y], [x, y], [x, y]], navn?: ["A", "B", "C"],
 //     sider?: { "AB": "5", "BC": "x" }, vinkler?: { A: "30°", C: "rett" }, beskrivelse }
@@ -55,7 +57,9 @@ function graf(g) {
   const id = `fig${++teller}`;
   const ut = [svgStart(B, H, g.beskrivelse, "fig-graf")];
   ut.push(`<defs><clipPath id="${id}"><rect x="${marg}" y="${marg}" width="${r1(B - 2 * marg)}" height="${r1(H - 2 * marg)}"/></clipPath>`
-    + `<marker id="${id}-pil" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fig-pilspiss"/></marker></defs>`);
+    + `<marker id="${id}-pil" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fig-pilspiss"/></marker>`
+    // Pilspisser i samme farge som vektorene
+    + [1, 2].map((n) => `<marker id="${id}-vpil${n}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" class="fig-pilspiss-${n}"/></marker>`).join("") + `</defs>`);
 
   // Rutenett (rute: tettere ruter enn tallene på aksene, for eksempel tall for hver 2 og ruter for hver 1) og akser
   const [rx, ry] = g.rute || [sx, sy];
@@ -78,7 +82,6 @@ function graf(g) {
     if (Math.abs(y) < 1e-9 || Math.abs(y - ymax) < 1e-9) continue;
     tall.push(`<text x="${r1(X(ax) - 4)}" y="${r1(Y(y) + 3.5)}" text-anchor="end">${tallTekst(y)}</text>`);
   }
-  ut.push(`<g class="fig-tall">${tall.join("")}</g>`);
 
   // Asymptoter og hjelpelinjer
   const stiplet = [...(g.loddrette || []).map((x) => `M${X(x)} ${marg}V${r1(H - marg)}`), ...(g.vannrette || []).map((y) => `M${marg} ${Y(y)}H${r1(B - marg)}`)];
@@ -112,9 +115,15 @@ function graf(g) {
     }
   }
 
+  // Tallene på aksene over kurvene og hjelpelinjene, med en kant i bakgrunnsfargen
+  ut.push(`<g class="fig-tall">${tall.join("")}</g>`);
+
+  // Hjelpelinjer
+  if (g.streker?.length) ut.push(`<path class="fig-strek" d="${g.streker.map((l) => `M${X(l.fra[0])} ${Y(l.fra[1])}L${X(l.til[0])} ${Y(l.til[1])}`).join("")}"/>`);
+
   // Vektorer
   for (const p of g.piler || []) {
-    ut.push(`<path class="fig-vektor" d="M${X(p.fra[0])} ${Y(p.fra[1])}L${X(p.til[0])} ${Y(p.til[1])}" marker-end="url(#${id}-pil)"/>`);
+    ut.push(`<path class="fig-vektor${p.stil === 2 ? " fig-vektor-2" : ""}" d="M${X(p.fra[0])} ${Y(p.fra[1])}L${X(p.til[0])} ${Y(p.til[1])}" marker-end="url(#${id}-vpil${p.stil === 2 ? 2 : 1})"/>`);
     if (p.navn) {
       // Navnet ved midten, litt til siden for pila, med en liten pil over
       const mx = (X(p.fra[0]) + X(p.til[0])) / 2, my = (Y(p.fra[1]) + Y(p.til[1])) / 2;
@@ -127,7 +136,7 @@ function graf(g) {
 
   // Punkter
   for (const p of g.punkter || []) {
-    ut.push(`<circle class="fig-punkt" cx="${X(p.x)}" cy="${Y(p.y)}" r="3.2"/>`);
+    ut.push(`<circle class="fig-punkt${p.apen ? " fig-punkt-apen" : ""}" cx="${X(p.x)}" cy="${Y(p.y)}" r="${p.apen ? 3.6 : 3.2}"/>`);
     if (p.tekst) {
       const venstre = X(p.x) > B - 70;
       etiketter.push(`<text class="fig-navn" x="${r1(X(p.x) + (venstre ? -6 : 6))}" y="${r1(Y(p.y) - 7)}" text-anchor="${venstre ? "end" : "start"}">${esc(p.tekst)}</text>`);
