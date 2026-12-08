@@ -1300,3 +1300,39 @@ body[data-side="polynomdivisjon"] .sim:fullscreen .steg-forklaring { font-size: 
 .os-svarboks { margin-top: .4rem; padding: .5rem .75rem; background: var(--papir); border: 1px solid var(--rute); border-left: 3px solid var(--m1); border-radius: 4px; overflow-x: auto; }
 .os-svarboks p { margin: 0; }
 .os-svarboks p + p { margin-top: .3rem; }
+
+/* ---------------------------------------------------------------- Typiske feil, steg for steg, fremgang og klasseoversikt */
+.sp-feil-typisk { font-size: .9375rem; color: var(--m2); }
+.os-steg p + p { margin-top: .4rem; padding-top: .4rem; border-top: 1px dashed var(--rute); }
+.os-resultat { margin-top: 1.5rem; padding: 1rem 1.25rem; background: var(--flate); border: 1px solid var(--rute-sterk); border-radius: 6px; }
+.os-resultat h2 { font-size: 1.15rem; margin: 0 0 .5rem; }
+.os-navn-felt { max-width: 20rem; margin: .5rem 0; }
+.os-navn-felt input { font: inherit; padding: .3rem .45rem; color: var(--blekk); background: var(--papir); border: 1.5px solid var(--rute-sterk); border-radius: 4px; }
+.os-kode-rad { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.os-kode { font-family: var(--mono); font-size: .9375rem; padding: .3rem .5rem; background: var(--papir); border: 1px solid var(--rute-sterk); border-radius: 4px; overflow-wrap: anywhere; user-select: all; }
+.sp-bom { margin: 0 0 1rem; padding: .75rem 1rem; background: var(--papir); border-left: 3px solid var(--m2); border-radius: 4px; }
+.sp-bom h3 { font-size: 1rem; margin: 0 0 .25rem; }
+.sp-bom ul { margin: .4rem 0; padding-left: 1.25rem; }
+.fg-del { margin-top: 1.5rem; }
+.fg-del h2 { font-size: 1.2rem; }
+.fg-tabell, .ko-tabell { border-collapse: collapse; font-size: .9375rem; }
+.fg-tabell th, .fg-tabell td, .ko-tabell th, .ko-tabell td { padding: .35rem .6rem; border-bottom: 1px solid var(--rute); text-align: left; vertical-align: top; }
+.fg-tabell thead th, .ko-tabell thead th { font-size: .8125rem; color: var(--dempet); }
+.fg-opp { color: var(--m1); font-weight: 600; }
+.fg-bom-liste { padding-left: 1.25rem; }
+.ko textarea { font-family: var(--mono); font-size: .875rem; width: 100%; padding: .4rem .5rem; color: var(--blekk); background: var(--flate); border: 1.5px solid var(--rute-sterk); border-radius: 4px; }
+.ko-tabell caption { caption-side: bottom; text-align: left; font-size: .8125rem; color: var(--dempet); padding-top: .4rem; }
+.ko-tabell td { text-align: center; }
+.ko-riktig { color: var(--m1); font-weight: 700; }
+.ko-feil { color: var(--m2); font-weight: 700; }
+.ko-tom { color: var(--dempet); }
+.ko-sum { white-space: nowrap; }
+.ko-vanskelig { background: color-mix(in srgb, var(--m2) 14%, transparent); font-weight: 700; }
+.ko-feilliste { padding-left: 1.25rem; display: grid; gap: .4rem; }
+.gen-maalvelger { margin: .5rem 0 1rem; }
+.gen-maalvelger > summary { cursor: pointer; font-weight: 600; }
+.gen-maal-fag { font-size: 1rem; margin: .75rem 0 .25rem; }
+.gen-maal-liste { padding-left: 1.75rem; display: grid; gap: .75rem; }
+.gen-maal-tekst { margin: 0; }
+.gen-maal-typer { margin: .2rem 0 .3rem; font-size: .875rem; color: var(--dempet); }
+.gen-maal-med { font-weight: 600; color: var(--blekk); }

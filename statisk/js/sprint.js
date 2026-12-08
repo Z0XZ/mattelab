@@ -6,12 +6,16 @@
 // Resultatene lagres bare i elevens nettleser, per oppsett, og vises som en graf.
 //
 // Læreren kan lage en lenke fra oppgavegeneratoren: sprint.html?h=…&min=2.
+// Et feil svar som passer med en typisk feil, får en forklaring. Feil lagres i bombanken (bombank.js),
+// og oppsettet foreslår en økt med det eleven har bommet på. sprint.html?ov=1 velger de ferdighetene.
 
 import { annonser, lagre, hent } from "./felles.js";
 import { lagTilfeldigFra } from "./tilfeldig.js";
 import { TYPER, finnType, rensOppsett, fraLenke } from "./oppgavegenerator/hefte.js";
 import { VISNINGER, tilHtml, figurHtml } from "./oppgavegenerator/visninger.js";
 import { sjekk, hjelpFor, svarTex } from "./sprint/retting.js";
+import { typiskFeil } from "./sprint/typiskfeil.js";
+import { registrerBom, registrerTreff, bomPerType } from "./bombank.js";
 import { tex } from "./utforsker.js";
 
 const $ = (id) => document.getElementById(id);
@@ -36,6 +40,32 @@ if (rot) {
   let tema = "";
   let fraLenkeTekst = "";
 
+  // ---------------------------------------------------------------- bommer
+  /** Ferdighetene eleven har bommet på, som kan brukes i sprinten: [{ s, varianter, antall, sist }]. */
+  function bomFerdigheter() {
+    return bomPerType().map((b) => {
+      const s = SPRINTTYPER.find((x) => x.type.id === b.type);
+      if (!s) return null;
+      const lov = s.valg.map((v) => v.verdi);
+      const varianter = b.varianter ? b.varianter.filter((v) => lov.includes(v)) : lov;
+      return { s, varianter: varianter.length ? varianter : lov, antall: b.antall, sist: b.sist };
+    }).filter(Boolean);
+  }
+  /** Velg ferdighetene eleven har bommet på. Gir false når det ikke er noen. */
+  function velgBom() {
+    const liste = bomFerdigheter();
+    if (!liste.length) return false;
+    valgt = new Map(liste.map((b) => [b.s.type.id, b.varianter]));
+    return true;
+  }
+  const dagerSiden = (t) => { const d = Math.floor((Date.now() - t) / 864e5); return d === 0 ? "i dag" : d === 1 ? "i går" : `for ${d} dager siden`; };
+  function visBom() {
+    const liste = bomFerdigheter(), boks = $("sp-bom");
+    boks.hidden = !liste.length;
+    if (!liste.length) return;
+    $("sp-bom-liste").innerHTML = liste.slice(0, 8).map((b) => `<li><strong>${esc(b.s.type.tittel)}</strong>: ${b.antall} ${b.antall === 1 ? "feil" : "feil"}, sist ${dagerSiden(b.sist)}</li>`).join("");
+  }
+
   // ---------------------------------------------------------------- oppsett
   function lesStart() {
     const p = new URLSearchParams(location.search);
@@ -57,6 +87,7 @@ if (rot) {
         if (lagret) { valgt = new Map(lagret.valgt.filter(([id]) => SPRINTTYPER.some((s) => s.type.id === id))); minutter = lagret.minutter || 2; }
       } catch (e) { /* ugyldig lagring */ }
     }
+    if (p.get("ov") === "1" && velgBom()) fraLenkeTekst = "Øv på det du bommet på";
     if ([1, 2, 3, 5].includes(min)) minutter = min;
     const forste = [...valgt.keys()][0];
     tema = forste ? finnType(forste).tema[0] : SPRINTTYPER[0].type.tema[0];
@@ -81,6 +112,7 @@ if (rot) {
     $("sp-fra-lenke").hidden = !fraLenkeTekst;
     $("sp-fra-lenke-navn").textContent = fraLenkeTekst;
     lagre(LAGRING, JSON.stringify({ valgt: [...valgt], minutter }));
+    visBom();
     visHistorikk($("sp-historikk"), nokkel());
   }
 
@@ -189,12 +221,15 @@ if (rot) {
     const { o, fasit } = okt.na;
     const res = hoppet ? { riktig: false } : sjekk(fasit, svar);
     if (res.uleselig) { $("sp-melding").textContent = res.melding; return; }
-    okt.svar.push({ o, svar, riktig: res.riktig, hoppet, melding: res.melding });
+    const tf = res.riktig || hoppet ? null : typiskFeil(okt.na.type, o, fasit, svar);
+    okt.svar.push({ o, svar, riktig: res.riktig, hoppet, melding: res.melding, typisk: tf ? tf.feil.hva : null });
+    if (res.riktig) registrerTreff(okt.na.type.id);
+    else if (!hoppet) registrerBom(okt.na.type.id, valgt.get(okt.na.type.id));
     const riktige = okt.svar.filter((x) => x.riktig).length;
     $("sp-teller").textContent = `${riktige} ${riktige === 1 ? "riktig" : "riktige"}`;
     $("sp-forrige").className = "sp-forrige " + (res.riktig ? "riktig" : "feil");
     $("sp-forrige").innerHTML = res.riktig ? "<strong>✓ Riktig</strong>"
-      : `<strong>${hoppet ? "Hoppet over." : "✗ Feil."}</strong> ${res.melding && !hoppet ? esc(res.melding) + " " : ""}Svar: ${tilHtml(o.svar)}`;
+      : `<strong>${hoppet ? "Hoppet over." : "✗ Feil."}</strong> ${tf ? `Vanlig feil: ${tilHtml(tf.feil.hva)} ` : res.melding && !hoppet ? esc(res.melding) + " " : ""}Svar: ${tilHtml(o.svar)}`;
     visOppgave();
   }
 
@@ -238,13 +273,21 @@ if (rot) {
     const feil = svar.filter((x) => !x.riktig);
     $("sp-feil-del").hidden = !feil.length;
     $("sp-feil").innerHTML = feil.map((x) => `<li><span class="sp-feil-oppgave">${tilHtml(x.o.kort ? `${x.o.instruks || ""} ${x.o.kort}` : x.o.tekst)}</span>`
-      + `<span class="sp-feil-svar">${x.hoppet ? "Hoppet over" : `Ditt svar: ${esc(x.svar)}`}</span><span class="sp-feil-fasit">Riktig: ${tilHtml(x.o.svar)}</span></li>`).join("");
+      + `<span class="sp-feil-svar">${x.hoppet ? "Hoppet over" : `Ditt svar: ${esc(x.svar)}`}</span><span class="sp-feil-fasit">Riktig: ${tilHtml(x.o.svar)}</span>`
+      + (x.typisk ? `<span class="sp-feil-typisk">Vanlig feil: ${tilHtml(x.typisk)}</span>` : "") + `</li>`).join("");
     visHistorikk($("sp-resultat-historikk"), nokkel());
     $("sp-resultat-tittel").focus();
     annonser($("sp-resultat-tekst").textContent, 100);
   }
 
   $("sp-start").addEventListener("click", start);
+  $("sp-bom-velg").addEventListener("click", () => {
+    if (!velgBom()) return;
+    const forste = [...valgt.keys()][0];
+    if (forste) tema = finnType(forste).tema[0];
+    visOppsett();
+    annonser(`Valgte ${valgt.size} ferdigheter du har bommet på.`, 50);
+  });
   $("sp-igjen").addEventListener("click", start);
   $("sp-endre").addEventListener("click", () => { $("sp-resultat").hidden = true; $("sp-oppsett").hidden = false; visOppsett(); $("sp-oppsett-tittel").focus(); });
 

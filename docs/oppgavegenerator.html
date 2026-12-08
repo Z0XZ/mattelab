@@ -67,6 +67,11 @@
       </div>
       <p class="merknad">Kryss av for oppgavetypene du vil ha. De legges til i settet under, der du kan tilpasse dem.</p>
     </div>
+    <details class="gen-maalvelger" id="gen-maalvelger">
+      <summary>Velg etter kompetansemål</summary>
+      <p class="merknad">Velg et kompetansemål, så legges oppgavetypene som hører til, inn i settet. Målene er sitert fra læreplanene til Utdanningsdirektoratet. Koblingen mellom mål og oppgavetyper er lærerens egen vurdering.</p>
+      <div id="gen-maalliste"></div>
+    </details>
     <div class="gen-velg" id="gen-velg"></div>
   </section>
 
@@ -116,11 +121,13 @@
             <p class="knapperad">
               <button type="button" class="knapp liten" id="gen-kopier-elev">Kopier lenken</button>
               <a class="knapp lys liten" id="gen-sprint" href="sprint.html">Sprint på skjerm</a>
+              <a class="knapp lys liten" id="gen-klasse" href="klasseoversikt.html" target="_blank" rel="noopener">Klasseoversikt</a>
             </p>
             <label class="gen-chip"><input type="checkbox" id="gen-elev-losning" checked><span>Elevene kan se løsningsforslaget</span></label>
             <p class="lenkestatus" id="gen-lenkestatus" role="status"></p>
           </div>
         </div>
+        <p class="merknad">Elevene kan sende deg en resultatkode fra oppgavesettet. Lim kodene inn i «Klasseoversikt», så ser du hvilke oppgaver og typiske feil som går igjen.</p>
         <p class="merknad">Elevene svarer på nettet og får tilbakemelding med en gang. Med flere varianter får hver elev en tilfeldig variant. Adressen til denne siden lagrer også settet, så du kan bokmerke den.</p>
       </div>
     </div>

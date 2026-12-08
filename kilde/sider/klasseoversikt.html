@@ -1,0 +1,29 @@
+---
+tittel: Klasseoversikt
+beskrivelse: Se hvilke oppgaver klassen fikk til, og hvilke typiske feil som går igjen, fra resultatkodene elevene sender. Uten innlogging, og ingenting lagres på en tjener.
+meny: laerer
+skript: klasseoversikt.js
+---
+<p class="brodsmuler"><a href="{{rot}}laerer.html">For lærere</a> / <a href="{{rot}}oppgavegenerator.html">Oppgavegenerator</a> / Klasseoversikt</p>
+<h1 id="ko-tittel">Klasseoversikt</h1>
+<p class="ingress">Elevene finner en resultatkode nederst på oppgavesettet og sender den til deg, for eksempel i en chat. Lim inn alle kodene her, gjerne hele chatten på én gang. Siden finner kodene selv.</p>
+
+<div class="ko kun-js" id="ko">
+  <div class="gen-felt">
+    <label for="ko-koder">Resultatkoder fra elevene</label>
+    <textarea id="ko-koder" rows="6" spellcheck="false" placeholder="MLK1:…"></textarea>
+  </div>
+  <p class="knapperad"><button type="button" class="knapp lys liten" id="ko-tom-knapp">Fjern kodene</button> <span class="ko-antall" id="ko-antall" role="status"></span></p>
+  <p class="merknad" id="ko-melding" role="status"></p>
+  <div id="ko-tabell"></div>
+  <div id="ko-feil"></div>
+  <p class="merknad">Kodene inneholder bare navnet eleven skrev og hvilke oppgaver som var riktige. De lagres bare i denne nettleseren, så siden husker dem neste gang du åpner den. Oppgaver eleven sjekker selv, er ikke med.</p>
+</div>
+
+<div class="boks-info" id="ko-tom" hidden>
+  <p>Lenken inneholder ingen oppgaver. Åpne klasseoversikten fra <a href="{{rot}}oppgavegenerator.html">oppgavegeneratoren</a>, med lenken «Klasseoversikt» ved siden av lenken til elevene.</p>
+</div>
+
+<div class="noscript-melding kun-uten-js">
+  <p><strong>Klasseoversikten trenger JavaScript.</strong> Kodene leses i nettleseren, og ingenting sendes noe sted.</p>
+</div>

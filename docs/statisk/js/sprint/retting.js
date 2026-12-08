@@ -25,7 +25,7 @@ export function delSvar(tekst) {
 }
 
 /** Rydd et vektor- eller punktsvar: «D = (3; -2)» → ["3", "-2"]. */
-function vektorDeler(tekst) {
+export function vektorDeler(tekst) {
   const deler = delSvar(utenNavn(tekst).replace(/\\left|\\right/g, "").replace(/^\s*[A-Za-z]\s*(?=[[(])/, "").replace(/^\s*[[(]|[\])]\s*$/g, ""));
   // [3,2] uten mellomrom: kommaet skiller koordinatene, ikke desimaler
   if (deler.length === 1 && /^\s*-?\d+,-?\d+\s*$/.test(deler[0])) deler.splice(0, 1, ...deler[0].split(","));

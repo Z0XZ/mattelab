@@ -2215,11 +2215,132 @@ console.log("\n16. Oppgavegeneratoren: oppgavetyper, fasit, lenker og utskrift")
     sjekk(await e.locator(".os-del.riktig").count() === rettes.length - 1, "oppgavesett: svarene huskes i nettleseren");
     // Uten løsningsforslag
     await e.goto(href.replace("&v=2", "&l=0&v=2"), { waitUntil: "networkidle" });
-    sjekk(await e.locator('[data-vis="losning"]').count() === 0, "oppgavesett: l=0 skjuler løsningsforslaget");
+    sjekk(await e.locator("[data-steg]").count() === 0, "oppgavesett: l=0 skjuler løsningsforslaget");
     await e.goto(BASE + "oppgavesett.html", { waitUntil: "networkidle" });
     sjekk(await e.isVisible("#os-tom"), "oppgavesett: tom lenke gir en forklaring");
     sjekk(pl.length === 0, "oppgavesett: ingen JS-feil", pl.join(" | "));
     await kl.close();
+  }
+  // Typiske feil, steg for steg, bombank, resultatkode, klasseoversikt, fremgang og kompetansemål
+  {
+    const { side: g, kontekst: kg, problemer: pg } = await nySide();
+    await g.goto(BASE + "oppgavegenerator.html", { waitUntil: "networkidle" });
+    // Gjenkjenning av typiske feil: feilsvarene selv, skrevet som en elev ville skrevet dem, kjennes igjen
+    const gjenkjent = await g.evaluate(async () => {
+      const url = (f) => new URL(f, location.href).href;
+      const { typiskFeil } = await import(url("statisk/js/sprint/typiskfeil.js"));
+      const { TYPER, standardInnst } = await import(url("statisk/js/oppgavegenerator/hefte.js"));
+      const { lagTilfeldigFra } = await import(url("statisk/js/tilfeldig.js"));
+      const { sjekk: rett } = await import(url("statisk/js/sprint/retting.js"));
+      let prov = 0, treff = 0, galt = 0;
+      const eksempel = [];
+      for (const t of TYPER.filter((x) => x.feil && x.fasit)) {
+        for (let i = 0; i < 60; i++) {
+          const o = t.lag(lagTilfeldigFra(i * 97 + 11), standardInnst(t));
+          const f = t.fasit(o);
+          if (!f) continue;
+          for (const fe of t.feil(o)) {
+            if (!/^t:/.test(fe.nokkel)) continue;
+            const v = fe.nokkel.slice(2).split(";").map(Number);
+            if (v.some((x) => !Number.isFinite(x))) continue;
+            const tekst = v.map((x) => String(x)).join(" og ");
+            // Feilsvar innenfor avrundingen av det riktige svaret er ikke feil, og telles ikke
+            if (rett(f, tekst).riktig) continue;
+            prov++;
+            const r = typiskFeil(t, o, f, tekst);
+            // To feilsvar som er like innenfor avrundingen, kan ikke skilles: begge teller som gjenkjent
+            const naer = (a, b) => { const x = a.slice(2).split(";").map(Number), y = b.slice(2).split(";").map(Number); return x.length === y.length && x.every((z, i) => Math.abs(z - y[i]) <= (f.margin ?? (f.desimaler != null ? 0.5 * 10 ** -f.desimaler : 1e-6))); };
+            if (r && (r.feil.nokkel === fe.nokkel || naer(r.feil.nokkel, fe.nokkel))) treff++;
+            else if (r) { galt++; if (eksempel.length < 3) eksempel.push(`${t.id}: ${fe.svar}`); }
+          }
+          // Det riktige svaret er aldri en typisk feil
+          if (f.tekst && typiskFeil(t, o, f, f.tekst)) { galt++; if (eksempel.length < 3) eksempel.push(`${t.id}: riktig svar ${f.tekst} ble tatt for en feil`); }
+        }
+      }
+      return { prov, treff, galt, eksempel };
+    });
+    sjekk(gjenkjent.prov > 500 && gjenkjent.treff / gjenkjent.prov > 0.95 && gjenkjent.galt === 0, `typiske feil: ${gjenkjent.treff} av ${gjenkjent.prov} feilsvar kjennes igjen når eleven skriver dem, og riktige svar tas aldri for en feil`, gjenkjent.eksempel.join(" | "));
+    // Kompetansemål: velg et mål, og typene som hører til, legges i settet
+    await g.click('[data-fagfilter="1T"]');
+    await g.locator("#gen-maalvelger > summary").click();
+    const maalKnapper = g.locator("#gen-maalliste button[data-maal]:not([disabled])");
+    sjekk(await maalKnapper.count() >= 4 && (await g.textContent("#gen-maalliste")).includes("«"), "kompetansemål: generatoren viser målene for 1T, sitert, med oppgavetypene som hører til", String(await maalKnapper.count()));
+    const knappTekst = await maalKnapper.first().textContent(), antallTyper = Number(knappTekst.match(/\d+/)[0]);
+    await maalKnapper.first().click();
+    await g.waitForTimeout(200);
+    sjekk(await g.locator(".gen-blokk").count() === antallTyper, `kompetansemål: «${knappTekst}» legger ${antallTyper} oppgavetyper i settet`, String(await g.locator(".gen-blokk").count()));
+    g.once("dialog", (d) => d.accept());
+    await g.click("#gen-tom");
+    await g.waitForTimeout(150);
+    await g.check('[data-type="kvadratsetningene"]');
+    await g.waitForTimeout(500);
+    const klasse = await g.getAttribute("#gen-klasse", "href"), elevHref = await g.getAttribute("#gen-elevlenke", "href");
+    sjekk(klasse.includes("klasseoversikt.html?h=") && klasse.split("?")[1] === elevHref.split("?")[1], "klasseoversikt: lenken har nøyaktig det samme oppsettet som elevlenken");
+    // Elevsiden: en typisk feil gir forklaring, et annet galt svar gir den vanlige meldingen
+    const e = await kg.newPage();
+    e.on("pageerror", (x) => pg.push("elev: " + x.message));
+    await e.goto(elevHref, { waitUntil: "networkidle" });
+    const info = await e.evaluate(() => window.mattelabOppgavesett.oppgaver().filter((x) => x.fasit).map((x) => ({ id: x.id, rett: x.fasit.tekst, feil: x.typeDef.feil(x.o).map((f) => f.svar) })));
+    const tilElev = (t) => t.replace(/\$/g, "").replace(/[{}]/g, "").replace(/\\cdot/g, "*");
+    const svar = async (id, t) => { await e.fill(`#os-${id}`, t); await e.press(`#os-${id}`, "Enter"); await e.waitForTimeout(150); return e.locator(`[data-id="${id}"] .os-melding`).textContent(); };
+    const m1 = await svar(info[0].id, tilElev(info[0].feil[0]));
+    sjekk(m1.includes("vanlig feil"), "typiske feil: et svar som passer med en typisk feil, gir en forklaring på elevsiden", m1);
+    const m2 = await svar(info[1].id, "1234");
+    sjekk(m2.startsWith("Ikke riktig ennå") && !m2.includes("vanlig feil"), "typiske feil: et annet galt svar gir den vanlige meldingen", m2);
+    await svar(info[2].id, info[2].rett);
+    await e.reload({ waitUntil: "networkidle" });
+    sjekk((await e.locator(`[data-id="${info[0].id}"] .os-melding`).textContent()).includes("vanlig feil"), "typiske feil: forklaringen står der også etter at siden lastes på nytt");
+    // Løsningsforslaget ett steg om gangen
+    const del = e.locator(`[data-id="${info[0].id}"]`), trapp = del.locator("[data-steg]");
+    const synlige = () => del.locator('[data-boks="losning"] p[data-nr]:visible').count();
+    const totalt = await del.locator('[data-boks="losning"] p[data-nr]').count();
+    await trapp.click();
+    sjekk(await synlige() === 1 && (totalt === 1 || (await trapp.textContent()).startsWith("Vis neste steg")), "steg for steg: første klikk viser bare første steg", `${await synlige()} av ${totalt}, «${await trapp.textContent()}»`);
+    for (let i = 1; i < totalt; i++) await trapp.click();
+    sjekk(await synlige() === totalt && (await trapp.textContent()) === "Skjul løsningsforslaget", "steg for steg: til slutt vises alle stegene og svaret", `${await synlige()} av ${totalt}`);
+    await trapp.click();
+    sjekk(await synlige() === 0 && (await trapp.textContent()) === "Vis første steg", "steg for steg: løsningsforslaget kan skjules igjen");
+    // Resultatkoden
+    await e.fill("#os-navn", "Kari Nordmann");
+    const kode = await e.textContent("#os-kode");
+    const status = "a01" + "-".repeat(info.length - 3);
+    sjekk(new RegExp(`^MLK1:[a-z0-9-]+:0:${status}:Kari_Nordmann$`).test(kode), "resultatkode: navnet, og typisk feil, feil, riktig og ikke svart per oppgave", kode);
+    // Klasseoversikten: lim inn en chat med to koder og en kode fra et annet sett
+    const k = await kg.newPage();
+    k.on("pageerror", (x) => pg.push("klasse: " + x.message));
+    await k.goto(new URL(klasse, BASE + "oppgavegenerator.html").href, { waitUntil: "networkidle" });
+    const kode2 = kode.replace(`:${status}:`, `:111${"-".repeat(info.length - 3)}:`).replace("Kari_Nordmann", "Ola");
+    await k.fill("#ko-koder", `Kari: ${kode}\nOla sier: ${kode2} takk!\nMLK1:annet:0:11:Per`);
+    await k.waitForTimeout(200);
+    sjekk(await k.locator(".ko-tabell tbody tr").count() === 2 && (await k.textContent("#ko-melding")).includes("annet oppgavesett"), "klasseoversikt: finner kodene i en chat, og en kode fra et annet sett er ikke med");
+    sjekk(await k.locator(".ko-tabell tbody tr").first().locator(".ko-feil sup").count() === 1 && (await k.locator(".ko-tabell tfoot td").first().textContent()) === "1/2", "klasseoversikt: tabellen viser typiske feil og andelen riktige per oppgave");
+    sjekk((await k.textContent("#ko-feil")).includes(`Oppgave ${info[0].id}, feil 1`), "klasseoversikt: typiske feil som går igjen, står under tabellen med forklaring", await k.textContent("#ko-feil"));
+    await k.reload({ waitUntil: "networkidle" });
+    sjekk(await k.locator(".ko-tabell tbody tr").count() === 2, "klasseoversikt: kodene huskes i lærerens nettleser");
+    // Min fremgang
+    const f = await kg.newPage();
+    f.on("pageerror", (x) => pg.push("fremgang: " + x.message));
+    await f.goto(BASE + "fremgang.html", { waitUntil: "networkidle" });
+    sjekk((await f.textContent("#fg-sett")).includes(`1 av ${info.length}`), "fremgang: oppgavesettet står med antall riktige", await f.textContent("#fg-sett"));
+    sjekk((await f.textContent("#fg-bom")).includes("Kvadratsetningene"), "fremgang: det eleven bommet på, står i lista");
+    // Sprinten foreslår det eleven bommet på
+    const sp = await kg.newPage();
+    sp.on("pageerror", (x) => pg.push("sprint: " + x.message));
+    await sp.goto(BASE + "sprint.html", { waitUntil: "networkidle" });
+    sjekk(await sp.isVisible("#sp-bom") && (await sp.textContent("#sp-bom-liste")).includes("Kvadratsetningene"), "bommer: sprinten foreslår å øve på det eleven bommet på");
+    await sp.goto(BASE + "sprint.html?ov=1", { waitUntil: "networkidle" });
+    sjekk((await sp.textContent("#sp-valgt")).includes("Kvadratsetningene") && await sp.isVisible("#sp-fra-lenke"), "bommer: sprint.html?ov=1 velger ferdighetene eleven har bommet på", await sp.textContent("#sp-valgt"));
+    await f.reload({ waitUntil: "networkidle" });
+    sjekk((await f.textContent("#fg-sprint")).includes("Ingen sprinter"), "fremgang: uten sprinter står det en forklaring");
+    f.once("dialog", (d) => d.accept());
+    await f.click("#fg-slett-alt");
+    await f.waitForTimeout(150);
+    sjekk((await f.textContent("#fg-sett")).includes("Ingen oppgavesett") && (await f.textContent("#fg-bom")).includes("Ingenting her"), "fremgang: «Slett all fremgang» sletter alt i nettleseren");
+    await f.setViewportSize({ width: 360, height: 800 });
+    await k.setViewportSize({ width: 360, height: 800 });
+    sjekk(await f.evaluate(() => document.documentElement.scrollWidth <= innerWidth) && await k.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "fremgang og klasseoversikt: ingen sideveis rulling på 360 px");
+    sjekk(pg.length === 0, "typiske feil, fremgang og klasseoversikt: ingen JS-feil", pg.join(" | "));
+    await kg.close();
   }
   // Lenke fra øvingen: ?type= legger til typen
   const { side: s3, kontekst: k3 } = await nySide();

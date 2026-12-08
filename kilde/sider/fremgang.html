@@ -1,0 +1,29 @@
+---
+tittel: Min fremgang
+beskrivelse: Sprintene, oppgavesettene og det du bør øve på, samlet. Alt er lagret bare i denne nettleseren.
+meny: varierende
+skript: fremgang.js
+---
+<h1>Min fremgang</h1>
+<p class="ingress">Her ser du sprintene og oppgavesettene dine, og hva du bør øve mer på. Alt er lagret bare i denne nettleseren. Læreren ser det ikke, og ingenting sendes noe sted.</p>
+
+<div class="fg kun-js" id="fg">
+  <section class="fg-del" aria-labelledby="fg-bom-tittel">
+    <h2 id="fg-bom-tittel">Øv på det du bommet på</h2>
+    <div id="fg-bom"></div>
+  </section>
+  <section class="fg-del" aria-labelledby="fg-sprint-tittel">
+    <h2 id="fg-sprint-tittel">Sprintene dine</h2>
+    <div id="fg-sprint"></div>
+  </section>
+  <section class="fg-del" aria-labelledby="fg-sett-tittel">
+    <h2 id="fg-sett-tittel">Oppgavesettene dine</h2>
+    <div id="fg-sett"></div>
+  </section>
+  <p class="knapperad"><button type="button" class="knapp lys liten" id="fg-slett-alt">Slett all fremgang</button></p>
+  <p class="merknad">Bruker du en annen nettleser eller en annen maskin, ser du ikke fremgangen herfra. Sletter du nettleserdataene, blir fremgangen borte.</p>
+</div>
+
+<div class="noscript-melding kun-uten-js">
+  <p><strong>Siden trenger JavaScript.</strong> Fremgangen er lagret i nettleseren og leses med JavaScript.</p>
+</div>

@@ -59,7 +59,15 @@
   </div>
   <p class="merknad" id="os-hjelp">Skriv svaret og trykk «Sjekk». Oppgaver uten svarfelt sjekker du selv med «Vis svar». Svarene dine lagres bare i denne nettleseren.</p>
   <ol class="os-liste" id="os-liste"></ol>
-  <p class="knapperad"><button type="button" class="knapp lys liten" id="os-nullstill">Start på nytt</button></p>
+  <p class="knapperad"><button type="button" class="knapp lys liten" id="os-nullstill">Start på nytt</button> <a class="knapp lys liten" href="fremgang.html">Min fremgang</a></p>
+  <section class="os-resultat" id="os-resultat" aria-labelledby="os-resultat-tittel" hidden>
+    <h2 id="os-resultat-tittel">Del resultatet med læreren</h2>
+    <p>Send koden under til læreren, for eksempel i en chat. Læreren limer inn kodene fra hele klassen og ser hvilke oppgaver som var vanskelige.</p>
+    <div class="gen-felt os-navn-felt"><label for="os-navn">Navnet ditt (valgfritt)</label><input id="os-navn" type="text" maxlength="40" autocomplete="off"></div>
+    <p class="os-kode-rad"><code class="os-kode" id="os-kode"></code> <button type="button" class="knapp liten" id="os-kopier-kode">Kopier koden</button></p>
+    <p class="lenkestatus" id="os-kode-status" role="status"></p>
+    <p class="merknad">Koden inneholder bare navnet du skriver og hvilke oppgaver du fikk til. Ingenting sendes noe sted før du sender koden selv.</p>
+  </section>
   <div class="boks-info" id="os-tom" hidden>
     <p>Lenken inneholder ingen oppgaver. Be læreren om en ny lenke, eller lag et eget sett i <a href="oppgavegenerator.html">oppgavegeneratoren</a>.</p>
   </div>

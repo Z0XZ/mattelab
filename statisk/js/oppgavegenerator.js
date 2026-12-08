@@ -124,7 +124,38 @@ if (rot) {
           + `<span class="gen-valg-info">${t.figurer ? '<span class="gen-merke-figur" title="Har figurer">figur</span>' : ""}${!fag && t.fag.length === 1 ? `<span class="fag-merke ${t.fag[0] === "1T" ? "t1" : "r1"}">${esc(t.fag[0])}</span>` : ""}${n} ${n === 1 ? "variant" : "varianter"}</span></label></li>`;
       }).join("") + `</ul></fieldset>`).join("")
       || `<p class="merknad">Ingen oppgavetyper for ${esc(fag)} ennå.</p>`;
+    visMaal();
   }
+
+  /** Kompetansemålene for faget, med oppgavetypene som er koblet til hvert mål. */
+  function visMaal() {
+    const fagListe = Object.keys(katalog.maal || {}).filter((f) => !fag || f === fag);
+    const valgte = new Set(oppsett.blokker.map((b) => b.type));
+    $("gen-maalliste").innerHTML = fagListe.map((f) => `<h3 class="gen-maal-fag">${esc(f)}</h3><ol class="gen-maal-liste">`
+      + katalog.maal[f].maal.map((tekst, i) => {
+        const typer = TYPER.filter((t) => t.fag.includes(f) && maalFor(t).some((m) => m.fag === f && m.nr === i + 1));
+        const nye = typer.filter((t) => !valgte.has(t.id));
+        return `<li value="${i + 1}"><p class="gen-maal-tekst">«${esc(tekst)}»</p>`
+          + (typer.length
+            ? `<p class="gen-maal-typer">${typer.map((t) => `<span class="${valgte.has(t.id) ? "gen-maal-med" : ""}">${esc(t.tittel)}</span>`).join(", ")}</p>`
+              + `<button type="button" class="knapp lys liten" data-maal="${esc(f)}:${i + 1}"${nye.length ? "" : " disabled"}>${nye.length ? `Legg til ${nye.length} ${nye.length === 1 ? "oppgavetype" : "oppgavetyper"}` : "Alle er med i settet"}</button>`
+            : `<p class="merknad">Ingen oppgavetyper koblet til målet ennå.</p>`)
+          + `</li>`;
+      }).join("") + `</ol>`).join("");
+  }
+  $("gen-maalliste").addEventListener("click", (e) => {
+    const k = e.target.closest("[data-maal]");
+    if (!k) return;
+    const [f, nr] = k.dataset.maal.split(":");
+    const valgte = new Set(oppsett.blokker.map((b) => b.type));
+    const nye = TYPER.filter((t) => t.fag.includes(f) && !valgte.has(t.id) && maalFor(t).some((m) => m.fag === f && m.nr === Number(nr)));
+    const plass = MAKS_BLOKKER - oppsett.blokker.length;
+    for (const t of nye.slice(0, plass)) oppsett.blokker.push(nyBlokk(t, fag || f));
+    annonser(nye.length > plass ? `La til ${plass} oppgavetyper. Settet kan ha høyst ${MAKS_BLOKKER}.` : `La til ${nye.length} ${nye.length === 1 ? "oppgavetype" : "oppgavetyper"} for ${f}, mål ${nr}.`, 50);
+    visVelg();
+    visBlokker();
+    oppdater();
+  });
 
   rot.addEventListener("click", (e) => {
     const f = e.target.closest("[data-fagfilter]");
@@ -142,6 +173,7 @@ if (rot) {
       oppsett.blokker = oppsett.blokker.filter((b) => b.type !== type.id);
       annonser(`Fjernet ${type.tittel} fra settet.`, 50);
     }
+    visMaal();
     visBlokker();
     oppdater();
   });
@@ -315,7 +347,7 @@ if (rot) {
     const q = `?h=${kode}${$("gen-elev-losning").checked ? "" : "&l=0"}${varianter > 1 ? `&v=${varianter}` : ""}`;
     const u = new URL("oppgavesett.html" + q, location.href);
     const lokal = u.protocol === "file:" || /^(localhost|127\.)/.test(u.hostname);
-    return { lokal: u.href, del: lokal ? "https://mattelab.no/oppgavesett.html" + q : u.href };
+    return { lokal: u.href, del: lokal ? "https://mattelab.no/oppgavesett.html" + q : u.href, q };
   }
 
   let qrLastet = null;
@@ -385,10 +417,14 @@ if (rot) {
   let elevNr = 0, sisteElev = "";
   async function oppdaterElevLenke(tom) {
     const a = $("gen-elevlenke"), nr = ++elevNr;
-    if (tom) { a.removeAttribute("href"); a.textContent = "Legg til oppgaver først."; $("gen-qr").innerHTML = ""; sisteQR = ""; sisteElev = ""; return; }
+    if (tom) { a.removeAttribute("href"); a.textContent = "Legg til oppgaver først."; $("gen-qr").innerHTML = ""; sisteQR = ""; sisteElev = ""; $("gen-klasse").setAttribute("aria-disabled", "true"); return; }
     const l = await elevLenke();
     if (nr !== elevNr) return; // en nyere endring er på vei
     a.href = l.lokal;
+    // Klasseoversikten bruker den samme lenken som elevene, så oppgavene og resultatkodene stemmer
+    const k = $("gen-klasse");
+    k.href = k.getAttribute("href").split("?")[0] + l.q;
+    k.removeAttribute("aria-disabled");
     a.textContent = l.del.replace(/^https?:\/\//, "");
     sisteElev = l.del;
     visQR(l.del);
