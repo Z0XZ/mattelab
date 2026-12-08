@@ -55,17 +55,21 @@ import derivertgraf from "../oppgavetyper/derivertgraf.js";
 import grensergraf from "../oppgavetyper/grensergraf.js";
 import vektorfigurer from "../oppgavetyper/vektorfigurer.js";
 import vekstgraf from "../oppgavetyper/vekstgraf.js";
+import likningergraf from "../oppgavetyper/likningergraf.js";
+import funksjonsgraf from "../oppgavetyper/funksjonsgraf.js";
+import vekstfartgraf from "../oppgavetyper/vekstfartgraf.js";
+import trigfigurer from "../oppgavetyper/trigfigurer.js";
 
 /** Alle oppgavetypene, omtrent i den rekkefølgen temaene kommer i 1T. I generatoren grupperes de etter første tema. */
 export const TYPER = [
   kvadratsetningene, faktorisering, potensregler, rasjonaleUttrykk, polynomdivisjon, fullforKvadratet,
-  lineaereLikninger, andregradslikninger, likningssett, andregradsulikheter,
-  stigningstall, andregradsfunksjoner, rasjonale, grafer,
+  lineaereLikninger, andregradslikninger, likningssett, andregradsulikheter, likningergraf,
+  stigningstall, andregradsfunksjoner, rasjonale, grafer, funksjonsgraf,
   grenseverdier, grensergraf,
-  vekstfart, tangentlikning, derivasjonsregler, ekstremalpunkter, derivertgraf,
+  vekstfart, vekstfartgraf, tangentlikning, derivasjonsregler, ekstremalpunkter, derivertgraf,
   logaritmer,
   vekstgraf,
-  trigonometri, trekantsetninger,
+  trigonometri, trekantsetninger, trigfigurer,
   vektorer, vektorfigurer,
 ];
 

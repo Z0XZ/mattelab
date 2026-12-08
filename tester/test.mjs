@@ -1630,7 +1630,7 @@ console.log("\n16. Oppgavegeneratoren: oppgavetyper, fasit, lenker og utskrift")
     }
     return ut;
   });
-  sjekk(Object.keys(kontrakt).length === 27, "oppgavegenerator: 27 oppgavetyper", Object.keys(kontrakt).join(", "));
+  sjekk(Object.keys(kontrakt).length === 31, "oppgavegenerator: 31 oppgavetyper", Object.keys(kontrakt).join(", "));
   for (const [id, f] of Object.entries(kontrakt)) {
     sjekk(f.length === 0, `oppgavegenerator: ${id}, 1500 oppgaver med tilfeldige innstillinger: tekst, formler og fasit stemmer`, f.join(" | "));
   }
@@ -1779,6 +1779,29 @@ console.log("\n16. Oppgavegeneratoren: oppgavetyper, fasit, lenker og utskrift")
     sjekk(pf.length === 0, "oppgavegenerator: ingen JS-feil i R1-typene med figur", pf.join(" | "));
     await kf.close();
   }
+  // 1T-typene med figurer: hver oppgave har figur, og skissene har mål og vinkler
+  {
+    const { side: f, kontekst: kf, problemer: pf } = await nySide();
+    await f.goto(BASE + "oppgavegenerator.html", { waitUntil: "networkidle" });
+    await f.click('[data-fagfilter="1T"]');
+    const ids = ["likningergraf", "funksjonsgraf", "vekstfartgraf", "trigfigurer", "vekstgraf", "derivertgraf"];
+    for (const id of ids) await f.check(`[data-type="${id}"]`);
+    for (let i = 0; i < ids.length; i++) await f.locator(".gen-blokk").nth(i).locator(".gen-antall input").fill("10");
+    await f.waitForTimeout(200);
+    const t1 = await f.evaluate(() => [...document.querySelectorAll(".gen-blokk")].map((b) => ({ oppg: b.querySelectorAll(".gen-oppg").length, fig: b.querySelectorAll(".gen-figur svg.fig").length })));
+    sjekk(t1.every((x) => x.oppg === 10 && x.fig === 10), "oppgavegenerator: de seks 1T-typene med figur har figur i hver oppgave", JSON.stringify(t1));
+    const skisse = f.locator(".gen-blokk").nth(3);
+    sjekk(await skisse.locator("svg.fig-skisse").count() === 10 && await skisse.locator("svg.fig-skisse .fig-maal").count() >= 30, "oppgavegenerator: trigonometri i sammensatte figurer tegner skisser med mål og vinkler");
+    sjekk(await f.locator(".gen-blokk").nth(2).locator("svg.fig text.fig-navn", { hasText: /^t$/ }).count() === 10, "oppgavegenerator: vekstfart fra graf har t på førsteaksen");
+    // Med 1T valgt er variantene som bare er for R1, ikke med som standard
+    const valgt = await f.evaluate(() => window.mattelabOppgavegenerator.oppsett().blokker.find((b) => b.type === "vekstgraf").innst.varianter);
+    sjekk(!valgt.includes("logistisk") && !valgt.includes("bareevne") && valgt.includes("prosent"), "oppgavegenerator: vekstmodeller i 1T har ikke logistisk vekst som standard", JSON.stringify(valgt));
+    sjekk(await f.locator(".katex-error").count() === 0, "oppgavegenerator: ingen feil i formlene i 1T-typene med figur");
+    await f.setViewportSize({ width: 360, height: 800 });
+    sjekk(await f.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth) <= 0, "oppgavegenerator: ingen sidelengs rulling på 360 px med skisser");
+    sjekk(pf.length === 0, "oppgavegenerator: ingen JS-feil i 1T-typene med figur", pf.join(" | "));
+    await kf.close();
+  }
   // Lenke til elevene: QR-kode, pakket lenke, svar som rettes
   {
     const { side: l, kontekst: kl, problemer: pl } = await nySide();
@@ -1858,7 +1881,7 @@ console.log("\n17. Sprint: retting, elevsvar, økt og historikk");
     }
     return ut;
   });
-  sjekk(Object.keys(retting).length === 22, "sprint: 22 oppgavetyper kan rettes automatisk", Object.keys(retting).join(", "));
+  sjekk(Object.keys(retting).length === 26, "sprint: 26 oppgavetyper kan rettes automatisk", Object.keys(retting).join(", "));
   for (const [id, f] of Object.entries(retting)) sjekk(f.length === 0, `sprint: ${id}, 400 oppgaver: fasiten godtas, galt svar og feil form avvises`, f.join(" | "));
   // Typiske elevsvar
   const elevsvar = await side.evaluate(() => {
@@ -1887,10 +1910,12 @@ console.log("\n17. Sprint: retting, elevsvar, økt og historikk");
       [vek, "[3, -2]", true], [vek, "[3,-2]", true], [vek, "(3, -2)", true], [vek, "u + v = [3, -2]", true],
       [vek, "[-2, 3]", false], [vek, "[3,2]", false], [pkt, "D(3, -2)", true], [pkt, "D = (3; -2)", true],
       [{ type: "par", navn: ["K", "c"], verdier: [100, 4] }, "K = 100, c = 4", true], [{ type: "par", navn: ["K", "c"], verdier: [100, 4] }, "c = 4, K = 100", true],
+      [T([31.27], { margin: 0.5 }), "31,3", true], [T([31.27], { margin: 0.5 }), "T = 31,6", true], [T([31.27], { margin: 0.5 }), "32,3", false],
+      [par, "x = 2, y = -1", true], [{ type: "par", navn: ["a", "b"], verdier: [-80, 1480] }, "a = -80, b = 1480", true],
     ];
     return tilfeller.map(([f, svar, ventet]) => { const r = sjekk(f, svar); return r.riktig === ventet ? null : `«${svar}» ga ${r.riktig}, ventet ${ventet}`; }).filter(Boolean);
   });
-  sjekk(elevsvar.length === 0, "sprint: 50 typiske elevsvar rettes riktig (x², −, komma, √, a⁻⁴, ln, lister, par, vektorer og punkter)", elevsvar.join(" | "));
+  sjekk(elevsvar.length === 0, "sprint: 55 typiske elevsvar rettes riktig (x², −, komma, √, a⁻⁴, ln, lister, par, vektorer, punkter og avrundede svar)", elevsvar.join(" | "));
   // En hel økt: riktige svar, et svar som ikke kan leses, et galt svar, og lagret resultat
   await side.click('[data-tema="algebra"]');
   await side.check('[data-velg="faktorisering"]');

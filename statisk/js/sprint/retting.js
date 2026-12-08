@@ -2,6 +2,7 @@
 //
 // En oppgave som kan rettes automatisk, har et fasit-felt:
 //   { type: "tall",    verdier: [2, -3], toleranse?, ingen?: true }   løsninger i vilkårlig rekkefølge
+//                        margin?: 0.5 godtar svar innenfor ±0,5, for svar med mellomregninger som rundes av
 //   { type: "uttrykk", f: (v) => tall, variabler: ["x"], punkter?, form?: "faktorisert" | "utvidet" | "forenklet" }
 //   { type: "par",     navn: ["x", "y"], verdier: [2, -1] }
 //   { type: "vektor",  verdier: [3, -2], punkt?: true }      en vektor [3, -2] eller et punkt (3, -2)
@@ -54,6 +55,7 @@ export function hjelpFor(fasit) {
   if (fasit.type === "uttrykk") return "Skriv for eksempel 3x^2 - 2x + 1 eller (x + 3)(x - 5). Bruk ^ for potens og sqrt( ) for rot.";
   if (fasit.flere) return "Flere løsninger: skriv «og» mellom, for eksempel x = 2 og x = -3. Ingen løsning: skriv «ingen».";
   if (fasit.kanIngen) return "Skriv tallet, eller «ingen» hvis det ikke finnes.";
+  if (fasit.margin != null) return "Rund av til én desimal.";
   if (fasit.desimaler != null) return `Rund av til ${fasit.desimaler === 1 ? "én desimal" : `${fasit.desimaler} desimaler`}, eller skriv eksakt svar, for eksempel ln(3)/2 eller sqrt(13).`;
   return "Brøk skrives 3/4, rot skrives sqrt(3).";
 }
@@ -70,7 +72,7 @@ const navnForan = (tekst) => { const m = String(tekst).match(/^\s*([a-zA-Z])\s*=
 
 const nesten = (u, v, tol) => Number.isFinite(u) && Math.abs(u - v) <= tol * Math.max(1, Math.abs(v));
 /** Avrundede svar (desimaler: 1) godtas når de ligger innenfor en halv enhet på siste siffer. */
-const likTall = (fasit) => (u, v) => (fasit.desimaler != null
+const likTall = (fasit) => (u, v) => (fasit.margin != null ? Number.isFinite(u) && Math.abs(u - v) <= fasit.margin + 1e-9 : fasit.desimaler != null
   ? Number.isFinite(u) && Math.abs(u - v) <= 0.5 * 10 ** -fasit.desimaler + 1e-9
   : nesten(u, v, fasit.toleranse ?? 1e-9));
 

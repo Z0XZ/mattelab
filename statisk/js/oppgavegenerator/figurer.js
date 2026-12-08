@@ -6,7 +6,8 @@
 //
 // Figurtyper:
 //   { type: "graf", vindu: [xmin, xmax, ymin, ymax], steg?: [sx, sy], rute?: [rx, ry],
-//     kurver?: [{ f: (x) => y, navn?: "f", stil?: 1 | 2, fra?, til? }],
+//     akser?: ["t", "T"],                                                   // navn på aksene (standard x og y)
+//     kurver?: [{ f: (x) => y, navn?: "f", stil?: 1 | 2 | 3, fra?, til? }],  // stil 2 stiplet, stil 3 prikket
 //     punkter?: [{ x, y, tekst?, apen? }],                                  // apen: åpen ring (punktet er ikke med)
 //     loddrette?: [x], vannrette?: [y],                                     // stiplede linjer (asymptoter)
 //     streker?: [{ fra: [x, y], til: [x, y] }],                             // tynne hjelpelinjer, for eksempel sider i en figur
@@ -14,6 +15,10 @@
 //     beskrivelse }                                                         // tekst til skjermlesere
 //   { type: "trekant", punkter: [[x, y], [x, y], [x, y]], navn?: ["A", "B", "C"],
 //     sider?: { "AB": "5", "BC": "x" }, vinkler?: { A: "30°", C: "rett" }, beskrivelse }
+//   { type: "skisse", punkter: { A: [x, y], B: [x, y], … },                 // sammensatte figurer i riktig målestokk
+//     linjer: [["A", "B"], …], stiplede?: [["C", "D"]],                      // heltrukne og stiplede streker
+//     sider?: { "AB": "5" | { tekst: "x", bort: "C" } },                    // mål ved en strek, på siden bort fra midten (eller fra punktet bort)
+//     vinkler?: [{ topp: "A", ben: ["B", "D"], tekst: "40°" | "rett" }], beskrivelse }
 //
 // beskrivelse er påkrevd: figuren er et bilde, og må ha en tekst som sier det samme.
 
@@ -29,6 +34,7 @@ export function tegnFigur(figur) {
   if (!figur) return "";
   if (figur.type === "graf") return graf(figur);
   if (figur.type === "trekant") return trekant(figur);
+  if (figur.type === "skisse") return skisse(figur);
   return "";
 }
 
@@ -70,7 +76,8 @@ function graf(g) {
   const ax = Math.min(Math.max(0, xmin), xmax), ay = Math.min(Math.max(0, ymin), ymax);
   ut.push(`<path class="fig-akse" d="M${marg - 4} ${Y(ay)}H${r1(B - marg + 8)}" marker-end="url(#${id}-pil)"/>`);
   ut.push(`<path class="fig-akse" d="M${X(ax)} ${r1(H - marg + 4)}V${marg - 8}" marker-end="url(#${id}-pil)"/>`);
-  ut.push(`<text class="fig-navn" x="${r1(B - marg + 8)}" y="${r1(Y(ay) + 14)}" text-anchor="end">x</text><text class="fig-navn" x="${r1(X(ax) + 6)}" y="${marg - 4}">y</text>`);
+  const [xn, yn] = g.akser || ["x", "y"];
+  ut.push(`<text class="fig-navn" x="${r1(B - marg + 8)}" y="${r1(Y(ay) + 14)}" text-anchor="end">${esc(xn)}</text><text class="fig-navn" x="${r1(X(ax) + 6)}" y="${marg - 4}">${esc(yn)}</text>`);
 
   // Tall på aksene, ikke i origo
   const tall = [];
@@ -196,6 +203,63 @@ function trekant(t) {
     if ((mx - sx) * nv[0] + (my - sy) * nv[1] < 0) nv = [-nv[0], -nv[1]];
     const anker = Math.abs(nv[0]) < 0.35 ? "middle" : nv[0] > 0 ? "start" : "end";
     ut.push(`<text class="fig-maal" x="${r1(mx + nv[0] * 8)}" y="${r1(my + nv[1] * 12 + 4)}" text-anchor="${anker}">${esc(tekst)}</text>`);
+  }
+  ut.push("</svg>");
+  return ut.join("");
+}
+
+// ---------------------------------------------------------------- skisse
+
+/** Sammensatte figurer: navngitte punkter, streker, mål og vinkler. Tegnes i riktig målestokk. */
+function skisse(t) {
+  const navn = Object.keys(t.punkter);
+  const xs = navn.map((n) => t.punkter[n][0]), ys = navn.map((n) => t.punkter[n][1]);
+  const bredde = Math.max(...xs) - Math.min(...xs), hoyde = Math.max(...ys) - Math.min(...ys);
+  const e = Math.min(250 / (bredde || 1), 170 / (hoyde || 1));
+  const marg = 36;
+  const B = bredde * e + 2 * marg, H = hoyde * e + 2 * marg;
+  const P = Object.fromEntries(navn.map((n) => [n, [marg + (t.punkter[n][0] - Math.min(...xs)) * e, marg + (Math.max(...ys) - t.punkter[n][1]) * e]]));
+  const sx = navn.reduce((s, n) => s + P[n][0], 0) / navn.length, sy = navn.reduce((s, n) => s + P[n][1], 0) / navn.length;
+  const enhet = (u, v) => { const l = Math.hypot(u, v) || 1; return [u / l, v / l]; };
+  const sti = (liste) => liste.map(([a, b]) => `M${r1(P[a][0])} ${r1(P[a][1])}L${r1(P[b][0])} ${r1(P[b][1])}`).join("");
+  const ut = [svgStart(B, H, t.beskrivelse, "fig-skisse")];
+  if (t.stiplede?.length) ut.push(`<path class="fig-strek" d="${sti(t.stiplede)}"/>`);
+  ut.push(`<path class="fig-kant" d="${sti(t.linjer)}"/>`);
+
+  // Vinkelbuer og rette vinkler. Små vinkler får større bue, så tallet får plass.
+  for (const v of t.vinkler || []) {
+    const q = P[v.topp], a = P[v.ben[0]], b = P[v.ben[1]];
+    const ua = enhet(a[0] - q[0], a[1] - q[1]), ub = enhet(b[0] - q[0], b[1] - q[1]);
+    if (v.tekst === "rett") {
+      const s = 10;
+      ut.push(`<path class="fig-vinkel" d="M${r1(q[0] + ua[0] * s)} ${r1(q[1] + ua[1] * s)}L${r1(q[0] + (ua[0] + ub[0]) * s)} ${r1(q[1] + (ua[1] + ub[1]) * s)}L${r1(q[0] + ub[0] * s)} ${r1(q[1] + ub[1] * s)}"/>`);
+      continue;
+    }
+    const grader = Math.acos(Math.max(-1, Math.min(1, ua[0] * ub[0] + ua[1] * ub[1]))) * 180 / Math.PI;
+    const rad = grader < 35 ? 30 : 20;
+    const kryss = ua[0] * ub[1] - ua[1] * ub[0];
+    ut.push(`<path class="fig-vinkel" d="M${r1(q[0] + ua[0] * rad)} ${r1(q[1] + ua[1] * rad)}A${rad} ${rad} 0 0 ${kryss > 0 ? 1 : 0} ${r1(q[0] + ub[0] * rad)} ${r1(q[1] + ub[1] * rad)}"/>`);
+    const m = enhet(ua[0] + ub[0], ua[1] + ub[1]);
+    ut.push(`<text class="fig-maal" x="${r1(q[0] + m[0] * (rad + 15))}" y="${r1(q[1] + m[1] * (rad + 15) + 4)}" text-anchor="middle">${esc(v.tekst)}</text>`);
+  }
+
+  // Navn på punktene, bort fra midten av figuren
+  for (const n of navn) {
+    const q = P[n], u = enhet(q[0] - sx, q[1] - sy);
+    ut.push(`<text class="fig-navn" x="${r1(q[0] + u[0] * 14)}" y="${r1(q[1] + u[1] * 14 + 5)}" text-anchor="middle">${esc(n)}</text>`);
+  }
+
+  // Mål ved strekene, på siden bort fra midten (eller bort fra et gitt punkt)
+  for (const [side, verdi] of Object.entries(t.sider || {})) {
+    const { tekst, bort } = typeof verdi === "string" ? { tekst: verdi } : verdi;
+    const a = P[side[0]], b = P[side[1]];
+    if (!a || !b || !tekst) continue;
+    const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+    const [fx, fy] = bort ? P[bort] : [sx, sy];
+    let nv = enhet(-(b[1] - a[1]), b[0] - a[0]);
+    if ((mx - fx) * nv[0] + (my - fy) * nv[1] < 0) nv = [-nv[0], -nv[1]];
+    const anker = Math.abs(nv[0]) < 0.35 ? "middle" : nv[0] > 0 ? "start" : "end";
+    ut.push(`<text class="fig-maal" x="${r1(mx + nv[0] * 7)}" y="${r1(my + nv[1] * 12 + 4)}" text-anchor="${anker}">${esc(tekst)}</text>`);
   }
   ut.push("</svg>");
   return ut.join("");

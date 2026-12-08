@@ -1,14 +1,22 @@
-// Oppgavetype: vekstmodeller fra en graf (R1).
-// Eksponentiell modell f(x) = a · bˣ fra punkter på grafen, doblings- og halveringstid,
-// og logistisk vekst f(x) = K / (1 + c · e^(−rx)) med bæreevne K.
+// Oppgavetype: vekstmodeller fra en graf (1T og R1).
+// Eksponentiell modell f(x) = a · bˣ fra punkter på grafen, prosentvis vekst i en praktisk situasjon,
+// doblings- og halveringstid, og logistisk vekst f(x) = K / (1 + c · e^(−rx)) med bæreevne K (bare R1).
 
 import { tex, texDes, nesten } from "./hjelp.js";
 
 const VARIANTER = [
   { verdi: "eksponentiell", tekst: "Finn a og b i a · bˣ" },
+  { verdi: "prosent", tekst: "Prosentvis vekst i en praktisk situasjon" },
   { verdi: "dobling", tekst: "Doblings- og halveringstid" },
-  { verdi: "bareevne", tekst: "Logistisk vekst: bæreevnen" },
-  { verdi: "logistisk", tekst: "Logistisk vekst: finn K og c" },
+  { verdi: "bareevne", tekst: "Logistisk vekst: bæreevnen", fag: ["R1"] },
+  { verdi: "logistisk", tekst: "Logistisk vekst: finn K og c", fag: ["R1"] },
+];
+
+// Prosentvis vekst: startverdi og vekstfaktor som gir hele tall etter 1 og 2 tidsenheter
+const PROSENT = [
+  { tekst: "Grafen viser verdien $V(t)$ av en bil i tusen kroner, $t$ år etter at den ble kjøpt ny.", fn: "V", ord: "verdien", per: "per år", par: [[250, 0.8], [400, 0.8], [500, 0.8], [400, 0.9], [500, 0.9], [400, 0.75]] },
+  { tekst: "Grafen viser antall innbyggere $N(t)$ i tusen i en by, $t$ år etter 2020.", fn: "N", ord: "antall innbyggere", per: "per år", par: [[100, 1.1], [400, 1.1], [200, 1.2], [125, 1.2], [64, 1.25]] },
+  { tekst: "Grafen viser hvor mange milligram $M(t)$ av et legemiddel som er igjen i blodet, $t$ timer etter at det ble tatt.", fn: "M", ord: "mengden", per: "per time", par: [[500, 0.8], [400, 0.75], [400, 0.5], [800, 0.5], [500, 0.9]] },
 ];
 
 // a og b som gir hele tall i x = 0, 1 og 2
@@ -25,6 +33,12 @@ export function lagOppgave(variant, r) {
     [o.a, o.b] = r.velg(EKSP);
     o.f = (x) => o.a * o.b ** x;
     o.punkter = [0, 1, 2].map((x) => [x, o.f(x)]);
+  } else if (variant === "prosent") {
+    o.sit = r.heltall(0, PROSENT.length - 1);
+    [o.a, o.b] = r.velg(PROSENT[o.sit].par);
+    o.f = (x) => o.a * o.b ** x;
+    o.punkter = [0, 1, 2].map((x) => [x, Math.round(o.f(x) * 1e9) / 1e9]);
+    o.pst = Math.round(Math.abs(o.b - 1) * 100);
   } else if (variant === "dobling") {
     o.form = r.velg(["dobling", "halvering"]);
     o.T = r.heltall(2, 5);
@@ -48,6 +62,16 @@ export function figur(o) {
       kurver: [{ f: o.f, navn: "f" }],
       punkter: o.punkter.map(([x, y]) => ({ x, y, tekst: `(${x}, ${des(y)})` })),
       beskrivelse: `Grafen til en eksponentiell funksjon f gjennom punktene ${o.punkter.map(([x, y]) => `(${x}, ${des(y)})`).join(", ")}. Punktene er markert med koordinatene.`,
+    };
+  }
+  if (o.variant === "prosent") {
+    const S = PROSENT[o.sit];
+    const ymax = Math.max(o.a, o.f(6)) * 1.15;
+    return {
+      type: "graf", vindu: [-0.6, 6.8, -ymax * 0.06, ymax], steg: [1, null], akser: ["t", S.fn],
+      kurver: [{ f: o.f, navn: S.fn, fra: 0 }],
+      punkter: o.punkter.slice(0, 2).map(([x, y]) => ({ x, y, tekst: `(${x}, ${y})` })),
+      beskrivelse: `Grafen til en eksponentiell modell ${S.fn} som ${o.b > 1 ? "vokser" : "avtar"}. Punktene ${o.punkter.slice(0, 2).map(([x, y]) => `(${x}, ${y})`).join(" og ")} er markert med koordinatene.`,
     };
   }
   if (o.variant === "dobling") {
@@ -83,6 +107,17 @@ export function tekster(o) {
       losning: [`$f(0) = a = ${o.a}$`, `$f(1) = a \\cdot b = ${des(o.f(1)).replace(",", "{,}")}$ gir $b = \\dfrac{${des(o.f(1)).replace(",", "{,}")}}{${o.a}} = ${des(o.b).replace(",", "{,}")}$.`, tex(ftex)],
     };
   }
+  if (o.variant === "prosent") {
+    const S = PROSENT[o.sit], opp = o.b > 1, bt = des(o.b).replace(",", "{,}"), rt = des(o.pst / 100).replace(",", "{,}");
+    return {
+      tekst: `${S.tekst} Hvor mange prosent ${opp ? "øker" : "synker"} ${S.ord} med ${S.per}?`,
+      svar: `${S.ord[0].toUpperCase() + S.ord.slice(1)} ${opp ? "øker" : "synker"} med $${o.pst}\\,\\%$ ${S.per}.`,
+      losning: [
+        `Vekstfaktoren er $b = \\dfrac{${o.punkter[1][1]}}{${o.punkter[0][1]}} = ${bt}$.`,
+        `$${bt} = 1 ${opp ? "+" : "-"} ${rt}$, så ${S.ord} ${opp ? "øker" : "synker"} med $${o.pst}\\,\\%$ ${S.per}.`,
+      ],
+    };
+  }
   if (o.variant === "dobling") {
     const ord = o.form === "dobling" ? "doblingstiden" : "halveringstiden";
     return {
@@ -108,12 +143,12 @@ export default {
   id: "vekstgraf",
   figurer: true, // alle oppgavene har figur
   tittel: "Vekstmodeller fra graf",
-  beskrivelse: "Les av grafer til eksponentielle og logistiske modeller: a og b i a · bˣ, doblings- og halveringstid, bæreevne og konstanten c.",
-  fag: ["R1"],
+  beskrivelse: "Les av grafer til eksponentielle og logistiske modeller: a og b i a · bˣ, prosentvis vekst, doblings- og halveringstid, og i R1 bæreevne og konstanten c.",
+  fag: ["1T", "R1"],
   tema: ["vekst"],
   ressurser: ["vekst", "modellering-og-regresjon"],
   innstillinger: [
-    { id: "varianter", type: "flervalg", tittel: "Oppgaver", valg: VARIANTER, standard: ["eksponentiell", "dobling", "logistisk"] },
+    { id: "varianter", type: "flervalg", tittel: "Oppgaver", valg: VARIANTER, standard: ["eksponentiell", "prosent", "dobling", "logistisk"] },
   ],
   lag(r, innst) {
     const o = lagOppgave(r.velg(innst.varianter), r);
@@ -122,6 +157,7 @@ export default {
   sprint: true,
   fasit({ data: o }) {
     if (o.variant === "eksponentiell") return { type: "uttrykk", f: (v) => o.f(v.x), tekst: `${o.a}*${o.b}^x` };
+    if (o.variant === "prosent") return { type: "tall", verdier: [o.pst], tekst: String(o.pst) };
     if (o.variant === "dobling") return { type: "tall", verdier: [o.T], tekst: String(o.T) };
     if (o.variant === "bareevne") return { type: "tall", verdier: [o.K], tekst: String(o.K) };
     return { type: "par", navn: ["K", "c"], verdier: [o.K, o.c], tekst: `K = ${o.K}, c = ${o.c}` };
@@ -132,6 +168,10 @@ export default {
     for (const p of fig.punkter || []) {
       if (!(p.x > x0 && p.x < x1 && p.y > y0 && p.y < y1)) feil.push("et punkt er utenfor figuren");
       if (!nesten(o.f(p.x), p.y)) feil.push("et punkt ligger ikke på grafen");
+    }
+    if (o.variant === "prosent") {
+      if (!o.punkter.every(([, y]) => Number.isInteger(y))) feil.push("punktene har ikke hele tall");
+      if (!nesten(o.punkter[1][1] / o.punkter[0][1], 1 + (o.b > 1 ? 1 : -1) * o.pst / 100)) feil.push("prosenten stemmer ikke");
     }
     if (o.variant === "eksponentiell" && !o.punkter.every(([, y]) => Number.isInteger(y * 4))) feil.push("punktene har for mange desimaler");
     if (o.variant === "dobling") {

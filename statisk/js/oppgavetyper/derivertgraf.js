@@ -1,4 +1,4 @@
-// Oppgavetype: graf og derivert (R1).
+// Oppgavetype: graf og derivert (1T og R1). Grafen til f′ er bare med i R1.
 // Eleven leser av grafen til f eller f′: stigningstallet til en tangent, hvor f′(x) = 0, hvor f vokser,
 // og topp- eller bunnpunktet til f fra grafen til f′. Alle punktene som skal leses av, ligger på hele tall.
 
@@ -8,7 +8,7 @@ const VARIANTER = [
   { verdi: "tangent", tekst: "Finn f′(a) fra tangenten" },
   { verdi: "nullpunkter", tekst: "Finn hvor f′(x) = 0" },
   { verdi: "fortegn", tekst: "Finn hvor f vokser og avtar" },
-  { verdi: "fraDerivert", tekst: "Topp- eller bunnpunkt fra grafen til f′" },
+  { verdi: "fraDerivert", tekst: "Topp- eller bunnpunkt fra grafen til f′", fag: ["R1"] },
 ];
 
 const P = (x) => (x < 0 ? `(${x})` : String(x));
@@ -135,7 +135,7 @@ export default {
   figurer: true, // alle oppgavene har figur
   tittel: "Graf og derivert",
   beskrivelse: "Les av grafen: f′(a) fra en tangent, hvor f′(x) = 0, fortegnslinje for f′, og topp- eller bunnpunkt fra grafen til f′.",
-  fag: ["R1"],
+  fag: ["1T", "R1"],
   tema: ["derivasjon"],
   ressurser: ["funksjon-og-derivert", "sekant-tangent"],
   innstillinger: [
