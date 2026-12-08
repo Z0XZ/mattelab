@@ -125,19 +125,44 @@ export function lagHefte(oppsett, variant = 0) {
 
 // ---------------------------------------------------------------- lenker
 
-/** Oppsettet som tekst til adressefeltet (base64url av JSON). */
-export function tilLenke(oppsett) {
-  const bytes = new TextEncoder().encode(JSON.stringify(oppsett));
+const tilB64 = (bytes) => {
   let s = "";
   for (const b of bytes) s += String.fromCharCode(b);
   return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+};
+const fraB64 = (tekst) => Uint8Array.from(atob(tekst.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+
+/** Oppsettet som tekst til adressefeltet (base64url av JSON). */
+export function tilLenke(oppsett) {
+  return tilB64(new TextEncoder().encode(JSON.stringify(oppsett)));
 }
 
 /** Motsatt av tilLenke. Gir null hvis teksten ikke kan leses. */
 export function fraLenke(tekst) {
   try {
-    const s = atob(tekst.replace(/-/g, "+").replace(/_/g, "/"));
-    return JSON.parse(new TextDecoder().decode(Uint8Array.from(s, (c) => c.charCodeAt(0))));
+    return JSON.parse(new TextDecoder().decode(fraB64(tekst)));
+  } catch (e) {
+    return null;
+  }
+}
+
+/**
+ * Kortere lenke til elevene: JSON pakket med deflate og «z» foran (base64 av JSON begynner aldri med z).
+ * Kortere lenke gir en QR-kode med færre ruter, som er lettere å skanne fra tavla.
+ * Nettlesere uten CompressionStream får vanlig lenke.
+ */
+export async function tilKortLenke(oppsett) {
+  if (typeof CompressionStream === "undefined") return tilLenke(oppsett);
+  const strom = new Blob([JSON.stringify(oppsett)]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+  return "z" + tilB64(new Uint8Array(await new Response(strom).arrayBuffer()));
+}
+
+/** Motsatt av tilKortLenke. Leser også vanlige lenker. Gir null hvis teksten ikke kan leses. */
+export async function fraKortLenke(tekst) {
+  if (!tekst || tekst[0] !== "z") return tekst ? fraLenke(tekst) : null;
+  try {
+    const strom = new Blob([fraB64(tekst.slice(1))]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+    return JSON.parse(await new Response(strom).text());
   } catch (e) {
     return null;
   }

@@ -561,6 +561,12 @@ def bygg_alt() -> dict[str, bytes]:
         for k, v in erstatt.items():
             innhold = innhold.replace(k, v)
         innhold = re.sub(r"\{\{figurverktoy(?::(\w+))?\}\}", lambda m: figurverktoy(m.group(1) or ""), innhold)
+        # Ikon fra data/ikoner.json til egne kort, for eksempel på lærersiden: {{ikon:sprint}}
+        def ikon_inn(m):
+            if m.group(1) not in ikoner:
+                raise Byggefeil(f"{s['kilde']}: ukjent ikon {m.group(1)!r} i {{{{ikon:…}}}}")
+            return ikon(m.group(1), ikoner)
+        innhold = re.sub(r"\{\{ikon:([\w-]+)\}\}", ikon_inn, innhold)
         innhold = re.sub(r"\{\{maal:(\w+):([\d,]+)\}\}", lambda m: maal_sitat(km, m.group(1), m.group(2), s["kilde"]), innhold)
         aktiv = s.get("meny") or TYPE_MENY.get(s["type"], s["id"])
         meny = "\n".join(

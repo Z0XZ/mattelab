@@ -7,6 +7,7 @@
 // eller eksport til LaTeX, legges til i VISNINGER nederst. Oppgavetypene trenger ingen endring.
 
 import { tex } from "../utforsker.js";
+import { tegnFigur } from "./figurer.js";
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -20,6 +21,11 @@ export function tilHtml(tekst) {
 }
 
 const BOKSTAVER = "abcdefghijklmnopqrstuvwxyz";
+/** Navnet på en variant: A, B, C … */
+export const variantNavn = (i) => String.fromCharCode(65 + i);
+
+/** Figuren til en oppgave, eller tom tekst. */
+export const figurHtml = (o, klasse = "ark-figur") => (o.figur ? `<figure class="${klasse}">${tegnFigur(o.figur)}</figure>` : "");
 const PLASS = { ingen: 0, litt: 1, mye: 2 };
 
 /**
@@ -32,7 +38,8 @@ export function grupper(b) {
   if (!b.samlet) return b.oppgaver.map((o) => ({ instruks: null, oppgaver: [o], samlet: false }));
   const ut = [], etter = new Map();
   for (const o of b.oppgaver) {
-    const i = o.kort ? instruks(o) : null;
+    // Oppgaver med figur står alltid for seg
+    const i = o.kort && !o.figur ? instruks(o) : null;
     if (i && etter.has(i)) { etter.get(i).oppgaver.push(o); continue; }
     const g = { instruks: i, oppgaver: [o], samlet: !!i };
     if (i) etter.set(i, g);
@@ -43,11 +50,11 @@ export function grupper(b) {
   return ut;
 }
 
-/** Topp på arket: navnelinje, tittel og ingress. */
-function hode(oppsett, navn, tittel = oppsett.tittel) {
+/** Topp på arket: navnelinje, tittel og ingress. merke er for eksempel «Variant A». */
+function hode(oppsett, navn, tittel = oppsett.tittel, merke = "") {
   return `<header class="ark-hode">`
     + (navn ? `<p class="ark-navn"><span>Navn:</span><span class="ark-linje"></span><span>Klasse:</span><span class="ark-linje ark-linje-kort"></span><span>Dato:</span><span class="ark-linje ark-linje-kort"></span></p>` : "")
-    + `<h2 class="ark-tittel">${esc(tittel || "Oppgaver")}</h2>`
+    + `<h2 class="ark-tittel">${esc(tittel || "Oppgaver")}${merke ? ` <span class="lapp-kode">${esc(merke)}</span>` : ""}</h2>`
     + (oppsett.ingress ? `<p class="ark-ingress">${tilHtml(oppsett.ingress)}</p>` : "")
     + `</header>`;
 }
@@ -73,7 +80,7 @@ function oppgaveliste(hefte, { plass: p = "litt", kolonner = 2, overskrifter = f
         fasit.push({ nr, deler: g.oppgaver.map((o, i) => ({ bokstav: BOKSTAVER[i], o })) });
       } else {
         const o = g.oppgaver[0];
-        ut.push(`<li class="ark-oppgave"><span class="ark-nr">${nr}</span><div class="ark-innhold"><div class="ark-tekst">${tilHtml(o.tekst)}</div>${plass(o, faktor)}</div></li>`);
+        ut.push(`<li class="ark-oppgave${o.figur ? " ark-med-figur" : ""}"><span class="ark-nr">${nr}</span><div class="ark-innhold"><div class="ark-tekst">${tilHtml(o.tekst)}</div>${figurHtml(o)}${plass(o, faktor)}</div></li>`);
         fasit.push({ nr, deler: [{ bokstav: "", o }] });
       }
     }
@@ -112,19 +119,26 @@ const arbeidsark = {
     { id: "kolonner", type: "valg", tittel: "Kolonner for deloppgaver", standard: 2, valg: [
       { verdi: 1, tekst: "1" }, { verdi: 2, tekst: "2" }, { verdi: 3, tekst: "3" },
     ] },
+    { id: "varianter", type: "valg", tittel: "Varianter", standard: 1, valg: [
+      { verdi: 1, tekst: "1" }, { verdi: 2, tekst: "2 (A og B)" }, { verdi: 3, tekst: "3" }, { verdi: 4, tekst: "4" },
+    ] },
     { id: "navn", type: "avpaa", tittel: "Linje for navn, klasse og dato", standard: true },
     { id: "overskrifter", type: "avpaa", tittel: "Navnet på oppgavetypen som overskrift", standard: false },
   ],
   vis({ oppsett, valg, lag }) {
     if (!oppsett.blokker.length) return tom;
-    const hefte = lag(0);
-    const { html, fasit } = oppgaveliste(hefte, valg);
-    let ut = `<article class="ark ark-arbeidsark">${hode(oppsett, valg.navn)}${html}</article>`;
-    if (valg.fasit !== "ingen") {
-      ut += `<article class="ark ark-fasit"><header class="ark-hode"><h2 class="ark-tittel">${valg.fasit === "losning" ? "Løsningsforslag" : "Fasit"}: ${esc(oppsett.tittel || "Oppgaver")}</h2></header>`
-        + fasitliste(fasit, valg.fasit === "losning") + `</article>`;
+    // Hver variant har de samme oppgavetypene med andre tall. Fasiten for alle variantene står bak.
+    const ark = [], fasiter = [];
+    for (let v = 0; v < valg.varianter; v++) {
+      const merke = valg.varianter > 1 ? `Variant ${variantNavn(v)}` : "";
+      const { html, fasit } = oppgaveliste(lag(v), valg);
+      ark.push(`<article class="ark ark-arbeidsark">${hode(oppsett, valg.navn, oppsett.tittel, merke)}${html}</article>`);
+      if (valg.fasit !== "ingen") {
+        fasiter.push(`<article class="ark ark-fasit"><header class="ark-hode"><h2 class="ark-tittel">${valg.fasit === "losning" ? "Løsningsforslag" : "Fasit"}: ${esc(oppsett.tittel || "Oppgaver")}${merke ? ` <span class="lapp-kode">${merke}</span>` : ""}</h2></header>`
+          + fasitliste(fasit, valg.fasit === "losning") + `</article>`);
+      }
     }
-    return ut;
+    return ark.join("") + fasiter.join("");
   },
 };
 
@@ -195,7 +209,7 @@ const sprint = {
           const punkter = g.oppgaver.map((o) => {
             nr++;
             svar.push(`<li><span class="ark-nr">${nr}</span><span>${tilHtml(o.svar)}</span></li>`);
-            return `<li class="${kort ? "" : "sprint-lang"}"><span class="ark-nr">${nr}</span><span class="sprint-oppgave">${tilHtml(kort ? o.kort : o.tekst)}</span><span class="sprint-svar" aria-hidden="true"></span></li>`;
+            return `<li class="${kort ? "" : "sprint-lang"}"><span class="ark-nr">${nr}</span><span class="sprint-oppgave">${tilHtml(kort ? o.kort : o.tekst)}${figurHtml(o, "ark-figur sprint-figur")}</span><span class="sprint-svar" aria-hidden="true"></span></li>`;
           });
           deler.push((g.instruks ? `<p class="sprint-instruks">${tilHtml(g.instruks)}</p>` : "") + `<ol class="sprint-liste" style="--kol: ${valg.kolonner}">${punkter.join("")}</ol>`);
         }

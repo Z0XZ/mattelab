@@ -20,6 +20,16 @@ export function delSvar(tekst) {
     .split(";").map((s) => s.trim()).filter(Boolean);
 }
 
+/** Kort hjelp til hvordan svaret skal skrives, til svarfeltet. */
+export function hjelpFor(fasit) {
+  if (fasit.type === "par") return "Skriv x = …, y = …";
+  if (fasit.type === "uttrykk") return "Skriv for eksempel 3x^2 - 2x + 1 eller (x + 3)(x - 5). Bruk ^ for potens og sqrt( ) for rot.";
+  if (fasit.flere) return "Flere løsninger: skriv «og» mellom, for eksempel x = 2 og x = -3. Ingen løsning: skriv «ingen».";
+  if (fasit.kanIngen) return "Skriv tallet, eller «ingen» hvis grenseverdien ikke finnes.";
+  if (fasit.desimaler != null) return `Rund av til ${fasit.desimaler === 1 ? "én desimal" : `${fasit.desimaler} desimaler`}, eller skriv eksakt svar, for eksempel ln(3)/2 eller sqrt(13).`;
+  return "Brøk skrives 3/4, rot skrives sqrt(3).";
+}
+
 /** Fjern «x =», «f'(x) =», «BC ≈» og lignende foran svaret. */
 export function utenNavn(tekst) {
   const s = String(tekst).replace(/\\approx|≈/g, "=");

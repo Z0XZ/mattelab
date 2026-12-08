@@ -11,7 +11,7 @@ import { annonser, lagre, hent } from "./felles.js";
 import { lagTilfeldigFra } from "./tilfeldig.js";
 import { TYPER, finnType, rensOppsett, fraLenke } from "./oppgavegenerator/hefte.js";
 import { VISNINGER, tilHtml } from "./oppgavegenerator/visninger.js";
-import { sjekk, delSvar, utenNavn } from "./sprint/retting.js";
+import { sjekk, delSvar, utenNavn, hjelpFor } from "./sprint/retting.js";
 import { tolk, tilTex } from "./sprint/uttrykk.js";
 import { tex } from "./utforsker.js";
 
@@ -136,14 +136,6 @@ if (rot) {
       return { o, fasit, type: s.type };
     }
     return null;
-  }
-
-  function hjelpFor(fasit) {
-    if (fasit.type === "par") return "Skriv x = …, y = …";
-    if (fasit.type === "uttrykk") return "Skriv for eksempel 3x^2 - 2x + 1 eller (x + 3)(x - 5). Bruk ^ for potens og sqrt( ) for rot.";
-    if (fasit.flere) return "Flere løsninger: skriv «og» mellom, for eksempel x = 2 og x = -3. Ingen løsning: skriv «ingen».";
-    if (fasit.desimaler != null) return `Rund av til ${fasit.desimaler === 1 ? "én desimal" : `${fasit.desimaler} desimaler`}.`;
-    return "Brøk skrives 3/4, rot skrives sqrt(3).";
   }
 
   function visOppgave() {

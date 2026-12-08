@@ -1,64 +1,86 @@
 ---
 tittel: Oppgavegenerator
-beskrivelse: Sett sammen arbeidsark og exit-lapper med nye tall fra flere tema i 1T og R1. Tilpass oppgavene, del oppsettet som lenke og lagre som PDF.
+beskrivelse: Lag oppgavesett med nye tall og figurer fra flere tema i 1T og R1. Skriv ut arbeidsark, exit-lapper og sprintark i flere varianter med fasit, eller del en lenke der elevene får tilbakemelding med en gang.
 meny: laerer
 skript: oppgavegenerator.js
 ---
+<p class="brodsmuler"><a href="{{rot}}laerer.html">For lærere</a> / Oppgavegenerator</p>
 <h1>Oppgavegenerator</h1>
-<p class="ingress">Sett sammen oppgaver fra flere tema til et arbeidsark eller exit-lapper. Nye tall for hvert oppsett, og fasiten bak.</p>
+<p class="ingress">Velg oppgavetyper fra ett eller flere tema, og tilpass dem. Skriv ut arbeidsark, exit-lapper eller sprintark, gjerne i flere varianter med ulike tall. Eller del en lenke der elevene svarer på nettet og får tilbakemelding med en gang.</p>
 
 {{katalog}}
 
 <div class="gen kun-js" id="gen">
-  <div class="gen-panel">
-    <section class="gen-del" aria-labelledby="gen-typer-tittel">
-      <div class="gen-del-topp">
-        <h2 id="gen-typer-tittel" tabindex="-1">Legg til oppgaver</h2>
-        <div class="gen-fagvalg" role="group" aria-label="Vis oppgavetyper for faget">
-          <button type="button" class="filter-knapp" data-fagfilter="" aria-pressed="false">Alle</button>
-          <button type="button" class="filter-knapp t1" data-fagfilter="1T" aria-pressed="false">1T</button>
-          <button type="button" class="filter-knapp r1" data-fagfilter="R1" aria-pressed="false">R1</button>
-        </div>
+  <section class="gen-steg" aria-labelledby="gen-s1">
+    <h2 id="gen-s1" tabindex="-1"><span class="gen-stegnr" aria-hidden="true">1</span> Velg oppgaver</h2>
+    <div class="gen-steg-rad">
+      <div class="gen-fagvalg" role="group" aria-label="Vis oppgavetyper for faget">
+        <button type="button" class="filter-knapp" data-fagfilter="" aria-pressed="false">Alle</button>
+        <button type="button" class="filter-knapp t1" data-fagfilter="1T" aria-pressed="false">1T</button>
+        <button type="button" class="filter-knapp r1" data-fagfilter="R1" aria-pressed="false">R1</button>
       </div>
-      <div class="gen-temavalg" id="gen-temavalg" role="group" aria-label="Tema"></div>
-      <ul class="gen-typer" id="gen-typer"></ul>
-    </section>
+      <p class="merknad">Kryss av for oppgavetypene du vil ha. De legges til i settet under, der du kan tilpasse dem.</p>
+    </div>
+    <div class="gen-velg" id="gen-velg"></div>
+  </section>
 
-    <section class="gen-del" aria-labelledby="gen-blokker-tittel">
-      <div class="gen-del-topp">
-        <h2 id="gen-blokker-tittel">Heftet</h2>
-        <p class="gen-status" id="gen-status" role="status"></p>
-      </div>
-      <p class="merknad" id="gen-blokker-tom">Tomt ennå. Trykk på en oppgavetype over.</p>
+  <section class="gen-steg" aria-labelledby="gen-s2">
+    <div class="gen-steg-hode">
+      <h2 id="gen-s2"><span class="gen-stegnr" aria-hidden="true">2</span> Settet</h2>
+      <p class="gen-status" id="gen-status" role="status"></p>
+    </div>
+    <p class="merknad" id="gen-blokker-tom">Settet er tomt. Kryss av for minst én oppgavetype i steg 1.</p>
+    <div id="gen-sett-innhold">
+      <p class="merknad">Fasiten står under hver oppgave. Endre antall, trekk nye tall eller tilpass hver oppgavetype.</p>
       <ol class="gen-blokker" id="gen-blokker"></ol>
-    </section>
-  </div>
+      <p class="knapperad">
+        <button type="button" class="knapp lys liten" id="gen-nye-alle">Nye tall i alt</button>
+        <button type="button" class="knapp lys liten" id="gen-tom">Tøm settet</button>
+      </p>
+    </div>
+  </section>
 
-  <section class="gen-forhand" aria-labelledby="gen-forhand-tittel">
-    <h2 id="gen-forhand-tittel" class="visuelt-skjult">Utforming og forhåndsvisning</h2>
-    <div class="gen-verktoy">
-      <div class="gen-verktoy-rad">
-        <div class="gen-felt gen-tittelfelt"><label for="gen-tittel">Tittel</label><input id="gen-tittel" type="text" maxlength="120" autocomplete="off"></div>
-        <div class="gen-felt"><label for="gen-visning">Visning</label><select id="gen-visning"></select></div>
-        <div class="gen-visning-valg" id="gen-visning-valg"></div>
-      </div>
-      <div class="gen-verktoy-rad gen-handlinger">
-        <button type="button" class="knapp liten" id="gen-skriv-ut">Skriv ut / PDF</button>
-        <button type="button" class="knapp lys liten" id="gen-kopier">Kopier lenke</button>
-        <a class="knapp lys liten" id="gen-sprint" href="{{rot}}sprint.html">Sprint på skjerm</a>
-        <button type="button" class="knapp lys liten" id="gen-flere" aria-expanded="false" aria-controls="gen-flere-valg">Flere valg</button>
-        <span class="lenkestatus" id="gen-lenkestatus" role="status"></span>
-      </div>
-      <div class="gen-flere-valg" id="gen-flere-valg" hidden>
-        <div class="gen-felt"><label for="gen-ingress">Tekst under tittelen</label><input id="gen-ingress" type="text" maxlength="400" autocomplete="off" placeholder="For eksempel: Uten hjelpemidler. 30 minutter."></div>
-        <div class="knapperad">
-          <button type="button" class="knapp lys liten" id="gen-nye-alle">Nye tall i alt</button>
-          <button type="button" class="knapp lys liten" id="gen-tom">Tøm heftet</button>
+  <section class="gen-steg" aria-labelledby="gen-s3" id="gen-steg3">
+    <h2 id="gen-s3"><span class="gen-stegnr" aria-hidden="true">3</span> Bruk settet</h2>
+    <div class="gen-innst">
+      <div class="gen-felt gen-tittelfelt"><label for="gen-tittel">Tittel</label><input id="gen-tittel" type="text" maxlength="120" autocomplete="off"></div>
+      <div class="gen-felt gen-tittelfelt"><label for="gen-ingress">Tekst under tittelen</label><input id="gen-ingress" type="text" maxlength="400" autocomplete="off" placeholder="For eksempel: Uten hjelpemidler. 30 minutter."></div>
+    </div>
+    <div class="gen-bruk">
+      <div class="gen-bruk-del">
+        <h3>Skriv ut</h3>
+        <div class="gen-innst">
+          <div class="gen-felt"><label for="gen-visning">Type ark</label><select id="gen-visning"></select></div>
+          <div class="gen-visning-valg" id="gen-visning-valg"></div>
         </div>
-        <p class="merknad">Velg «Lagre som PDF» i utskriftsvinduet, og slå av «Topptekst og bunntekst». Lenken gir nøyaktig de samme oppgavene igjen.</p>
+        <p class="knapperad">
+          <button type="button" class="knapp liten" id="gen-skriv-oppg">Oppgaveark</button>
+          <button type="button" class="knapp lys liten" id="gen-skriv-fasit">Fasit</button>
+          <button type="button" class="knapp lys liten" id="gen-skriv-alt">Alt samlet</button>
+        </p>
+        <p class="merknad">Velg «Lagre som PDF» i utskriftsvinduet for å lage en PDF, og slå av «Topptekst og bunntekst».</p>
+      </div>
+      <div class="gen-bruk-del">
+        <h3>Del med elevene</h3>
+        <div class="gen-del-lenke">
+          <div class="gen-qr" id="gen-qr" aria-hidden="true"></div>
+          <div>
+            <p class="gen-lenketekst"><a id="gen-elevlenke" href="{{rot}}oppgavesett.html" target="_blank" rel="noopener"></a></p>
+            <p class="knapperad">
+              <button type="button" class="knapp liten" id="gen-kopier-elev">Kopier lenken</button>
+              <a class="knapp lys liten" id="gen-sprint" href="{{rot}}sprint.html">Sprint på skjerm</a>
+            </p>
+            <label class="gen-chip"><input type="checkbox" id="gen-elev-losning" checked><span>Elevene kan se løsningsforslaget</span></label>
+            <p class="lenkestatus" id="gen-lenkestatus" role="status"></p>
+          </div>
+        </div>
+        <p class="merknad">Elevene svarer på nettet og får tilbakemelding med en gang. Med flere varianter får hver elev en tilfeldig variant. Adressen til denne siden lagrer også settet, så du kan bokmerke den.</p>
       </div>
     </div>
-    <div class="gen-papir" id="gen-ark"></div>
+    <details class="gen-forhand" id="gen-forhand">
+      <summary>Forhåndsvisning av arket</summary>
+      <div class="gen-papir" id="gen-ark"></div>
+    </details>
   </section>
 </div>
 
@@ -69,10 +91,11 @@ skript: oppgavegenerator.js
 <div class="tekst gen-om">
 <h2>Slik virker det</h2>
 <ul>
-  <li>Hver blokk har sitt eget frø. Det gjør at samme lenke alltid gir de samme oppgavene. Pila i blokken gir nye tall.</li>
-  <li>Fasiten regnes ut av den samme koden som lager oppgavene. Testene sjekker den med tusenvis av tilfeldige oppgaver.</li>
-  <li>Flere av oppgavetypene finnes også som øvinger under <a href="{{rot}}varierende/index.html">Varierende undervisning</a>. Der kan elevene øve på skjermen og få tilbakemelding.</li>
-  <li><strong>Sprintark</strong> passer til korte, daglige økter: Elevene gjør så mange oppgaver de rekker på for eksempel 2 minutter, og teller opp riktige etterpå. Velg 5 ark for å få nye tall til hver dag i en uke. Velg oppgavetyper med korte oppgaver, som kvadratsetningene, faktorisering, potensregler og likninger.</li>
-  <li>Ingenting lagres på noen tjener. Det siste oppsettet huskes bare i denne nettleseren.</li>
+  <li><strong>Nye tall med fasit.</strong> Hver oppgavetype har sitt eget frø. Samme lenke gir alltid de samme oppgavene, så fasiten passer til det elevene får. Fasiten regnes ut av den samme koden som lager oppgavene, og testene sjekker den med tusenvis av tilfeldige oppgaver.</li>
+  <li><strong>Varianter.</strong> Med flere varianter får hver variant sine egne tall i de samme oppgavetypene. To varianter gir A og B til en prøve. Fasiten har alle variantene.</li>
+  <li><strong>Figurer.</strong> Noen oppgavetyper har figurer, for eksempel «Les av grafen», trekanter og vektorer. Figurene har en tekst som skjermlesere leser opp.</li>
+  <li><strong>Sprintark</strong> passer til korte, daglige økter: Elevene gjør så mange oppgaver de rekker på for eksempel 2 minutter, og teller opp riktige etterpå. Velg 5 ark for å få nye tall til hver dag i en uke.</li>
+  <li><strong>Lenke til elevene.</strong> Oppgaver som kan rettes automatisk, får et svarfelt. Andre oppgaver har en knapp der eleven ser svaret og sjekker selv. Lenken er ikke låst, så en elev som kan litt om nettadresser, kan finne fasiten. Bruk derfor utskrift til prøver.</li>
+  <li><strong>Ingen lagring.</strong> Ingenting lagres på noen tjener. Det siste settet huskes bare i denne nettleseren, og svarene til elevene bare i deres nettleser. Du ser ikke hvordan elevene svarte.</li>
 </ul>
 </div>

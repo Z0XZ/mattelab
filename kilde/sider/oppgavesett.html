@@ -1,0 +1,24 @@
+---
+tittel: Oppgavesett
+beskrivelse: Oppgaver fra læreren. Svar på nettet og få tilbakemelding med en gang.
+meny: varierende
+skript: oppgavesett.js
+---
+<div class="os kun-js" id="os">
+  <h1 id="os-tittel">Oppgavesett</h1>
+  <p class="ingress" id="os-ingress" hidden></p>
+  <div class="os-topp">
+    <p class="os-status" id="os-status" role="status"></p>
+    <div class="gen-felt os-variant" id="os-variant-felt" hidden><label for="os-variant">Variant</label><select id="os-variant"></select></div>
+  </div>
+  <p class="merknad" id="os-hjelp">Skriv svaret og trykk «Sjekk». Oppgaver uten svarfelt sjekker du selv med «Vis svar». Svarene dine lagres bare i denne nettleseren.</p>
+  <ol class="os-liste" id="os-liste"></ol>
+  <p class="knapperad"><button type="button" class="knapp lys liten" id="os-nullstill">Start på nytt</button></p>
+  <div class="boks-info" id="os-tom" hidden>
+    <p>Lenken inneholder ingen oppgaver. Be læreren om en ny lenke, eller lag et eget sett i <a href="{{rot}}oppgavegenerator.html">oppgavegeneratoren</a>.</p>
+  </div>
+</div>
+
+<div class="noscript-melding kun-uten-js">
+  <p><strong>Oppgavesettet trenger JavaScript.</strong> Oppgavene lages i nettleseren fra lenken du fikk av læreren.</p>
+</div>

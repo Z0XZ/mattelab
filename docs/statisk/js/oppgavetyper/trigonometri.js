@@ -86,8 +86,33 @@ export function tekster(o) {
   };
 }
 
+/** Tall til figuren: 4,5. */
+const des = (x) => (Number.isInteger(x) ? String(x) : x.toFixed(1).replace(".", ","));
+
+/** Figur av trekanten med C i origo, A på x-aksen og B på y-aksen. Det som skal finnes, er merket med «?». */
+export function figur(o) {
+  if (o.variant === "eksakt") return null;
+  const { a, b } = o.sider;
+  const sider = {}, vinkler = { C: "rett" };
+  const navnPaa = { a: "BC", b: "AC", c: "AB" };
+  if (o.variant === "side") {
+    sider[navnPaa[o.gitt]] = des(o.verdi);
+    sider[navnPaa[o.ukjent]] = "?";
+    vinkler.A = `${o.A}°`;
+  } else {
+    for (const s of o.par) sider[navnPaa[s]] = des(o.sider[s]);
+    vinkler.A = "?";
+  }
+  const kjent = Object.entries(sider).filter(([, t]) => t !== "?").map(([n, t]) => `${n} = ${t}`);
+  return {
+    type: "trekant", punkter: [[b, 0], [0, a], [0, 0]], navn: ["A", "B", "C"], sider, vinkler,
+    beskrivelse: `Rettvinklet trekant ABC med den rette vinkelen i C. ${kjent.join(", ")}${vinkler.A !== "?" ? `, vinkel A = ${o.A} grader` : ""}. ${o.variant === "side" ? `Siden ${navnPaa[o.ukjent]}` : "Vinkel A"} er merket med spørsmålstegn.`,
+  };
+}
+
 export default {
   id: "trigonometri",
+  figurer: true, // noen av oppgavene har figur
   tittel: "Rettvinklede trekanter",
   beskrivelse: "Finn sider og vinkler med sinus, cosinus og tangens, og eksakte verdier for 30°, 45° og 60°.",
   fag: ["1T"],
@@ -96,10 +121,12 @@ export default {
   samles: true,
   innstillinger: [
     { id: "varianter", type: "flervalg", tittel: "Oppgaver", valg: VARIANTER, standard: ["side", "vinkel"] },
+    { id: "figur", type: "avpaa", tittel: "Med figur", standard: true },
   ],
   lag(r, innst) {
     const o = lagOppgave(r.velg(innst.varianter), r);
-    return { ...tekster(o), data: o };
+    const fig = innst.figur === false ? null : figur(o);
+    return { ...tekster(o), ...(fig ? { figur: fig } : {}), data: o };
   },
   sprint: true,
   fasit({ data: o }) {

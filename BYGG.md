@@ -128,17 +128,29 @@ Et opplegg (`type: opplegg` i `kilde/opplegg/`) har `varighet:` og en tidsplan:
 
 ## Oppgavegeneratoren
 
-Siden `oppgavegenerator.html` (kilde i `kilde/sider/`) setter sammen arbeidsark og exit-lapper. Alt skjer i nettleseren:
+Siden `oppgavegenerator.html` (kilde i `kilde/sider/`) har tre steg, som på fysikklab.no: 1 velg oppgavetyper (avkrysning per tema), 2 settet (oppgavene med fasit under, antall og «Tilpass» per type), 3 bruk settet (arbeidsark, exit-lapper eller sprintark, utskrift av oppgaver og fasit hver for seg, og lenke med QR-kode til elevene). Alt skjer i nettleseren:
 
 - `statisk/js/oppgavetyper/` har én modul per oppgavetype. Den lager oppgaver, svar og løsningsforslag som tekst med formler i `$…$`. Øvingene bruker de samme modulene. Formatet er forklart øverst i `statisk/js/oppgavegenerator/typer.js`. En ny type legges til i lista der.
 - `statisk/js/oppgavegenerator/hefte.js` gjør oppsettet om til oppgaver. Hver blokk har sitt eget frø, så samme oppsett gir alltid de samme oppgavene. Oppsettet står i adressen som `?h=…`.
 - `statisk/js/oppgavegenerator/visninger.js` har visningene (arbeidsark, exit-lapper, sprintark). En ny visning legges til i `VISNINGER`.
 - Oppgaver med samme `instruks` og en kort form (`kort`) samles til én oppgave med deloppgaver a), b), c) når typen har `samles: true`. Sprintarket samler dem alltid.
 - Felles hjelp for TeX og polynomer ligger i `statisk/js/oppgavetyper/hjelp.js`.
+- **Figurer:** En oppgave kan ha `figur` (en graf med kurver, punkter, asymptoter og vektorer, eller en trekant) som data. `statisk/js/oppgavegenerator/figurer.js` tegner den som SVG. Figuren må ha `beskrivelse`, som skjermlesere leser opp. Sett `figurer: true` på typen, så får den merket «figur» i steg 1.
+- **Varianter:** Arbeidsarket kan ha 1–4 varianter (A, B …) med nye tall i de samme oppgavetypene. Fasiten har alle variantene.
 - PDF lages med nettleserens utskrift (`@page hefte` i `stil.css`).
 - Kompetansemålene til en oppgavetype hentes fra koblingene i `data/koblinger.json` til øvingen (`ovelse:`) og de andre ressursene (`ressurser:`) typen hører til.
 - `?type=derivasjonsregler` åpner generatoren med den oppgavetypen lagt til.
-- Testene (seksjon 16) lager 1500 oppgaver per type med tilfeldige innstillinger og sjekker tekst, formler og fasit.
+- Testene (seksjon 16) lager 1500 oppgaver per type med tilfeldige innstillinger og sjekker tekst, formler, figurer og at fasiten godtar sitt eget svar.
+
+## Oppgavesett til elevene
+
+Siden `oppgavesett.html?h=…` (kilde i `kilde/sider/`, skript `statisk/js/oppgavesett.js`) viser settet fra generatoren til elevene.
+
+- Lenken er pakket med `deflate-raw` og har `z` foran (`tilKortLenke` og `fraKortLenke` i `hefte.js`). Vanlige lenker uten `z` virker også.
+- `l=0` skjuler løsningsforslaget. `v=2` gir to varianter. Hver elev får en tilfeldig variant og kan bytte.
+- Oppgaver der typen har `fasit`, får et svarfelt og rettes med `statisk/js/sprint/retting.js`. Andre oppgaver har «Vis svar».
+- Svarene lagres bare i elevens nettleser. Læreren ser ikke svarene.
+- QR-koden lages med qrcode-generator 1.4.4 (MIT-lisens) i `statisk/lib/qrcode/`, som lastes først når den trengs.
 
 ## Sprint på skjermen
 

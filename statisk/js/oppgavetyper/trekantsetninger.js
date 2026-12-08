@@ -86,8 +86,35 @@ export function tekster(o) {
   }
 }
 
+/** Tall til figuren: 4,5. */
+const des = (x) => (Number.isInteger(x) ? String(x) : x.toFixed(1).replace(".", ","));
+
+/**
+ * Figur av trekanten i riktig målestokk: C i origo, A på x-aksen og B i vinkel C fra x-aksen.
+ * Det som er gitt i teksten, står på figuren. Det som skal finnes, er merket med «?».
+ */
+export function figur(o) {
+  const t = o.t, sider = {}, vinkler = {};
+  const sett = { a: () => (sider.BC = des(t.a)), b: () => (sider.AC = des(t.b)), c: () => (sider.AB = des(Math.round(t.c))) };
+  const gitt = { areal: ["a", "b", "C"], cosinusSide: ["a", "b", "C"], cosinusVinkel: ["a", "b", "c"], sinusSide: ["a", "A", "B"], sinusVinkel: ["a", "b", "A"] }[o.variant];
+  for (const g of gitt) {
+    if (sett[g]) sett[g]();
+    else vinkler[g] = `${g === "A" && o.A ? o.A : g === "B" && o.B ? o.B : t[g]}°`;
+  }
+  if (o.variant === "cosinusSide") sider.AB = "?";
+  if (o.variant === "sinusSide") sider.AC = "?";
+  if (o.variant === "cosinusVinkel") vinkler.C = "?";
+  if (o.variant === "sinusVinkel") vinkler.B = "?";
+  const tekst = [...Object.entries(sider).map(([n, v]) => `${n} = ${v}`), ...Object.entries(vinkler).map(([n, v]) => `vinkel ${n} = ${v}`)].join(", ");
+  return {
+    type: "trekant", punkter: [[t.b, 0], [t.a * Math.cos(t.C * RAD), t.a * Math.sin(t.C * RAD)], [0, 0]], navn: ["A", "B", "C"], sider, vinkler,
+    beskrivelse: `Trekant ABC tegnet i målestokk: ${tekst.replace(/\?/g, "ukjent")}.${o.variant === "areal" ? " Arealet skal finnes." : ""}`,
+  };
+}
+
 export default {
   id: "trekantsetninger",
+  figurer: true, // noen av oppgavene har figur
   tittel: "Areal-, sinus- og cosinussetningen",
   beskrivelse: "Finn areal, sider og vinkler i vilkårlige trekanter med arealsetningen, sinussetningen og cosinussetningen.",
   fag: ["1T"],
@@ -95,10 +122,11 @@ export default {
   ressurser: ["trekant"],
   innstillinger: [
     { id: "varianter", type: "flervalg", tittel: "Oppgaver", valg: VARIANTER, standard: ["areal", "sinusSide", "cosinusSide"] },
+    { id: "figur", type: "avpaa", tittel: "Med figur", standard: true },
   ],
   lag(r, innst) {
     const o = lagOppgave(r.velg(innst.varianter), r);
-    return { ...tekster(o), plass: 3, data: o };
+    return { ...tekster(o), ...(innst.figur === false ? {} : { figur: figur(o) }), plass: 3, data: o };
   },
   sprint: true,
   fasit: ({ data: o }) => ({ type: "tall", verdier: [o.fasit], desimaler: 1, tekst: texDes(o.fasit, 1) }),

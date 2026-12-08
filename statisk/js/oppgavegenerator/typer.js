@@ -17,8 +17,9 @@
 //       { id, type: "avpaa",    tittel, standard: true },
 //     ],
 //     lag(r, innst) {                        // ren funksjon. Samme frø gir samme oppgave
-//       return { tekst, instruks?, kort?, svar, losning?: [...], plass?: 1–5, data };
+//       return { tekst, instruks?, kort?, svar, losning?: [...], plass?: 1–5, figur?, data };
 //       // tekst: hele oppgaven. instruks + kort: «Faktoriser.» + «$x^2 - 9$», til deloppgaver og sprintark
+//       // figur: en graf eller en trekant som data, med beskrivelse til skjermlesere (se oppgavegenerator/figurer.js)
 //     },
 //     kontroller(oppgave) { return []; },    // for testene: liste med feil i fasiten
 //   };
@@ -45,14 +46,22 @@ import tangentlikning from "../oppgavetyper/tangentlikning.js";
 import derivasjonsregler from "../oppgavetyper/derivasjonsregler.js";
 import trigonometri from "../oppgavetyper/trigonometri.js";
 import trekantsetninger from "../oppgavetyper/trekantsetninger.js";
+import grafer from "../oppgavetyper/grafer.js";
+import ekstremalpunkter from "../oppgavetyper/ekstremalpunkter.js";
+import grenseverdier from "../oppgavetyper/grenseverdier.js";
+import logaritmer from "../oppgavetyper/logaritmer.js";
+import vektorer from "../oppgavetyper/vektorer.js";
 
 /** Alle oppgavetypene, omtrent i den rekkefølgen temaene kommer i 1T. I generatoren grupperes de etter første tema. */
 export const TYPER = [
   kvadratsetningene, faktorisering, potensregler, rasjonaleUttrykk, polynomdivisjon, fullforKvadratet,
   lineaereLikninger, andregradslikninger, likningssett, andregradsulikheter,
-  stigningstall, andregradsfunksjoner, rasjonale,
-  vekstfart, tangentlikning, derivasjonsregler,
+  stigningstall, andregradsfunksjoner, rasjonale, grafer,
+  grenseverdier,
+  vekstfart, tangentlikning, derivasjonsregler, ekstremalpunkter,
+  logaritmer,
   trigonometri, trekantsetninger,
+  vektorer,
 ];
 
 export const finnType = (id) => TYPER.find((t) => t.id === id) || null;
