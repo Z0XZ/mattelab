@@ -1,0 +1,29 @@
+---
+tittel: Bli med i klassekamp
+beskrivelse: Skriv koden fra tavla og et kallenavn, og svar på spørsmålene i klassekampen på mobilen.
+skript: kamp.js
+---
+{{katalog}}
+
+<div class="kamp kun-js" id="kamp">
+  <section id="kamp-inn" class="kamp-del" aria-labelledby="kamp-tittel">
+    <h1 id="kamp-tittel">Bli med i klassekamp</h1>
+    <div class="boks-info" id="kamp-ikke-klar" hidden><p>Klassekampen er ikke satt opp ennå.</p></div>
+    <form id="kamp-skjema" class="kamp-skjema" novalidate>
+      <div class="gen-felt"><label for="kamp-kode">Koden på tavla</label><input id="kamp-kode" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" maxlength="5" spellcheck="false" required></div>
+      <div class="gen-felt"><label for="kamp-navn">Kallenavn</label><input id="kamp-navn" type="text" autocomplete="off" maxlength="20" required></div>
+      <p class="merknad">Bruk et kallenavn, ikke hele navnet ditt. Alle i klassen ser det.</p>
+      <p class="kamp-feil" id="kamp-feil" role="alert" hidden></p>
+      <button type="submit" class="knapp" id="kamp-bli-med">Bli med</button>
+    </form>
+  </section>
+
+  <section id="kamp-spill" class="kamp-del" hidden aria-live="polite">
+    <p class="kamp-hvem" id="kamp-hvem"></p>
+    <div id="kamp-innhold"></div>
+  </section>
+</div>
+
+<div class="noscript-melding kun-uten-js">
+  <p><strong>Klassekampen trenger JavaScript.</strong></p>
+</div>

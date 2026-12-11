@@ -1,0 +1,91 @@
+---
+tittel: Klassekamp
+beskrivelse: En quiz for hele klassen i 1T og R1. Spørsmålene vises på tavla, elevene svarer på mobilen og får poeng. Etter hvert spørsmål ser dere hvilke feil som går igjen. Gratis og uten innlogging.
+meny: lag
+skript: klassekamp.js
+---
+<p class="brodsmuler"><a href="{{rot}}lag.html">Lag til timen</a> / Klassekamp</p>
+
+{{katalog}}
+
+<div class="kk kun-js" id="kk">
+  <section class="kk-del" id="kk-oppsett" aria-labelledby="kk-tittel">
+    <h1 id="kk-tittel">Klassekamp</h1>
+    <p class="ingress">En quiz for hele klassen. Du viser spørsmålene på tavla, og elevene svarer på mobilen. De får poeng for riktige svar og litt ekstra for fart. Etter hvert spørsmål ser dere hvilke feil som går igjen.</p>
+    <div class="boks-info" id="kk-ikke-klar" hidden><p>Klassekampen er ikke satt opp ennå. Den trenger en server for å samle svarene fra elevene.</p></div>
+
+    <div class="gen-steg">
+      <h2><span class="gen-stegnr" aria-hidden="true">1</span> Hva skal kampen handle om?</h2>
+      <p class="akt-forklaring" id="kk-kilde-tekst">Velg et tema. Fagvalget øverst på siden bestemmer hvilke temaer som vises.</p>
+      <div class="akt-tema" id="kk-temaer" role="group" aria-label="Tema"></div>
+      <p class="kk-fra-sett" id="kk-fra-sett" hidden></p>
+    </div>
+
+    <div class="gen-steg">
+      <h2><span class="gen-stegnr" aria-hidden="true">2</span> Innstillinger</h2>
+      <label class="gen-chip kk-standard"><input type="checkbox" id="kk-standard" checked><span>Standardkamp med felles toppliste: 10 spørsmål, 20 sekunder</span></label>
+      <div class="kk-innst">
+        <div class="gen-felt"><label for="kk-antall">Antall spørsmål</label><select id="kk-antall"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></div>
+        <div class="gen-felt"><label for="kk-tid">Tid per spørsmål</label><select id="kk-tid"><option value="10">10 sekunder</option><option value="20" selected>20 sekunder</option><option value="30">30 sekunder</option><option value="60">60 sekunder</option></select></div>
+      </div>
+      <p class="merknad">I en standardkamp kan elevene legge resultatet sitt på en felles toppliste for temaet, med kallenavn. Alle får de samme oppgavetypene og den samme tiden, men nye tall.</p>
+    </div>
+
+    <p class="akt-melding akt-advarsel" id="kk-melding" role="status" hidden></p>
+    <p class="knapperad"><button type="button" class="knapp" id="kk-lag">Lag kampen</button> <a href="{{rot}}toppliste.html">Se den felles topplisten</a></p>
+  </section>
+
+  <section class="kk-del kk-tavle" id="kk-lobby" hidden aria-labelledby="kk-lobby-tittel">
+    <h1 id="kk-lobby-tittel" class="kk-lobby-tittel">Bli med på <strong>mattelab.no/kamp</strong></h1>
+    <div class="kk-lobby">
+      <div class="kk-kode-boks">
+        <p class="kk-kode-etikett">Koden er</p>
+        <p class="kk-kode" id="kk-kode"></p>
+        <div class="kk-qr" id="kk-qr" aria-hidden="true"></div>
+      </div>
+      <div class="kk-spillere-boks">
+        <h2 class="kk-antall" id="kk-antall-med" role="status">Ingen er med ennå</h2>
+        <ul class="kk-spillere" id="kk-spillere"></ul>
+        <p class="merknad">Trykk på et kallenavn for å fjerne det.</p>
+      </div>
+    </div>
+    <p class="knapperad"><button type="button" class="knapp" id="kk-start" disabled>Start kampen</button> <button type="button" class="knapp lys" id="kk-avbryt">Avbryt</button> <button type="button" class="knapp lys kk-fullskjerm" data-fullskjerm>Fullskjerm</button></p>
+  </section>
+
+  <section class="kk-del kk-tavle" id="kk-spm" hidden aria-labelledby="kk-spm-nr">
+    <div class="kk-topp">
+      <p class="kk-nr" id="kk-spm-nr"></p>
+      <p class="kk-svart" id="kk-svart" role="status"></p>
+      <p class="kk-tid" id="kk-tid-igjen" aria-live="off"></p>
+    </div>
+    <div class="kk-tidslinje" aria-hidden="true"><span id="kk-tidslinje"></span></div>
+    <div class="kk-tekst" id="kk-tekst"></div>
+    <ol class="kk-alt" id="kk-alt"></ol>
+    <div class="kk-forklaring" id="kk-forklaring" hidden></div>
+    <div class="kk-ledere" id="kk-ledere" hidden></div>
+    <p class="knapperad"><button type="button" class="knapp" id="kk-vis-svar">Vis svaret nå</button> <button type="button" class="knapp" id="kk-neste" hidden>Neste spørsmål</button> <button type="button" class="knapp lys kk-fullskjerm" data-fullskjerm>Fullskjerm</button></p>
+  </section>
+
+  <section class="kk-del kk-tavle" id="kk-slutt" hidden aria-labelledby="kk-slutt-tittel">
+    <h1 id="kk-slutt-tittel">Resultatet</h1>
+    <ol class="kk-pall" id="kk-pall"></ol>
+    <ol class="kk-resultat" id="kk-resultat"></ol>
+    <p class="kk-til-liste" id="kk-til-liste" hidden></p>
+    <p class="knapperad"><button type="button" class="knapp" id="kk-ny">Ny kamp</button></p>
+  </section>
+</div>
+
+<div class="noscript-melding kun-uten-js">
+  <p><strong>Klassekampen trenger JavaScript.</strong></p>
+</div>
+
+<div class="tekst gen-om">
+<h2>Slik virker det</h2>
+<ul>
+  <li><strong>Spørsmålene</strong> er flervalg med nye tall. Svaralternativene er det riktige svaret og typiske feil, for eksempel å glemme dobbeltleddet i en kvadratsetning. Oppgaver med figur er ikke med, for spørsmålene vises også på mobilene.</li>
+  <li><strong>Poeng:</strong> 500 for riktig svar, og opptil 500 til etter hvor fort svaret kom. Det første svaret gjelder.</li>
+  <li><strong>Etter hvert spørsmål</strong> ser dere hvor mange som valgte hvert alternativ. Har mange valgt det samme feilsvaret, står forklaringen på tavla. Bruk den til en kort samtale før neste spørsmål.</li>
+  <li><strong>Fra oppgavegeneratoren:</strong> Knappen «Klassekamp» i generatoren lager en kamp av settet ditt. Slike kamper har ingen felles toppliste.</li>
+  <li><strong>Personvern:</strong> Elevene bruker bare et kallenavn. Kampen, kallenavnene og svarene lagres på en server i ett døgn og slettes så. På den felles topplisten står bare kallenavn, valgfri skole og poeng, og bare når eleven selv vil. Les mer under <a href="{{rot}}om.html#personvern">personvern</a>.</li>
+</ul>
+</div>

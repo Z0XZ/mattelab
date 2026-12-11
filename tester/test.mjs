@@ -2707,6 +2707,147 @@ console.log("\n18. Fullskjerm i utforskerne");
   await kontekst.close();
 }
 
+// ---------------------------------------------------------------- 19. klassekamp
+// Serveren er supabase/klassekamp.sql i PGlite (PostgreSQL i Node), med rollene anon og authenticated som i Supabase.
+// Sidene får en testadresse (window.mattelabKlassekampTest), og Playwright sender kallene dit til PGlite.
+console.log("\n19. Klassekamp: database, lærer, to elever og felles toppliste");
+{
+  const { PGlite } = await import("@electric-sql/pglite");
+  const db = new PGlite();
+  await db.exec("create role anon; create role authenticated;");
+  const sqlFil = fs.readFileSync(path.join(ROT, "supabase", "klassekamp.sql"), "utf8");
+  await db.exec(sqlFil);
+  await db.exec(sqlFil);
+  sjekk(true, "klassekamp.sql: kan kjøres to ganger");
+  // Ett kall som anon, som i Supabase. Lister og objekter sendes som JSON (jsonb).
+  const kall = async (navn, data) => {
+    const k = Object.keys(data), v = k.map((x) => (data[x] !== null && typeof data[x] === "object" ? JSON.stringify(data[x]) : data[x]));
+    await db.exec("set role anon");
+    try { return { r: (await db.query(`select ${navn}(${k.map((x, i) => `${x} => $${i + 1}`).join(", ")}) as r`, v)).rows[0].r }; }
+    catch (e) { return { feil: e.message }; }
+    finally { await db.exec("reset role"); }
+  };
+  // Sikkerheten i databasen
+  await db.exec("set role anon");
+  let lukket = 0;
+  for (const q of ["select * from ml_kk_kamper", "select * from ml_kk_svar", "select * from ml_kk_toppliste", "select ml_kk_finn('ABCDE')"]) {
+    try { await db.query(q); } catch (e) { lukket++; }
+  }
+  await db.exec("reset role");
+  sjekk(lukket === 4, "klassekamp: nettsiden kan ikke lese tabellene eller hjelpefunksjonene direkte", `${lukket} av 4 lukket`);
+  sjekk((await kall("ml_kk_ny", { p_tittel: "x", p_antall: 5, p_tid: 20, p_liste: "1t-algebra" })).feil?.includes("standardkamper"), "klassekamp: bare standardkamper (10 spørsmål, 20 sekunder) kan ha felles toppliste");
+
+  const ruter = async (ctx) => {
+    await ctx.addInitScript(() => { window.mattelabKlassekampTest = { adresse: "https://test.supabase.co", nokkel: "test" }; });
+    await ctx.route("https://test.supabase.co/rest/v1/rpc/**", async (route) => {
+      const navn = route.request().url().split("/rpc/")[1], data = JSON.parse(route.request().postData() || "{}");
+      const { r, feil: f } = await kall(navn, data);
+      await route.fulfill(f ? { status: 400, contentType: "application/json", body: JSON.stringify({ message: f }) } : { status: 200, contentType: "application/json", body: JSON.stringify(r) });
+    });
+  };
+  const pk = [];
+  const lag = async (bredde = 1280) => {
+    const ctx = await nettleser.newContext({ viewport: { width: bredde, height: 900 } });
+    await ruter(ctx);
+    const s = await ctx.newPage();
+    s.on("pageerror", (e) => pk.push(e.message));
+    return { ctx, s };
+  };
+  // Læreren lager en standardkamp i algebra
+  const { ctx: lk, s: l } = await lag();
+  await l.goto(BASE + "klassekamp.html?tema=algebra", { waitUntil: "networkidle" });
+  sjekk(await l.isHidden("#kk-ikke-klar") && (await l.getAttribute('#kk-temaer [data-tema="algebra"]', "aria-pressed")) === "true" && await l.isChecked("#kk-standard") && await l.isDisabled("#kk-antall"), "klassekamp: ?tema=algebra velger temaet, og standardkamp er valgt");
+  await l.click("#kk-lag");
+  await l.waitForSelector("#kk-lobby:not([hidden])");
+  const kode = await l.textContent("#kk-kode");
+  const kamp = await l.evaluate(() => window.mattelabKlassekamp.kamp());
+  sjekk(/^[A-HJ-NP-Z2-9]{5}$/.test(kode) && kamp.sporsmal.length === 10 && kamp.liste === "alle-algebra" && await l.locator("#kk-qr svg").count() === 1, `klassekamp: kampen har kode ${kode}, QR-kode og 10 spørsmål`);
+  sjekk(kamp.sporsmal.every((x) => x.alt.length >= 3 && x.alt[x.riktig] && new Set(x.alt).size === x.alt.length), "klassekamp: hvert spørsmål har minst tre ulike alternativer og ett riktig");
+  sjekk(await l.isDisabled("#kk-start"), "klassekamp: kampen kan ikke starte før noen er med");
+  // To elever blir med
+  const elev = async (navn) => {
+    const { ctx, s } = await lag(360);
+    await s.goto(BASE + `kamp.html?k=${kode}`, { waitUntil: "networkidle" });
+    await s.fill("#kamp-navn", navn);
+    await s.click("#kamp-bli-med");
+    await s.waitForSelector("#kamp-spill:not([hidden])");
+    return { ctx, s };
+  };
+  const { ctx: ek1, s: e1 } = await elev("Kari");
+  const { ctx: ek2, s: e2 } = await elev("Ola");
+  sjekk((await e1.inputValue("#kamp-kode").catch(() => kode)) && (await e1.textContent("#kamp-innhold")).includes("Du er med"), "klassekamp: eleven blir med med kode fra lenken og kallenavn");
+  const { ctx: ek3, s: e3 } = await lag(360);
+  await e3.goto(BASE + `kamp.html?k=${kode}`, { waitUntil: "networkidle" });
+  await e3.fill("#kamp-navn", "kari");
+  await e3.click("#kamp-bli-med");
+  await e3.waitForTimeout(300);
+  sjekk((await e3.textContent("#kamp-feil")).includes("allerede"), "klassekamp: to elever kan ikke ha samme kallenavn", await e3.textContent("#kamp-feil"));
+  await ek3.close();
+  await l.waitForFunction(() => document.getElementById("kk-antall-med").textContent.startsWith("2 elever"), null, { timeout: 5000 }).catch(() => {});
+  sjekk((await l.textContent("#kk-antall-med")) === "2 elever er med" && await l.isEnabled("#kk-start"), "klassekamp: læreren ser elevene i venterommet", await l.textContent("#kk-antall-med"));
+  // Spørsmål 1: Kari svarer riktig, Ola feil
+  await l.click("#kk-start");
+  await e1.waitForSelector("[data-valg]");
+  await e2.waitForSelector("[data-valg]");
+  const s0 = kamp.sporsmal[0];
+  const fasitForSvar = await kall("ml_kk_status", { p_kode: kode, p_spiller: "00000000-0000-0000-0000-000000000000" });
+  sjekk(fasitForSvar.r.tilstand.fase === "spm" && fasitForSvar.r.tilstand.fasit === null && !(await e1.content()).includes("riktig"), "klassekamp: mens spørsmålet vises, vet ikke elevenes mobiler fasiten");
+  sjekk(await e1.locator("[data-valg]").count() === s0.alt.length && (await e1.textContent(".kamp-nr")).startsWith("Spørsmål 1 av 10"), "klassekamp: eleven ser spørsmålet og en knapp per alternativ");
+  const feilValg = s0.alt.findIndex((_, i) => i !== s0.riktig);
+  await e1.click(`[data-valg="${s0.riktig}"]`);
+  await e2.click(`[data-valg="${feilValg}"]`);
+  await l.waitForSelector("#kk-neste:not([hidden])", { timeout: 6000 }).catch(() => {});
+  sjekk(await l.isVisible("#kk-neste"), "klassekamp: når alle har svart, viser tavla svaret med en gang");
+  const fordeling = await l.$$eval("#kk-alt .kk-antall-svar", (x) => x.map((y) => y.textContent.replace("✓ ", "")));
+  sjekk(fordeling[s0.riktig] === "1" && fordeling[feilValg] === "1" && await l.locator("#kk-alt .kk-riktig").count() === 1, "klassekamp: tavla viser hvor mange som valgte hvert alternativ, og det riktige", fordeling.join(","));
+  sjekk((await l.textContent("#kk-forklaring")).includes(`Én valgte ${"ABCD"[feilValg]}`) && (!s0.hva[feilValg] || (await l.textContent("#kk-forklaring")).length > 30), "klassekamp: tavla forklarer den vanligste feilen", await l.textContent("#kk-forklaring"));
+  await e1.waitForSelector(".kamp-riktig", { timeout: 4000 }).catch(() => {});
+  await e2.waitForSelector(".kamp-feil.kamp-stor", { timeout: 4000 }).catch(() => {});
+  const p1 = await e1.textContent("#kamp-innhold");
+  sjekk(/Riktig! \+\d{3,4} poeng/.test(p1) && p1.includes("1. plass"), "klassekamp: Kari får poeng og ser plassen sin", p1);
+  sjekk((await e2.textContent("#kamp-innhold")).includes("Riktig svar var"), "klassekamp: Ola ser det riktige svaret");
+  // Læreren laster siden på nytt midt i kampen: kampen fortsetter
+  await l.click("#kk-neste");
+  await e1.waitForSelector("[data-valg]");
+  await l.reload({ waitUntil: "networkidle" });
+  await l.waitForSelector("#kk-spm:not([hidden])");
+  sjekk((await l.textContent("#kk-spm-nr")) === "Spørsmål 2 av 10", "klassekamp: kampen fortsetter når lærerens side lastes på nytt");
+  // Resten av spørsmålene uten svar
+  for (let i = 1; i < 10; i++) {
+    await l.waitForSelector("#kk-vis-svar:not([hidden])");
+    await l.click("#kk-vis-svar");
+    await l.waitForSelector("#kk-neste:not([hidden])");
+    await l.click("#kk-neste");
+  }
+  await l.waitForSelector("#kk-slutt:not([hidden])");
+  sjekk((await l.textContent(".kk-pall-1 .kk-pall-navn")) === "Kari" && (await l.textContent("#kk-til-liste")).includes("Algebra"), "klassekamp: resultatet har Kari på toppen og lenke til topplisten for algebra");
+  // Kari legger seg på den felles topplisten
+  await e1.waitForSelector("#kamp-liste-skjema", { timeout: 4000 });
+  await e1.fill("#kamp-skole", "Testskolen");
+  await e1.click("#kamp-liste-skjema button");
+  await e1.waitForTimeout(400);
+  sjekk((await e1.textContent("#kamp-innhold")).includes("1. plass"), "klassekamp: eleven kan legge seg på den felles topplisten etter kampen");
+  sjekk(await e1.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "klassekamp: elevsiden har ingen sideveis rulling på 360 px");
+  const { ctx: tk, s: t } = await lag();
+  await t.goto(BASE + "toppliste.html?liste=alle-algebra", { waitUntil: "networkidle" });
+  await t.waitForTimeout(300);
+  sjekk((await t.textContent("#tl-rader")).includes("Kari") && (await t.textContent("#tl-rader")).includes("Testskolen") && !(await t.textContent("#tl-rader")).includes("Ola"), "toppliste: Kari står på listen, Ola ikke (han valgte det ikke)");
+  // Fra oppgavegeneratoren: eget sett, ingen felles toppliste
+  await t.goto(BASE + "oppgavegenerator.html?tema=potenser", { waitUntil: "networkidle" });
+  const kkLenke = await t.getAttribute("#gen-klassekamp", "href");
+  await t.goto(new URL(kkLenke, BASE + "oppgavegenerator.html").href, { waitUntil: "networkidle" });
+  sjekk(await t.isVisible("#kk-fra-sett") && await t.isDisabled("#kk-standard") && !(await t.isChecked("#kk-standard")), "klassekamp: fra generatoren brukes settet, uten felles toppliste");
+  sjekk(pk.length === 0, "klassekamp: ingen JS-feil", pk.join(" | "));
+  for (const c of [lk, ek1, ek2, tk]) await c.close();
+  // Uten server (adressen er ikke fylt inn ennå): sidene sier fra
+  const { side: u, kontekst: ku } = await nySide();
+  await u.goto(BASE + "klassekamp.html", { waitUntil: "networkidle" });
+  sjekk(await u.isVisible("#kk-ikke-klar"), "klassekamp: uten server sier siden at den ikke er satt opp ennå");
+  await u.goto(BASE + "kamp.html", { waitUntil: "networkidle" });
+  sjekk(await u.isVisible("#kamp-ikke-klar") && await u.isDisabled("#kamp-bli-med"), "klassekamp: elevsiden sier det samme");
+  await ku.close();
+}
+
 await nettleser.close();
 tjener.close();
 console.log(`\n${ok} bestått, ${feil} feilet.`);

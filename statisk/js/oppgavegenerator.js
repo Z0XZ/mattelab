@@ -476,6 +476,10 @@ if (rot) {
     // Samme oppgaver som spill eller aktivitet
     const akt = $("gen-aktivitet");
     akt.href = akt.getAttribute("href").split("?")[0] + (tom ? "" : `?h=${tilLenke({ ...oppsett, visning: "tarsia" })}`);
+    // Klassekamp med de samme oppgavene (flervalg med typiske feil, på mobilen)
+    const kk = $("gen-klassekamp");
+    kk.href = kk.getAttribute("href").split("?")[0] + (tom ? "" : `?h=${kode}`);
+    kk.toggleAttribute("aria-disabled", tom);
     // Arbeidsark, flervalg og finn feilen kan vises på storskjermen
     const tavle = $("gen-tavle");
     tavle.hidden = !vis.tavle;

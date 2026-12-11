@@ -1499,3 +1499,87 @@ body[data-side="polynomdivisjon"] .sim:fullscreen .steg-forklaring { font-size: 
 .forside-valg { margin-top: 1rem; }
 .lag-flere { margin: .25rem 0 1.25rem; padding: .55rem .85rem; font-size: .9375rem; background: var(--flate); border: 1px solid var(--rute-sterk); border-left: 4px solid var(--m1); border-radius: 6px; max-width: 48rem; }
 .lag-flere a { font-weight: 600; }
+
+/* ---------------------------------------------------------------- Klassekamp (klassekamp.html, kamp.html, toppliste.html) */
+/* Fire faste farger på alternativene, med hvit tekst, i lys og mørk modus. Bokstaven står også på, så fargen er aldri alene. */
+.kk-alt-0 { --kk-farge: #2f4ab0; } .kk-alt-1 { --kk-farge: #99266d; } .kk-alt-2 { --kk-farge: #2e7d4f; } .kk-alt-3 { --kk-farge: #8a4b08; }
+.kk { margin-top: 1rem; }
+.kk .gen-steg { margin-top: 1.5rem; }
+.kk-innst { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; margin: .75rem 0; }
+.kk-innst select { font: inherit; padding: .3rem .45rem; color: var(--blekk); background: var(--papir); border: 1.5px solid var(--rute-sterk); border-radius: 4px; }
+.kk-standard { margin: .25rem 0 0; }
+.kk-fra-sett { margin: .5rem 0 0; padding: .5rem .8rem; background: var(--flate); border-left: 3px solid var(--m1); border-radius: 4px; }
+.kk-i-gang { background: var(--papir); }
+.kk-i-gang:fullscreen { padding: 2rem 3rem; overflow: auto; }
+.kk-tavle { font-size: clamp(1rem, 1.6vw, 1.35rem); }
+.kk-lobby-tittel { font-size: clamp(1.6rem, 3.5vw, 2.6rem); margin: 0 0 1.25rem; }
+.kk-lobby { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 2rem; align-items: start; }
+@media (max-width: 760px) { .kk-lobby { grid-template-columns: minmax(0, 1fr); } }
+.kk-kode-boks { text-align: center; padding: 1.25rem; background: var(--flate); border: 1px solid var(--rute-sterk); border-radius: 8px; }
+.kk-kode-etikett { margin: 0; color: var(--dempet); }
+.kk-kode { margin: .1rem 0 .75rem; font-family: var(--mono); font-size: clamp(3rem, 9vw, 6rem); font-weight: 700; letter-spacing: .12em; line-height: 1; }
+.kk-qr svg { width: min(100%, 15rem); height: auto; margin: 0 auto; display: block; }
+.kk-antall { margin: 0 0 .75rem; font-size: 1.4em; }
+.kk-spillere { list-style: none; margin: 0 0 .5rem; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.kk-spiller { font: inherit; font-weight: 600; padding: .35rem .8rem; color: var(--blekk); background: var(--flate); border: 1.5px solid var(--rute-sterk); border-radius: 999px; cursor: pointer; }
+.kk-spiller:hover { text-decoration: line-through; border-color: var(--m2); }
+.kk-topp { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1.5rem; }
+.kk-topp p { margin: 0; }
+.kk-nr { font-weight: 700; }
+.kk-svart { color: var(--dempet); }
+.kk-tid { margin-left: auto !important; font-family: var(--mono); font-size: 1.6em; font-weight: 700; }
+.kk-tidslinje { height: 6px; margin: .5rem 0 1rem; background: var(--rute); border-radius: 3px; overflow: hidden; }
+.kk-tidslinje span { display: block; height: 100%; width: 100%; background: var(--m1); transition: width .2s linear; }
+.kk-tekst { font-family: var(--serif); font-size: clamp(1.5rem, 3.4vw, 2.6rem); line-height: 1.3; margin: .5rem 0 1.25rem; }
+.kk-alt { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+@media (max-width: 600px) { .kk-alt { grid-template-columns: minmax(0, 1fr); } }
+.kk-alt li { position: relative; display: flex; align-items: center; gap: .9rem; min-height: 4.5rem; padding: .8rem 1rem; color: #fff; background: var(--kk-farge); border-radius: 8px; overflow: hidden; font-size: 1.35em; }
+.kk-alt li.kk-feil { opacity: .45; }
+.kk-alt li.kk-riktig { outline: 4px solid var(--blekk); outline-offset: 3px; }
+.kk-bokstav { flex: none; display: grid; place-items: center; width: 2.2rem; height: 2.2rem; font-family: var(--sans); font-weight: 700; color: var(--kk-farge); background: #fff; border-radius: 50%; }
+.kk-alt-tekst { position: relative; z-index: 1; min-width: 0; overflow-wrap: anywhere; }
+.kk-alt-tekst .katex { color: inherit; }
+.kk-antall-svar { position: relative; z-index: 1; margin-left: auto; font-family: var(--mono); font-weight: 700; }
+.kk-stolpe { position: absolute; left: 0; bottom: 0; height: 6px; background: rgba(255, 255, 255, .85); }
+.kk-forklaring { margin: 1.25rem 0 0; padding: .9rem 1.1rem; background: var(--flate); border-left: 4px solid var(--m2); border-radius: 6px; }
+.kk-forklaring p { margin: 0; }
+.kk-forklaring .kk-sporsmal { margin-top: .4rem; color: var(--dempet); }
+.kk-ledere { margin: 1.25rem 0 0; max-width: 28rem; }
+.kk-ledere h2 { font-size: 1.1em; margin: 0 0 .4rem; }
+.kk-ledere ol, .kk-resultat { margin: 0; padding-left: 1.5rem; }
+.kk-ledere li span:last-child, .kk-resultat li span:last-child { float: right; font-family: var(--mono); }
+.kk-pall { list-style: none; margin: 1rem 0 1.5rem; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; align-items: end; }
+.kk-pall li { display: grid; gap: .2rem; justify-items: center; padding: 1rem .5rem; background: var(--flate); border: 1px solid var(--rute-sterk); border-radius: 8px; text-align: center; }
+.kk-pall-1 { order: 2; padding-block: 2rem !important; border-color: var(--m1) !important; } .kk-pall-2 { order: 1; } .kk-pall-3 { order: 3; }
+.kk-pall-plass { font-family: var(--mono); font-weight: 700; color: var(--dempet); }
+.kk-pall-navn { font-size: 1.4em; font-weight: 700; overflow-wrap: anywhere; }
+.kk-resultat { max-width: 32rem; }
+.kk-til-liste { margin-top: 1rem; }
+/* Elevsiden: store knapper på mobilen */
+.kamp { max-width: 36rem; margin-top: 1rem; }
+.kamp-skjema { display: grid; gap: .75rem; max-width: 24rem; }
+.kamp-skjema input { font: inherit; font-size: 1.25rem; padding: .5rem .65rem; color: var(--blekk); background: var(--papir); border: 1.5px solid var(--rute-sterk); border-radius: 6px; width: 100%; }
+#kamp-kode { font-family: var(--mono); letter-spacing: .2em; text-transform: uppercase; }
+.kamp-feil { margin: 0; color: var(--m2); font-weight: 600; }
+.kamp-hvem { display: flex; justify-content: space-between; gap: 1rem; margin: 0 0 1rem; padding-bottom: .5rem; font-weight: 700; border-bottom: 1px solid var(--rute-sterk); }
+.kamp-stor { font-family: var(--serif); font-size: 1.8rem; font-weight: 600; margin: .5rem 0; }
+.kamp-riktig { color: #2e7d4f; } .kamp-feil.kamp-stor { color: var(--m2); }
+.kamp-nr { display: flex; justify-content: space-between; color: var(--dempet); margin: 0; }
+.kamp-tid { font-family: var(--mono); font-weight: 700; color: var(--blekk); }
+.kamp-tekst { font-size: 1.15rem; margin: .5rem 0 1rem; }
+.kamp-alt { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+.kamp-knapp { display: flex; align-items: center; gap: .75rem; width: 100%; min-height: 3.75rem; padding: .6rem .85rem; font: inherit; font-size: 1.15rem; text-align: left; color: #fff; background: var(--kk-farge); border: 0; border-radius: 8px; cursor: pointer; }
+.kamp-knapp:focus-visible { outline: 3px solid var(--blekk); outline-offset: 3px; }
+.kamp-knapp:disabled { opacity: .5; cursor: default; }
+.kamp-knapp.kamp-valgt { opacity: 1; outline: 3px solid var(--blekk); outline-offset: 2px; }
+.kamp-liste { margin-top: 1.5rem; padding: 1rem; background: var(--flate); border: 1px solid var(--rute-sterk); border-radius: 8px; display: grid; gap: .6rem; }
+.kamp-liste h2 { margin: 0; font-size: 1.2rem; }
+.kamp-liste p { margin: 0; }
+.kamp-liste input { font: inherit; padding: .4rem .55rem; width: 100%; color: var(--blekk); background: var(--papir); border: 1.5px solid var(--rute-sterk); border-radius: 4px; }
+.tl-tabell { border-collapse: collapse; margin-top: 1rem; width: 100%; max-width: 48rem; font-size: .9375rem; }
+.tl-tabell th, .tl-tabell td { padding: .4rem .6rem; text-align: left; border-bottom: 1px solid var(--rute); }
+.tl-tabell td:nth-child(4), .tl-tabell td:nth-child(1) { font-family: var(--mono); }
+@media (max-width: 600px) { .tl-tabell th:nth-child(3), .tl-tabell td:nth-child(3), .tl-tabell th:nth-child(6), .tl-tabell td:nth-child(6) { display: none; } }
+.kk-bokstav { font-size: 1.05rem; line-height: 1; }
+.kk-alt .kk-bokstav { width: 2.4rem; height: 2.4rem; font-size: 1.2rem; }
+.kk-alt li.kk-feil { opacity: .62; }

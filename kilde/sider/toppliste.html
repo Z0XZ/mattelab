@@ -1,0 +1,23 @@
+---
+tittel: Felles toppliste for klassekamp
+beskrivelse: De beste resultatene fra standardkamper i klassekamp på mattelab.no, per tema.
+meny: lag
+skript: toppliste.js
+---
+<p class="brodsmuler"><a href="{{rot}}lag.html">Lag til timen</a> / <a href="{{rot}}klassekamp.html">Klassekamp</a> / Toppliste</p>
+<h1>Felles toppliste</h1>
+<p class="ingress">De beste resultatene fra standardkamper i klassekamp: 10 spørsmål og 20 sekunder per spørsmål, med nye tall i hver kamp. Elevene står her bare hvis de selv har valgt det, og bare med kallenavn.</p>
+
+{{katalog}}
+
+<div class="tl kun-js" id="tl">
+  <div class="kk-innst">
+    <div class="gen-felt"><label for="tl-liste">Tema</label><select id="tl-liste"></select></div>
+    <div class="gen-felt"><label for="tl-periode">Periode</label><select id="tl-periode"><option value="">Alle tider</option><option value="7">Siste 7 dager</option><option value="30">Siste 30 dager</option></select></div>
+  </div>
+  <p class="merknad" id="tl-melding" role="status"></p>
+  <table class="tl-tabell" id="tl-tabell" hidden>
+    <thead><tr><th scope="col">Plass</th><th scope="col">Kallenavn</th><th scope="col">Skole</th><th scope="col">Poeng</th><th scope="col">Riktige</th><th scope="col">Dato</th></tr></thead>
+    <tbody id="tl-rader"></tbody>
+  </table>
+</div>

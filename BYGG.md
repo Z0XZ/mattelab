@@ -51,6 +51,24 @@ Menyen har tre valg: Tema, Lag til timen (`kilde/sider/lag.html`) og Opplegg. «
 - Ferdige kortsett og tavleoppgaver med en variant i verktøyene har `<p class="lag-flere">` med lenke til verktøyet.
 - Sider som har flyttet, bruker `skript: videre.js` og `<p data-videre="ny.html">` (for eksempel `laerer.html` → `lag.html`).
 
+## Klassekamp (Supabase)
+
+Klassekamp er en quiz i klassen: læreren styrer fra `klassekamp.html` (`statisk/js/klassekamp.js`), elevene svarer på `kamp.html` (`statisk/js/kamp.js`), og den felles topplisten står på `toppliste.html`. Det er det eneste på mattelab.no som bruker en server.
+
+- Serveren er et eget Supabase-prosjekt for mattelab (ikke det samme som fysikklab). Databasen er `supabase/klassekamp.sql`: tabellene `ml_kk_*` og funksjonene som nettsiden kaller. Nettsiden kan ikke lese tabellene direkte.
+- Spørsmålene lages i lærerens nettleser (`statisk/js/klassekamp/sporsmal.js`): flervalg med typiske feil, uten figurer. Serveren får ett spørsmål om gangen uten fasit. Fasiten sendes når læreren viser svaret, og serveren gir poengene: 500 for riktig og opptil 500 for fart.
+- Standardkamper (10 spørsmål, 20 sekunder, fra et tema) kan ha felles toppliste, med navn som `1t-algebra`. Kamper fra generatoren (`?h=…`) har det ikke.
+- Kamper, kallenavn og svar slettes etter ett døgn. Topplisten slettes ikke. Kryss av i `skjult` i Table Editor for å fjerne en rad.
+
+Slik settes det opp:
+
+1. Lag et nytt prosjekt på supabase.com.
+2. Lim inn hele `supabase/klassekamp.sql` i SQL Editor og trykk Run. Fila kan kjøres på nytt etter endringer.
+3. Fyll inn Project URL og publishable key (eller anon key) øverst i `statisk/js/klassekamp/api.js`. Bruk aldri service_role-nøkkelen.
+4. Bygg (`python3 bygg.py`).
+
+Testene kjører den samme SQL-fila i PGlite (PostgreSQL i Node) og sender sidenes kall dit, så de trenger ikke nett eller Supabase.
+
 ## Formler
 
 Skriv `$…$` for formler i teksten og `$$…$$` for formler på egen linje. Formlene tegnes med KaTeX **når siden bygges**, så de vises også uten JavaScript. Skriv `\$` for et vanlig dollartegn. Bruk `{,}` for desimalkomma i formler, for eksempel `$0{,}5$`. Resultatene mellomlagres i `.bygg-cache/`.

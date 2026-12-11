@@ -491,7 +491,8 @@ def temaside(t: dict, td: dict, ressurser: list, typer: list, km: dict, koblinge
         liste = "".join(f'<li data-fag="{esc(" ".join(x["fag"]))}">{esc(x["tittel"])}</li>' for x in typer_her)
         ut.append('<section class="tema-lag" aria-labelledby="tema-lag-tittel"><h2 id="tema-lag-tittel">Lag til timen</h2>'
                   f'<p class="knapperad"><a class="knapp" href="{{{{rot}}}}oppgavegenerator.html?tema={esc(t["id"])}">Lag arbeidsark eller prøve</a> '
-                  f'<a class="knapp lys" href="{{{{rot}}}}aktivitet.html?tema={esc(t["id"])}">Lag en aktivitet</a></p>'
+                  f'<a class="knapp lys" href="{{{{rot}}}}aktivitet.html?tema={esc(t["id"])}">Lag en aktivitet</a> '
+                  f'<a class="knapp lys" href="{{{{rot}}}}klassekamp.html?tema={esc(t["id"])}">Klassekamp</a></p>'
                   f'<p class="tema-lag-typer">Med nye tall og fasit, fra oppgavetypene:</p><ul class="tema-typer">{liste}</ul></section>')
     for typ, navn, _ in TEMA_BLOKKER:
         av_typen = [r for r in her if r["type"] == typ]
