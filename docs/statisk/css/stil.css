@@ -1398,3 +1398,60 @@ body[data-side="polynomdivisjon"] .sim:fullscreen .steg-forklaring { font-size: 
   }
   html, body { background: #fff !important; color: #16213a; }
 }
+
+/* ---------------------------------------------------------------- Lag en aktivitet (aktivitet.html) */
+.akt { display: grid; gap: clamp(1.75rem, 4vw, 2.5rem); margin-top: 1.5rem; }
+.akt .gen-arktyper { margin: 0; }
+.akt-kortene { grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr)); }
+.akt-form { font-size: .75rem; font-weight: 600; letter-spacing: .02em; color: var(--m1); margin-top: .15rem; }
+.akt-om { margin: .75rem 0 0; font-size: .9375rem; color: var(--dempet); max-width: 48rem; }
+.akt-forklaring { margin: 0 0 .6rem; font-size: .9375rem; color: var(--dempet); }
+.akt-tema { display: flex; flex-wrap: wrap; gap: .4rem; }
+.akt-temaknapp { font: inherit; font-size: .9375rem; min-height: 2.5rem; padding: .3rem .8rem; color: var(--blekk); background: var(--flate); border: 1.5px solid var(--rute-sterk); border-radius: 999px; cursor: pointer; }
+.akt-temaknapp:hover { border-color: var(--blekk); }
+.akt-temaknapp[aria-pressed="true"] { color: var(--knapp-tekst); background: var(--blekk); border-color: var(--blekk); }
+.akt-temaknapp:focus-visible { outline: 2px solid var(--m1); outline-offset: 2px; }
+.akt-antall { font-size: .8em; opacity: .75; margin-left: .15rem; }
+.akt-maal { margin-top: .9rem; max-width: 48rem; }
+.akt-maal select { width: 100%; font: inherit; font-size: .9375rem; padding: .35rem .45rem; color: var(--blekk); background: var(--papir); border: 1.5px solid var(--rute-sterk); border-radius: 4px; }
+.akt-valgte-tittel { margin: 1.25rem 0 .5rem; font-size: 1.05rem; }
+.akt-valgte { list-style: none; margin: 0 0 .5rem; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.akt-valgt { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .3rem; padding: .15rem .2rem .15rem .7rem; background: var(--flate); border: 1px solid var(--rute-sterk); border-radius: 6px; min-width: 0; max-width: 100%; }
+.akt-valgt .gen-ikon { width: 1.9rem; height: 1.9rem; }
+.akt-passer-ikke .akt-valgt-navn { color: var(--dempet); text-decoration: line-through; }
+.akt-ikke { font-size: .75rem; color: var(--m2); }
+.akt-tilpass { flex-basis: 100%; font-size: .875rem; }
+.akt-tilpass > summary { cursor: pointer; color: var(--dempet); padding: .1rem 0; }
+.akt-tilpass-felt { padding: .3rem 0 .4rem; }
+.akt-selv { margin-top: 1rem; }
+.akt-selv > summary { cursor: pointer; font-weight: 600; padding: .3rem 0; }
+.akt-velg { margin-top: .5rem; }
+.akt-oppsett { display: grid; gap: 1.25rem; }
+@media (min-width: 1000px) { .akt-oppsett { grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr); align-items: start; } .akt-innst { position: sticky; top: 1rem; } }
+.akt-innst { display: grid; gap: .75rem; align-content: start; min-width: 0; }
+.akt-innst input[type="text"] { width: 100%; }
+.akt-forhand { min-width: 0; }
+.akt-forhand-tittel { margin: 0 0 .4rem; font-size: .8125rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--dempet); }
+/* Knapperaden står fast nederst i vinduet mens læreren ser på arket */
+.akt-knapper { position: sticky; bottom: 0; z-index: 5; margin: 0 calc(-1 * min(var(--marg), 1rem)); padding: .6rem min(var(--marg), 1rem) .7rem; background: var(--papir); border-top: 1px solid var(--rute-sterk); box-shadow: 0 -4px 12px rgba(0, 0, 0, .06); }
+.akt-knapper .knapperad { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.akt-melding { margin: 0 0 .45rem; font-size: .9rem; color: var(--dempet); }
+.akt-melding:empty { display: none; }
+.akt-melding.akt-advarsel { color: var(--blekk); padding-left: .6rem; border-left: 3px solid var(--m2); }
+.akt-generator { margin-left: auto; font-size: .875rem; }
+@media (max-width: 600px) { .akt-generator { margin-left: 0; flex-basis: 100%; } }
+@media print {
+  body[data-side="aktivitet"] { background: #fff; }
+  body[data-side="aktivitet"] main .ramme > *:not(.akt) { display: none; }
+  body[data-side="aktivitet"] .side, body[data-side="aktivitet"] .ramme { padding: 0; margin: 0; max-width: none; }
+  .akt > :not(.akt-steg3), .akt-steg3 > :not(.akt-oppsett), .akt-oppsett > :not(.akt-forhand), .akt-forhand-tittel { display: none !important; }
+  .akt, .akt-steg3, .akt-oppsett, .akt-forhand { display: block; margin: 0; padding: 0; }
+}
+@media (max-width: 600px) {
+  .akt-kortene { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .akt-kortene .gen-arkkort { padding: .45rem .55rem; }
+  .akt-knapper .knapp { padding-inline: .6rem; }
+}
+.gen-til-aktivitet { margin: .7rem 0 0; }
+/* På smale skjermer tar en fast knapperad for mye plass. Den står da etter arket. */
+@media (max-width: 600px) { .akt-knapper { position: static; box-shadow: none; margin: 0; padding-inline: 0; border-top: 0; } }

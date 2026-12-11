@@ -8,7 +8,6 @@
 import { tilHtml } from "./tekst.js";
 import { tegnFigur } from "./figurer.js";
 import { lagTilfeldigFra } from "../tilfeldig.js";
-import { tom } from "./spill.js";
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 /** Tall i TeX med desimalkomma: 2.5 → 2{,}5. */
@@ -74,7 +73,8 @@ const LAG = { lineaer, andregrad, eksponentiell };
  * Kortene er stokket. Med tommeKort er ett tilfeldig kort i hver gruppe tomt, til å fylle ut selv.
  */
 export function lagRepresentasjoner(oppsett, valg) {
-  const r = lagTilfeldigFra(oppsett.blokker.reduce((a, b) => a + b.fro, 0) + 401);
+  // Frøet: oppsett.fro (aktivitetssiden) og eventuelle blokker (eldre lenker fra generatoren)
+  const r = lagTilfeldigFra((oppsett.fro || 0) + oppsett.blokker.reduce((a, b) => a + b.fro, 0) + 401);
   const familier = valg.funksjoner === "blandet" ? ["lineaer", "andregrad", "eksponentiell"] : [valg.funksjoner];
   const funksjoner = [], brukt = new Set();
   for (let i = 0, forsok = 0; funksjoner.length < valg.antall && forsok < 500; forsok++) {
@@ -116,7 +116,9 @@ const representasjoner = {
   id: "representasjoner",
   gruppe: "spill",
   tittel: "Fire representasjoner",
-  beskrivelse: "Kort med graf, uttrykk, verditabell og beskrivelse i ord for flere funksjoner. Elevene sorterer kortene i grupper som hører sammen. Funksjonene lages på nytt, uavhengig av oppgavetypene i settet. «Nye tall» gir nye funksjoner.",
+  beskrivelse: "Kort med graf, uttrykk, verditabell og beskrivelse i ord for flere funksjoner. Elevene sorterer kortene i grupper som hører sammen. «Nye tall» gir nye funksjoner.",
+  // Innholdet er funksjoner, ikke oppgavetyper. Disse valgene står i steg 2 på aktivitetssiden.
+  innhold: ["funksjoner", "antall"],
   innstillinger: [
     { id: "funksjoner", type: "valg", tittel: "Funksjoner", standard: "lineaer", valg: [
       { verdi: "lineaer", tekst: "Lineære" }, { verdi: "andregrad", tekst: "Andregradsfunksjoner" }, { verdi: "eksponentiell", tekst: "Eksponentialfunksjoner" }, { verdi: "blandet", tekst: "Blandet" },
@@ -126,7 +128,6 @@ const representasjoner = {
     { id: "fasit", type: "avpaa", tittel: "Fasit på egen side bak", standard: true },
   ],
   vis({ oppsett, valg }) {
-    if (!oppsett.blokker.length) return tom;
     const { funksjoner, kort } = lagRepresentasjoner(oppsett, valg);
     const html = kort.map((k) => `<li class="rep-kort rep-${k.type}${k.tom ? " rep-tomt" : ""}"><span class="rep-type">${NAVN[k.type]}</span>`
       + (k.tom ? `<p class="rep-lag">Lag dette kortet selv.</p>` : innhold(k.type, k.funksjon)) + `</li>`).join("");

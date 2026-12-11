@@ -23,6 +23,8 @@ if (ramme) {
   const vis = oppsett && VISNINGER[oppsett.visning];
   const melding = (tekst) => { $("ot-melding").textContent = tekst; $("ot-melding").hidden = false; };
   if (h) $("ot-tilbake").href += "?h=" + encodeURIComponent(h);
+  // Bingo og repetisjonsstart kommer fra aktivitetssiden: tilbakelenken går dit
+  if (vis && vis.gruppe === "spill") { const a = $("ot-tilbake"); a.href = a.href.replace("oppgavegenerator.html", "aktivitet.html"); a.textContent = "Lag en aktivitet"; }
 
   if (!oppsett || !oppsett.blokker.length) {
     if (h) melding("Lenken kunne ikke leses. Lag settet på nytt i oppgavegeneratoren.");

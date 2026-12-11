@@ -40,7 +40,16 @@ const SIDER = [];
 // ---------------------------------------------------------------- testrammeverk
 let ok = 0, feil = 0;
 const feilmeldinger = [];
-/** Velg en visning i steg 3 i oppgavegeneratoren (kortene har radioknapper). */
+/** Legg til oppgavetyper på aktivitetssiden, under «Velg oppgavetyper selv». */
+async function leggTilTyper(side, ids) {
+  for (const id of ids) {
+    const d = side.locator(".akt-selv");
+    if (!(await d.evaluate((x) => x.open))) await d.locator("summary").click();
+    await side.check(`#akt-innhold [data-type="${id}"]`);
+    await side.waitForTimeout(60);
+  }
+}
+/** Velg en visning i steg 3 i oppgavegeneratoren eller en aktivitet på aktivitetssiden (kortene har radioknapper). */
 const velgArk = (side, navn) => side.locator(`.gen-arkkort:has(.gen-arkkort-navn:text-is("${navn}")) input`).check();
 
 function sjekk(betingelse, navn, detalj = "") {
@@ -1805,21 +1814,22 @@ console.log("\n16. Oppgavegeneratoren: oppgavetyper, fasit, lenker og utskrift")
     });
     sjekk(r.feil.length === 0 && r.tarsiaer >= 40 && r.looper >= 20, `tarsia og loop: ${r.tarsiaer} tarsiaer og ${r.looper} looper der hver oppgave ligger inntil svaret sitt, alle svarene er ulike og ingen oppgaver har figur`, r.feil.join(" | "));
     // Visningene på siden: brikker, kort, fasit og varsel om typer som ikke passer
-    for (const id of ["kvadratsetningene", "faktorisering", "lineaere-likninger", "grafer"]) await t.check(`[data-type="${id}"]`);
+    await t.goto(BASE + "aktivitet.html", { waitUntil: "networkidle" });
     await velgArk(t, "Tarsia");
+    await leggTilTyper(t, ["kvadratsetningene", "faktorisering", "lineaere-likninger", "potensregler"]);
     await t.waitForTimeout(150);
-    sjekk(await t.locator("#gen-ark .ark-tarsia .ta-nr").count() === 9 && await t.locator("#gen-ark .ark-fasit .ta-nr").count() === 9, "tarsia: 9 brikker på klippearket og 9 i fasiten");
-    sjekk(await t.locator("#gen-ark .ark-tarsia .ta-kant").count() === 18 && await t.locator("#gen-ark .ta-par li").count() === 9, "tarsia: 9 oppgaver og 9 svar på brikkene, og 9 par i fasiten");
-    sjekk((await t.textContent("#gen-ark .ark-varsel")).includes("Les av grafen"), "tarsia: sier fra om oppgavetyper med figur som ikke kan brukes");
-    await t.selectOption("#gen-visning-valg select >> nth=0", { label: "16 brikker (18 oppgaver)" });
+    sjekk(await t.locator("#akt-ark .ark-tarsia .ta-nr").count() === 9 && await t.locator("#akt-ark .ark-fasit .ta-nr").count() === 9, "tarsia: 9 brikker på klippearket og 9 i fasiten");
+    sjekk(await t.locator("#akt-ark .ark-tarsia .ta-kant").count() === 18 && await t.locator("#akt-ark .ta-par li").count() === 9, "tarsia: 9 oppgaver og 9 svar på brikkene, og 9 par i fasiten");
+    sjekk(await t.locator('#akt-innhold [data-type="funksjonsgraf"]').count() === 0 && !(await t.evaluate(() => window.mattelabAktivitet.passer("tarsia", "funksjonsgraf"))), "tarsia: oppgavetyper med figur, som «Les av grafen», står ikke i lista");
+    await t.selectOption("#akt-visning-valg select >> nth=0", { label: "16 brikker (18 oppgaver)" });
     await t.getByLabel("Villspor på yttersidene").check();
     await t.waitForTimeout(150);
-    sjekk(await t.locator("#gen-ark .ark-tarsia .ta-kant").count() === 48, "tarsia: 16 brikker med villspor har tekst på alle 48 kantene", String(await t.locator("#gen-ark .ark-tarsia .ta-kant").count()));
+    sjekk(await t.locator("#akt-ark .ark-tarsia .ta-kant").count() === 48, "tarsia: 16 brikker med villspor har tekst på alle 48 kantene", String(await t.locator("#akt-ark .ark-tarsia .ta-kant").count()));
     sjekk(await t.locator(".katex-error").count() === 0, "tarsia: ingen feil i formlene");
     // Brikkene får plass: ingen kanttekst stikker utenfor trekanten sin
     const utenfor = await t.evaluate(() => {
       let n = 0;
-      for (const ta of document.querySelectorAll("#gen-ark .ark-tarsia .ta")) {
+      for (const ta of document.querySelectorAll("#akt-ark .ark-tarsia .ta")) {
         const boks = ta.getBoundingClientRect();
         for (const k of ta.querySelectorAll(".ta-kant > div")) { const b = k.getBoundingClientRect(); if (b.left < boks.left - 2 || b.right > boks.right + 2 || b.top < boks.top - 2 || b.bottom > boks.bottom + 2) n++; }
       }
@@ -1828,8 +1838,8 @@ console.log("\n16. Oppgavegeneratoren: oppgavetyper, fasit, lenker og utskrift")
     sjekk(utenfor === 0, "tarsia: ingen tekst stikker ut av arket", `${utenfor} tekster utenfor`);
     await velgArk(t, "Loop-kort");
     await t.waitForTimeout(150);
-    sjekk(await t.locator("#gen-ark .loop-kort").count() === 24 && await t.locator("#gen-ark .loop-fasit li").count() === 24, "loop: 24 kort og 24 linjer i fasiten");
-    await t.evaluate(() => { document.getElementById("gen-forhand").open = true; document.body.dataset.skriv = "oppgaver"; });
+    sjekk(await t.locator("#akt-ark .loop-kort").count() === 24 && await t.locator("#akt-ark .loop-fasit li").count() === 24, "loop: 24 kort og 24 linjer i fasiten");
+    await t.evaluate(() => { document.body.dataset.skriv = "oppgaver"; });
     await t.emulateMedia({ media: "print" });
     const pdfLoop = await t.pdf({ preferCSSPageSize: true });
     const siderLoop = (pdfLoop.toString("latin1").match(/\/Type\s*\/Page[^s]/g) || []).length;
@@ -1907,25 +1917,28 @@ console.log("\n16. Oppgavegeneratoren: oppgavetyper, fasit, lenker og utskrift")
       return { feil: feil.slice(0, 8), antall };
     });
     sjekk(r.feil.length === 0 && Object.values(r.antall).every((n) => n >= 10), `domino, memory, bingo, skattejakt og repetisjonsstart: kjeder, par, brett og ringer stemmer for mange tilfeldige sett (${JSON.stringify(r.antall)})`, r.feil.join(" | "));
-    // Menyen er delt i ark og spill, og arkene tegnes uten feil
-    sjekk(JSON.stringify(await a.$$eval(".gen-arkgruppe-tittel", (l) => l.map((g) => g.textContent))) === '["Ark og prøver","Spill og aktiviteter"]' && await a.locator(".gen-arkkort").count() === 13, "oppgavegenerator: steg 3 har 13 kort i to grupper, «Ark og prøver» og «Spill og aktiviteter»");
+    // Generatoren har bare arkene. Spillene og aktivitetene står på aktivitetssiden.
+    sjekk(JSON.stringify(await a.$$eval(".gen-arkkort input", (l) => l.map((g) => g.value))) === '["arbeidsark","lapper","sprint","flervalg","finnfeilen"]', "oppgavegenerator: steg 3 har bare arkene: arbeidsark, exit-lapper, sprintark, flervalg og finn feilen");
     sjekk(await a.locator('.gen-arkkort input[value="arbeidsark"]').isChecked() && (await a.textContent("#gen-valgt-navn")) === "Arbeidsark", "oppgavegenerator: det valgte kortet er avkrysset, og navnet står over innstillingene");
-    for (const id of ["kvadratsetningene", "faktorisering", "lineaere-likninger", "andregradslikninger", "grafer"]) await a.check(`[data-type="${id}"]`);
-    const tell = async (visning, velger) => { await velgArk(a, visning); await a.waitForTimeout(150); return a.locator(`#gen-ark ${velger}`).count(); };
-    sjekk(await tell("Domino", ".dom-brikke") === 13 && await a.locator("#gen-ark .dom-fasit li").count() === 13, "domino: 12 oppgaver gir 13 brikker, og fasiten har alle i rekkefølge");
-    sjekk(await a.isHidden("#gen-tavle"), "domino: ingen «Vis på tavla»");
-    sjekk(await tell("Memory", ".mem-kort") === 20 && await a.locator("#gen-ark .mem-oppgave").count() === 10, "memory: 10 par gir 10 oppgavekort og 10 svarkort");
-    sjekk(await tell("Bingo", ".bingo-brett") === 30 && await a.locator("#gen-ark .bingo-brett").first().locator(".bingo-rute").count() === 16, "bingo: 30 brett med 4 × 4 ruter");
-    sjekk(await a.isVisible("#gen-tavle") && (await a.getAttribute("#gen-tavle", "href")).includes("oppgavetavle.html?h="), "bingo: «Vis på tavla» lenker til tavlesiden med settet");
-    const bingoLenke = await a.getAttribute("#gen-tavle", "href");
-    sjekk(await tell("Skattejakt", ".post") === 10 && await a.locator("#gen-ark .svarark tbody tr").count() === 10, "skattejakt: 10 poster og svarark med 10 linjer");
-    sjekk(await tell("Repetisjonsstart", ".ark-start") === 5 && await a.locator("#gen-ark .ark-start").first().locator(".start-rute").count() === 4, "repetisjonsstart: 5 dager med 4 oppgaver");
-    const startLenke = await a.getAttribute("#gen-tavle", "href");
+    await a.goto(BASE + "aktivitet.html", { waitUntil: "networkidle" });
+    sjekk(JSON.stringify(await a.$$eval('input[name="akt-aktivitet"]', (l) => l.map((g) => g.value))) === '["tarsia","domino","memory","representasjoner","loop","bingo","skattejakt","start"]', "aktivitet: åtte aktiviteter, brikker og kort først og hele klassen til slutt");
+    await velgArk(a, "Repetisjonsstart");
+    await leggTilTyper(a, ["kvadratsetningene", "faktorisering", "lineaere-likninger", "andregradslikninger", "grafer"]);
+    const tell = async (visning, velger) => { await velgArk(a, visning); await a.waitForTimeout(150); return a.locator(`#akt-ark ${velger}`).count(); };
+    sjekk(await tell("Domino", ".dom-brikke") === 13 && await a.locator("#akt-ark .dom-fasit li").count() === 13, "domino: 12 oppgaver gir 13 brikker, og fasiten har alle i rekkefølge");
+    sjekk(await a.isHidden("#akt-tavle"), "domino: ingen «Vis på tavla»");
+    sjekk(await tell("Memory", ".mem-kort") === 20 && await a.locator("#akt-ark .mem-oppgave").count() === 10, "memory: 10 par gir 10 oppgavekort og 10 svarkort");
+    sjekk(await tell("Bingo", ".bingo-brett") === 30 && await a.locator("#akt-ark .bingo-brett").first().locator(".bingo-rute").count() === 16, "bingo: 30 brett med 4 × 4 ruter");
+    sjekk(await a.isVisible("#akt-tavle") && (await a.getAttribute("#akt-tavle", "href")).includes("oppgavetavle.html?h="), "bingo: «Vis på tavla» lenker til tavlesiden med settet");
+    const bingoLenke = await a.getAttribute("#akt-tavle", "href");
+    sjekk(await tell("Skattejakt", ".post") === 10 && await a.locator("#akt-ark .svarark tbody tr").count() === 10, "skattejakt: 10 poster og svarark med 10 linjer");
+    sjekk(await tell("Repetisjonsstart", ".ark-start") === 5 && await a.locator("#akt-ark .ark-start").first().locator(".start-rute").count() === 4, "repetisjonsstart: 5 dager med 4 oppgaver");
+    const startLenke = await a.getAttribute("#akt-tavle", "href");
     sjekk(await a.locator(".katex-error").count() === 0, "nye aktiviteter: ingen feil i formlene");
     // Utskrift: bare elevarkene, riktig antall sider
     const sider = async (visning) => {
       await velgArk(a, visning); await a.waitForTimeout(150);
-      await a.evaluate(() => { document.getElementById("gen-forhand").open = true; document.body.dataset.skriv = "oppgaver"; });
+      await a.evaluate(() => { document.body.dataset.skriv = "oppgaver"; });
       await a.emulateMedia({ media: "print" });
       const pdf = await a.pdf({ preferCSSPageSize: true });
       await a.emulateMedia({ media: "screen" });
@@ -2055,8 +2068,15 @@ console.log("\n16. Oppgavegeneratoren: oppgavetyper, fasit, lenker og utskrift")
     const fvLenke = await d.getAttribute("#gen-tavle", "href");
     await velgArk(d, "Finn feilen"); await d.waitForTimeout(150);
     sjekk(await d.locator("#gen-ark .ff-losning").count() >= 8, "finn feilen: hver oppgave har en elevløsning med en feil");
-    await velgArk(d, "Fire representasjoner"); await d.waitForTimeout(150);
-    sjekk(await d.locator("#gen-ark .rep-kort").count() === 24 && await d.locator("#gen-ark .rep-graf svg.fig").count() === 6 && await d.locator("#gen-ark .rep-rad").count() === 6, "fire representasjoner: 6 funksjoner gir 24 kort med 6 grafer, og fasiten har 6 rader");
+    const rp = await kd.newPage();
+    rp.on("pageerror", (e) => pd.push("representasjoner: " + e.message));
+    await rp.goto(BASE + "aktivitet.html?aktivitet=representasjoner", { waitUntil: "networkidle" });
+    sjekk(await rp.locator("#akt-ark .rep-kort").count() === 24 && await rp.locator("#akt-ark .rep-graf svg.fig").count() === 6 && await rp.locator("#akt-ark .rep-rad").count() === 6, "fire representasjoner: 6 funksjoner gir 24 kort med 6 grafer, og fasiten har 6 rader, uten å velge oppgavetyper");
+    sjekk(await rp.locator("#akt-innhold [data-type]").count() === 0 && (await rp.textContent("#akt-innhold")).includes("Funksjoner"), "fire representasjoner: steg 2 spør om funksjoner, ikke om oppgavetyper");
+    const forRep = await rp.locator("#akt-ark .rep-uttrykk").allTextContents();
+    await rp.click("#akt-nye"); await rp.waitForTimeout(200);
+    sjekk(JSON.stringify(await rp.locator("#akt-ark .rep-uttrykk").allTextContents()) !== JSON.stringify(forRep), "fire representasjoner: «Nye tall» gir nye funksjoner");
+    await rp.close();
     sjekk(await d.locator(".katex-error").count() === 0, "nye ark: ingen feil i formlene");
     await velgArk(d, "Arbeidsark"); await d.waitForTimeout(150);
     sjekk(await d.isVisible("#gen-tavle"), "arbeidsark: kan vises på tavla");
@@ -2385,43 +2405,64 @@ console.log("\n16. Oppgavegeneratoren: oppgavetyper, fasit, lenker og utskrift")
   await s3.goto(BASE + "oppgavegenerator.html?type=tangentlikning", { waitUntil: "networkidle" });
   sjekk(await s3.locator(".gen-blokk").count() === 1 && !s3.url().includes("type="), "oppgavegenerator: ?type= legger til oppgavetypen");
   await k3.close();
-  // Spill som ikke kan lages med settet, vises ikke i steg 3
+  // Aktivitetssiden: bare det som passer, ?type=, videresending av gamle lenker, verditabeller og utskrift
   {
     const { side: sp, kontekst: ksp, problemer: psp } = await nySide();
-    await sp.goto(BASE + "oppgavegenerator.html", { waitUntil: "networkidle" });
-    if (await sp.locator(".gen-blokk").count()) { sp.once("dialog", (d) => d.accept()); await sp.click("#gen-tom"); }
-    await sp.check('[data-type="funksjonsgraf"]');
-    await sp.check('[data-type="vektorfigurer"]');
-    await sp.waitForTimeout(300);
-    const skjult = async (id) => sp.locator(`.gen-arkkort:has(input[value="${id}"])`).isHidden();
-    sjekk(await skjult("tarsia") && await skjult("domino") && await skjult("loop") && await skjult("memory") && !(await skjult("arbeidsark")) && (await sp.textContent("#gen-skjulte")).includes("Tarsia"), "spill: med bare figuroppgaver er tarsia, domino, loop og memory skjult, og meldingen sier hvorfor", await sp.textContent("#gen-skjulte"));
-    sjekk(!(await sp.textContent("#gen-skjulte")).includes("Flervalg og"), "spill: meldingen nevner bare det som faktisk er skjult");
-    await sp.check('[data-type="kvadratsetningene"]');
-    await sp.check('[data-type="potensregler"]');
-    await sp.check('[data-type="lineaere-likninger"]');
-    await sp.waitForTimeout(300);
-    sjekk(!(await skjult("tarsia")) && !(await skjult("domino")) && await sp.isHidden("#gen-skjulte"), "spill: med nok oppgaver som passer, kommer kortene tilbake");
-    await velgArk(sp, "Tarsia");
-    await sp.waitForTimeout(200);
-    // Fjern typene som passer, mens tarsia er valgt: generatoren bytter til arbeidsark
-    for (const t of ["kvadratsetningene", "potensregler", "lineaere-likninger"]) await sp.uncheck(`[data-type="${t}"]`);
-    await sp.waitForTimeout(300);
-    sjekk(await sp.locator('.gen-arkkort input[value="arbeidsark"]').isChecked() && (await sp.textContent("#gen-valgt-navn")) === "Arbeidsark", "spill: når det valgte spillet ikke kan lages lenger, velges arbeidsark");
+    await sp.goto(BASE + "aktivitet.html", { waitUntil: "networkidle" });
+    sjekk(await sp.locator('input[value="tarsia"]').isChecked() && (await sp.textContent("#akt-melding")) === "Velg et tema i steg 2." && await sp.isDisabled("#akt-skriv-oppg"), "aktivitet: uten oppgaver ber siden om et tema, og utskrift er slått av");
+    // Temaknappene legger til alle typene i temaet som passer, og fjerner dem igjen
+    const algebra = sp.locator('.akt-temaknapp[data-tema="algebra"]');
+    await algebra.click(); await sp.waitForTimeout(250);
+    const n = await sp.locator(".akt-valgt").count();
+    sjekk(n >= 3 && (await algebra.getAttribute("aria-pressed")) === "true" && await sp.locator("#akt-ark .ta-nr").count() === 18 && await sp.isEnabled("#akt-skriv-oppg"), `aktivitet: «Algebra» legger ${n} oppgavetyper i tarsiaen, og arket kommer med en gang`);
+    const valgteTyper = await sp.evaluate(() => window.mattelabAktivitet.oppsett().blokker.map((b) => b.type));
+    sjekk(await sp.evaluate((l) => l.every((t) => window.mattelabAktivitet.passer("tarsia", t)), valgteTyper), "aktivitet: alle typene fra temaknappen passer til tarsia");
+    await sp.locator('.akt-temaknapp[data-tema="algebra"]').click(); await sp.waitForTimeout(250);
+    sjekk(await sp.locator(".akt-valgt").count() === 0, "aktivitet: et nytt trykk på temaet fjerner typene igjen");
+    // Kompetansemål
+    await sp.selectOption("#akt-maal", { index: 1 }); await sp.waitForTimeout(250);
+    sjekk(await sp.locator(".akt-valgt").count() >= 1, "aktivitet: et kompetansemål legger til oppgavetypene som passer");
+    // «Lag arbeidsark med de samme oppgavene» tar med oppgavene til generatoren
+    const gen = await sp.getAttribute("#akt-generator", "href");
+    const g2 = await ksp.newPage();
+    await g2.goto(new URL(gen, BASE + "aktivitet.html").href, { waitUntil: "networkidle" });
+    sjekk(new URL(g2.url()).pathname.endsWith("oppgavegenerator.html") && await g2.locator(".gen-blokk").count() === await sp.locator(".akt-valgt").count() && await g2.locator('.gen-arkkort input[value="arbeidsark"]').isChecked(), "aktivitet: «Lag arbeidsark» åpner generatoren med de samme oppgavetypene");
+    // En gammel lenke til generatoren med et spill sendes videre hit, med de samme oppgavene
+    const gammel = await g2.evaluate(async () => { const m = await import("./statisk/js/oppgavegenerator/hefte.js"); const o = m.tomtOppsett(); o.visning = "domino"; o.blokker.push(m.nyBlokk(m.finnType("kvadratsetningene"))); return m.tilLenke(o); });
+    await g2.goto(BASE + "oppgavegenerator.html?h=" + gammel, { waitUntil: "networkidle" });
+    sjekk(new URL(g2.url()).pathname.endsWith("aktivitet.html") && await g2.locator('input[value="domino"]').isChecked() && await g2.locator(".akt-valgt").count() === 1, "aktivitet: en gammel generatorlenke til domino åpnes på aktivitetssiden med de samme oppgavene");
+    // Generatoren lenker hit med settet
+    await g2.goto(BASE + "oppgavegenerator.html", { waitUntil: "networkidle" });
+    await g2.check('[data-type="potensregler"]'); await g2.waitForTimeout(250);
+    sjekk((await g2.getAttribute("#gen-aktivitet", "href")).includes("aktivitet.html?h="), "oppgavegenerator: lenken til «Lag en aktivitet» tar med settet");
+    await g2.close();
+    // ?type= med en figurtype: siden velger den første aktiviteten der typen passer, ikke tarsia
+    await sp.evaluate(() => localStorage.removeItem("mattelab.aktivitet"));
+    await sp.goto(BASE + "aktivitet.html?type=funksjonsgraf", { waitUntil: "networkidle" });
+    const valgt = await sp.locator('input[name="akt-aktivitet"]:checked').getAttribute("value");
+    sjekk(valgt !== "tarsia" && await sp.evaluate((v) => window.mattelabAktivitet.passer(v, "funksjonsgraf"), valgt) && await sp.locator(".akt-valgt").count() === 1, `aktivitet: ?type=funksjonsgraf velger en aktivitet der typen passer (${valgt})`);
+    // En type som ikke passer etter bytte av aktivitet, er merket
+    await velgArk(sp, "Tarsia"); await sp.waitForTimeout(250);
+    sjekk(await sp.locator(".akt-passer-ikke").count() === 1 && (await sp.textContent("#akt-melding")).startsWith("For få oppgaver"), "aktivitet: en type som ikke passer til tarsia, er merket, og meldingen sier hva som mangler", await sp.textContent("#akt-melding"));
+    // Øvingene lenker hit
+    await sp.goto(BASE + "varierende/derivasjonsregler.html", { waitUntil: "networkidle" });
+    sjekk(await sp.locator('a[href$="aktivitet.html?type=derivasjonsregler"]').count() === 1, "aktivitet: øvingen lenker til aktivitetssiden med oppgavetypen");
     // Fire representasjoner: verditabellen er en vanlig tabell som får plass på kortet, også på papir
-    await velgArk(sp, "Fire representasjoner");
-    await sp.waitForTimeout(300);
-    await sp.locator('#gen-visning-valg select').first().selectOption({ label: "Blandet" });
+    await sp.goto(BASE + "aktivitet.html?aktivitet=representasjoner", { waitUntil: "networkidle" });
+    await sp.locator("#akt-innhold select").first().selectOption({ label: "Blandet" });
     await sp.emulateMedia({ media: "print" });
     await sp.setViewportSize({ width: 760, height: 1000 });
     await sp.waitForTimeout(300);
     const tab = await sp.$$eval(".ark:not(.ark-fasit) .rep-kort .rep-verdier", (l) => l.map((t) => ({ ut: t.getBoundingClientRect().width - t.closest(".rep-kort").clientWidth, rull: getComputedStyle(t.parentElement).overflowX })));
     sjekk(tab.length > 0 && tab.every((t) => t.ut <= 0 && t.rull === "visible"), `representasjoner: ${tab.length} verditabeller får plass på kortet ved utskrift, uten rullefelt`, JSON.stringify(tab.filter((t) => t.ut > 0)));
+    // Utskrift: bare arket, ikke stegene og knapperaden
+    sjekk(await sp.isHidden(".akt-knapper") && await sp.isHidden("#akt-s1") && await sp.isVisible("#akt-ark .ark"), "aktivitet: utskriften har bare arket, uten stegene og knapperaden");
     // Utskrift i mørk modus: lyse farger, ingen mørk bakgrunn rundt arket
     await sp.emulateMedia({ media: "print", colorScheme: "dark" });
     await sp.evaluate(() => { document.documentElement.dataset.tema = "mork"; });
     const bak = await sp.evaluate(() => [getComputedStyle(document.documentElement).backgroundColor, getComputedStyle(document.body).backgroundColor]);
     sjekk(bak.every((c) => c === "rgb(255, 255, 255)" || c === "rgba(0, 0, 0, 0)") && bak.includes("rgb(255, 255, 255)"), "utskrift i mørk modus: siden er hvit, så arket ikke får mørk kant", bak.join(" | "));
-    sjekk(psp.length === 0, "spill: ingen JS-feil", psp.join(" | "));
+    sjekk(psp.length === 0, "aktivitet: ingen JS-feil", psp.join(" | "));
     await ksp.close();
   }
   // Veiledningen: alle skjermbildene lastes, har alt-tekst og passer på mobil
@@ -2430,7 +2471,7 @@ console.log("\n16. Oppgavegeneratoren: oppgavetyper, fasit, lenker og utskrift")
     await v.goto(BASE + "veiledning-oppgavegenerator.html", { waitUntil: "networkidle" });
     const bilder = await v.$$eval(".veiledning-bilde img", (l) => Promise.all(l.map(async (b) => { b.loading = "eager"; await b.decode().catch(() => {}); return { ok: b.naturalWidth === 900, alt: b.alt.length > 20 }; })));
     const rull = await v.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-    sjekk(bilder.length === 12 && bilder.every((b) => b.ok && b.alt) && rull <= 0 && pv.length === 0, `veiledning (${bredde} px): 12 skjermbilder lastes og har alt-tekst, uten vannrett rulling`, `${bilder.filter((b) => b.ok).length} av ${bilder.length}, rull ${rull}, ${pv.join(" | ")}`);
+    sjekk(bilder.length === 15 && bilder.every((b) => b.ok && b.alt) && rull <= 0 && pv.length === 0, `veiledning (${bredde} px): 15 skjermbilder lastes og har alt-tekst, uten vannrett rulling`, `${bilder.filter((b) => b.ok).length} av ${bilder.length}, rull ${rull}, ${pv.join(" | ")}`);
     await kv.close();
   }
   const { side: l } = await nySide();

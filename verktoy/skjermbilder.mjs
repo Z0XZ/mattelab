@@ -71,11 +71,18 @@ await bilde(g, ".gen-arktyper", "steg3-kort", { maks: 560, marg: 6 });
 await g.locator("#gen-forhand > summary").click().catch(() => {});
 await g.waitForTimeout(300);
 await bilde(g, "#gen-ark", "forhandsvisning-arbeidsark", { maks: 620 });
-await g.locator('.gen-arkkort input[value="tarsia"]').check();
-await g.waitForTimeout(500);
-await bilde(g, "#gen-ark", "forhandsvisning-tarsia", { maks: 620 });
-await g.locator('.gen-arkkort input[value="arbeidsark"]').check();
-await g.waitForTimeout(300);
+
+// ---------------------------------------------------------------- aktivitetssiden
+const ak = await kontekst.newPage();
+await ak.goto(BASE + "aktivitet.html", { waitUntil: "networkidle" });
+await ak.addStyleTag({ content: ".akt-knapper { position: static !important; }" }); // ellers ligger knapperaden over bildene
+await bilde(ak, ".akt > section:nth-of-type(1)", "aktivitet-velg", { maks: 520, marg: 6 });
+await ak.locator('.akt-temaknapp[data-tema="algebra"]').click();
+await ak.waitForTimeout(500);
+await bilde(ak, ".akt > section:nth-of-type(2)", "aktivitet-tema", { maks: 520, marg: 6 });
+await bilde(ak, "#akt-ark", "forhandsvisning-tarsia", { maks: 620 });
+await bilde(ak, ".akt-knapper", "aktivitet-knapper", { maks: 200, marg: 4 });
+await ak.close();
 // QR-koden peker til testtjeneren her, så den skjules på bildet
 await g.addStyleTag({ content: ".gen-qr { display: none !important; }" });
 await bilde(g, ".gen-del-lenke", "del-med-elevene", { maks: 300 });

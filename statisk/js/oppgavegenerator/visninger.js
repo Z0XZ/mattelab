@@ -237,7 +237,10 @@ const sprint = {
 
 /** Alle visningene, i den rekkefølgen de vises i menyen. */
 for (const v of [arbeidsark, lapper, sprint]) v.gruppe = "ark";
-/** Gruppene i steg 3 i generatoren. */
+/**
+ * Gruppene: arkene står i steg 3 i oppgavegeneratoren, spillene og aktivitetene på aktivitetssiden
+ * (aktivitet.html). Begge sidene bruker de samme visningene og det samme lenkeformatet.
+ */
 export const GRUPPER = { ark: "Ark og prøver", spill: "Spill og aktiviteter" };
 export const VISNINGER = { arbeidsark, lapper, sprint, start, flervalg, finnfeilen: finnFeilen, tarsia, loop, domino, memory, bingo, skattejakt, representasjoner };
 
@@ -258,3 +261,10 @@ const KORT = {
   representasjoner: "Sorter graf, uttrykk, tabell og beskrivelse.",
 };
 for (const [id, tekst] of Object.entries(KORT)) VISNINGER[id].kort = tekst;
+
+/** Hvordan elevene jobber, til kortene på aktivitetssiden. */
+const ARBEIDSFORM = {
+  tarsia: "Par eller grupper", domino: "Par eller grupper", memory: "Par", representasjoner: "Grupper",
+  loop: "Hele klassen", bingo: "Hele klassen", start: "Hele klassen", skattejakt: "Grupper, rundt i rommet",
+};
+for (const [id, tekst] of Object.entries(ARBEIDSFORM)) VISNINGER[id].arbeidsform = tekst;

@@ -1,0 +1,74 @@
+---
+tittel: Lag en aktivitet
+beskrivelse: Lag tarsia, domino, memory, loop-kort, bingo, skattejakt, repetisjonsstart og fire representasjoner med nye tall og fasit. Velg aktiviteten først og så et tema, og skriv ut. Gratis og uten innlogging.
+meny: laerer
+skript: aktivitet.js
+---
+<p class="brodsmuler"><a href="{{rot}}laerer.html">For lærere</a> / Lag en aktivitet</p>
+<h1>Lag en aktivitet</h1>
+<p class="ingress">Velg en aktivitet og et tema. Du får brikker, kort eller brett med nye tall og fasit, klare til å skrive ut.</p>
+<p class="gen-veiledning"><a href="{{rot}}veiledning-oppgavegenerator.html#spill">Slik lager du en aktivitet</a> – en kort veiledning med bilder. Arbeidsark og prøver lager du i <a href="{{rot}}oppgavegenerator.html">oppgavegeneratoren</a>.</p>
+
+{{katalog}}
+
+<div class="akt kun-js" id="akt">
+  <section class="gen-steg" aria-labelledby="akt-s1">
+    <h2 id="akt-s1"><span class="gen-stegnr" aria-hidden="true">1</span> Hva vil du lage?</h2>
+    <fieldset class="gen-arktyper">
+      <legend class="visuelt-skjult">Aktivitet</legend>
+      <div id="akt-valg" class="gen-arkkortene akt-kortene"></div>
+    </fieldset>
+    <p class="akt-om" id="akt-om"></p>
+  </section>
+
+  <section class="gen-steg" aria-labelledby="akt-s2">
+    <h2 id="akt-s2"><span class="gen-stegnr" aria-hidden="true">2</span> Om hva?</h2>
+    <div id="akt-innhold"></div>
+  </section>
+
+  <section class="gen-steg akt-steg3" aria-labelledby="akt-s3">
+    <h2 id="akt-s3"><span class="gen-stegnr" aria-hidden="true">3</span> Skriv ut</h2>
+    <div class="akt-oppsett">
+      <div class="akt-innst">
+        <div class="gen-felt"><label for="akt-tittel">Tittel</label><input id="akt-tittel" type="text" maxlength="120" autocomplete="off"></div>
+        <div class="gen-felt"><label for="akt-ingress">Tekst under tittelen</label><input id="akt-ingress" type="text" maxlength="400" autocomplete="off" placeholder="For eksempel: Jobb i par."></div>
+        <div class="gen-visning-valg" id="akt-visning-valg"></div>
+      </div>
+      <div class="akt-forhand">
+        <p class="akt-forhand-tittel" aria-hidden="true">Slik blir arket</p>
+        <div class="gen-papir" id="akt-ark"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="akt-knapper" role="region" aria-label="Skriv ut og bruk">
+    <p class="akt-melding" id="akt-melding" role="status"></p>
+    <p class="knapperad">
+      <button type="button" class="knapp liten" id="akt-skriv-oppg">Skriv ut</button>
+      <button type="button" class="knapp lys liten" id="akt-skriv-fasit">Skriv ut fasiten</button>
+      <button type="button" class="knapp lys liten" id="akt-skriv-alt">Skriv ut alt</button>
+      <a class="knapp lys liten" id="akt-tavle" href="{{rot}}oppgavetavle.html" target="_blank" rel="noopener" hidden>Vis på tavla</a>
+      <button type="button" class="knapp lys liten" id="akt-nye">Nye tall</button>
+      <a class="akt-generator" id="akt-generator" href="{{rot}}oppgavegenerator.html">Lag arbeidsark med de samme oppgavene</a>
+    </p>
+  </div>
+</div>
+
+<div class="noscript-melding kun-uten-js">
+  <p><strong>Siden trenger JavaScript.</strong> Aktivitetene lages i nettleseren, og ingenting sendes til noen tjener.</p>
+</div>
+
+<div class="tekst gen-om">
+<h2>Om aktivitetene</h2>
+<ul>
+  <li><strong>Tarsia</strong> er et puslespill med trekantbrikker. Hver kant har en oppgave eller et svar, og elevene legger brikkene sammen slik at hver oppgave ligger inntil svaret. Riktig lagt blir brikkene en stor trekant. Med villspor står det oppgaver og svar uten partner på yttersidene også.</li>
+  <li><strong>Loop-kort</strong> («Jeg har …, hvem har …?») gir hver elev et kort med et svar og en ny oppgave. Eleven som har svaret, leser opp sin oppgave, og slik går det rundt til loopen er tilbake der den startet.</li>
+  <li><strong>Domino</strong> er brikker med et svar og en ny oppgave. Elevene legger dem i en kjede fra START til SLUTT. <strong>Memory</strong> er kort med oppgaver og kort med svar, der elevene finner parene.</li>
+  <li><strong>Bingo</strong> gir hver elev et brett med svar, og alle brettene er ulike. Du viser oppgavene én og én med «Vis på tavla», og den første med en hel rad roper «Bingo!».</li>
+  <li><strong>Skattejakt</strong> er poster du henger opp rundt i rommet. Svaret på én post står øverst på den neste. Postene danner en ring, så gruppene kan starte på hver sin post. Svarark og fasit følger med.</li>
+  <li><strong>Repetisjonsstart</strong> er fire eller seks korte oppgaver til starten av timen, med nye tall hver dag. Rekkefølgen du velger oppgavetypene i, bestemmer rutene: velg for eksempel forrige time først og et eldre tema sist. Korte, blandede repetisjoner hjelper elevene å huske lenger.</li>
+  <li><strong>Fire representasjoner</strong> er kort med graf, uttrykk, verditabell og beskrivelse i ord. Elevene sorterer kortene i grupper som viser den samme funksjonen.</li>
+  <li><strong>Bare oppgaver som passer.</strong> Brikker og kort trenger korte oppgaver med korte svar, uten figur. Derfor viser steg 2 bare temaene og oppgavetypene som passer til aktiviteten du har valgt. Alle svarene i en aktivitet er ulike, så det finnes bare én riktig løsning.</li>
+  <li><strong>Lenken husker aktiviteten.</strong> Adressen til siden lagrer aktiviteten og oppgavene. Bokmerk den, så får du den samme aktiviteten igjen.</li>
+</ul>
+</div>

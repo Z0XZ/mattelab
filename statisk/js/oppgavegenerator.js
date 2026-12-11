@@ -3,8 +3,11 @@
 // Tre steg, som på fysikklab.no:
 //   1 Velg oppgaver: alle oppgavetypene for faget, gruppert etter tema, med avkrysning.
 //   2 Settet: én blokk per oppgavetype med antall, innstillinger og oppgavene med fasit under.
-//   3 Bruk settet: tittel, type ark (arbeidsark, exit-lapper, sprintark), utskrift av oppgaver og fasit,
-//     og en lenke med QR-kode der elevene svarer og får tilbakemelding (oppgavesett.html).
+//   3 Bruk settet: tittel, type ark (arbeidsark, exit-lapper, sprintark, flervalg, finn feilen), utskrift
+//     av oppgaver og fasit, og en lenke med QR-kode der elevene svarer og får tilbakemelding (oppgavesett.html).
+//
+// Spill og aktiviteter (tarsia, domino, bingo …) lages på aktivitetssiden (aktivitet.js), der læreren
+// velger aktiviteten først. Gamle lenker hit med en aktivitet sendes videre dit.
 //
 // Hele oppsettet står i adressefeltet (?h=…), så en lenke gir nøyaktig det samme settet igjen.
 // Siste oppsett huskes også i nettleseren. PDF lages med «Skriv ut» → «Lagre som PDF».
@@ -17,6 +20,8 @@ import { TYPER, finnType, nyBlokk, rensOppsett, rensInnst, tomtOppsett, lagHefte
 import { VISNINGER, GRUPPER, tilHtml, grupper, figurHtml } from "./oppgavegenerator/visninger.js";
 import { tegnFigur } from "./oppgavegenerator/figurer.js";
 import { sjekk } from "./sprint/retting.js";
+import { kontroll } from "./oppgavegenerator/skjema.js";
+import { maalForType, ressurserForType } from "./oppgavegenerator/katalog.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -38,10 +43,16 @@ if (rot) {
     const p = new URLSearchParams(location.search);
     if (p.get("h")) {
       const raa = fraLenke(p.get("h"));
-      if (raa) return rensOppsett(raa, VISNINGER);
+      if (raa) {
+        const o = rensOppsett(raa, VISNINGER);
+        // En gammel lenke til et spill: send den videre til aktivitetssiden med det samme settet
+        if (VISNINGER[o.visning].gruppe !== "ark") { location.replace(new URL("aktivitet.html", location.href).pathname + location.search); return o; }
+        return o;
+      }
     }
     const lagret = fraLenke(hent(LAGRING, "") || "");
     const start = lagret ? rensOppsett(lagret, VISNINGER) : tomtOppsett();
+    if (VISNINGER[start.visning].gruppe !== "ark") start.visning = "arbeidsark";
     const type = finnType(p.get("type"));
     if (type && !start.blokker.some((b) => b.type === type.id)) start.blokker.push(nyBlokk(type, gjeldendeFag() || ""));
     return start;
@@ -49,53 +60,9 @@ if (rot) {
 
   const valgFor = (id) => rensInnst(VISNINGER[id], oppsett.valg[id] || {});
 
-  // ---------------------------------------------------------------- skjemafelt fra skjema
-  /**
-   * Lag et skjemafelt for en innstilling. vedEndring(nyVerdi) kalles ved endring.
-   * Flervalg og av/på blir små knapper (avkrysningsbokser under), valg blir en nedtrekksliste.
-   */
-  function kontroll(def, verdi, vedEndring, navn = "") {
-    const id = `gen-f${++teller}`;
-    const el = document.createElement("div");
-    el.className = `gen-felt gen-${def.type}`;
-    if (def.type === "flervalg") {
-      el.innerHTML = `<fieldset><legend>${esc(def.tittel)}</legend><div class="gen-chips">` + def.valg.map((v, i) =>
-        `<label class="gen-chip"><input type="checkbox" data-i="${i}"${verdi.includes(v.verdi) ? " checked" : ""}><span>${esc(v.tekst)}`
-        + (v.fag && v.fag.length === 1 ? ` <span class="gen-fag">${esc(v.fag[0])}</span>` : "") + `</span></label>`).join("") + `</div></fieldset>`;
-      el.addEventListener("change", (e) => {
-        const valgt = def.valg.filter((_, i) => el.querySelector(`[data-i="${i}"]`).checked).map((v) => v.verdi);
-        if (!valgt.length) {
-          // Minst ett valg må være med
-          e.target.checked = true;
-          annonser("Minst ett valg må være med.", 50);
-          return;
-        }
-        vedEndring(valgt);
-      });
-    } else if (def.type === "valg") {
-      el.innerHTML = `<label for="${id}">${esc(def.tittel)}</label><select id="${id}"${navn ? ` aria-label="${esc(`${def.tittel} (${navn})`)}"` : ""}>`
-        + def.valg.map((v, i) => `<option value="${i}"${v.verdi === verdi ? " selected" : ""}>${esc(v.tekst)}</option>`).join("") + `</select>`;
-      el.querySelector("select").addEventListener("change", (e) => vedEndring(def.valg[Number(e.target.value)].verdi));
-    } else if (def.type === "avpaa") {
-      el.innerHTML = `<label class="gen-chip"><input type="checkbox"${verdi ? " checked" : ""}><span>${esc(def.tittel)}</span></label>`;
-      el.querySelector("input").addEventListener("change", (e) => vedEndring(e.target.checked));
-    }
-    return el;
-  }
-
   // ---------------------------------------------------------------- kompetansemål til en type
-  function ressurserFor(type) {
-    return [type.ovelse, ...(type.ressurser || [])].filter((id) => id && katalog.ressurser?.[id]);
-  }
-  function maalFor(type) {
-    const ids = ressurserFor(type), ut = [];
-    for (const [f, k] of Object.entries(katalog.koblinger || {})) {
-      for (const [nr, liste] of Object.entries(k)) {
-        if (ids.some((id) => liste.includes(id)) && katalog.maal?.[f]) ut.push({ fag: f, nr: Number(nr), tekst: katalog.maal[f].maal[nr - 1] });
-      }
-    }
-    return ut.sort((a, b) => a.fag.localeCompare(b.fag) || a.nr - b.nr);
-  }
+  const ressurserFor = (type) => ressurserForType(katalog, type);
+  const maalFor = (type) => maalForType(katalog, type);
   const fagMerker = (liste) => `<span class="fag-merker">${liste.map((f) => `<span class="fag-merke ${f === "1T" ? "t1" : f === "R1" ? "r1" : ""}">${esc(f)}</span>`).join("")}</span>`;
   function omType(type) {
     const maal = maalFor(type), ids = ressurserFor(type);
@@ -307,12 +274,12 @@ if (rot) {
   });
 
   // ---------------------------------------------------------------- 3 Bruk settet
-  /** Kortene med alle visningene, i to grupper. Tegnes én gang, så fokus blir stående når læreren bytter. */
+  /** Kortene med arkene. Tegnes én gang, så fokus blir stående når læreren bytter. */
+  const ARK = Object.values(VISNINGER).filter((v) => v.gruppe === "ark");
   function visArkkort() {
     const kort = (v) => `<label class="gen-arkkort"><input type="radio" name="gen-visning" value="${esc(v.id)}"${v.id === oppsett.visning ? " checked" : ""}>`
       + `<span class="gen-arkkort-navn">${esc(v.tittel)}</span><span class="gen-arkkort-tekst">${esc(v.kort || "")}</span></label>`;
-    $("gen-visning").innerHTML = Object.entries(GRUPPER).map(([g, navn]) => `<div class="gen-arkgruppe"><p class="gen-arkgruppe-tittel">${esc(navn)}</p>`
-      + `<div class="gen-arkkortene">${Object.values(VISNINGER).filter((v) => v.gruppe === g).map(kort).join("")}</div></div>`).join("");
+    $("gen-visning").innerHTML = `<div class="gen-arkkortene">${ARK.map(kort).join("")}</div>`;
   }
 
   /**
@@ -325,7 +292,7 @@ if (rot) {
     if (nokkel === sisteMulig) return false;
     sisteMulig = nokkel;
     const skjulte = [];
-    for (const v of Object.values(VISNINGER)) {
+    for (const v of ARK) {
       let ok = true;
       if (v.mulig && oppsett.blokker.length) { try { ok = v.mulig(oppsett); } catch (e) { ok = false; } }
       const kort = document.querySelector(`.gen-arkkort:has(input[value="${v.id}"])`);
@@ -334,11 +301,9 @@ if (rot) {
     }
     const p = $("gen-skjulte");
     p.hidden = !skjulte.length;
-    const spill = skjulte.some((t) => [VISNINGER.flervalg.tittel, VISNINGER.finnfeilen.tittel].indexOf(t) < 0);
-    const diagnose = skjulte.length > skjulte.filter((t) => [VISNINGER.flervalg.tittel, VISNINGER.finnfeilen.tittel].indexOf(t) < 0).length;
+    const diagnose = skjulte.length > 0;
     p.textContent = skjulte.length
       ? `Ikke vist nå: ${liste(skjulte)}. Settet har for få oppgaver som passer.`
-        + (spill ? " Spillene trenger oppgaver uten figur, med kort tekst og korte, ulike svar." : "")
         + (diagnose ? " Flervalg og «Finn feilen» trenger oppgavetyper med typiske feil." : "")
         + " Legg til flere oppgavetyper, så kommer de tilbake."
       : "";
@@ -465,7 +430,10 @@ if (rot) {
     const sprint = $("gen-sprint");
     sprint.href = sprint.getAttribute("href").split("?")[0] + (tom ? "" : `?h=${kode}&min=${valgFor("sprint").minutter}`);
     sprint.toggleAttribute("aria-disabled", tom);
-    // Bingo og repetisjonsstart kan vises på storskjermen
+    // Samme oppgaver som spill eller aktivitet
+    const akt = $("gen-aktivitet");
+    akt.href = akt.getAttribute("href").split("?")[0] + (tom ? "" : `?h=${tilLenke({ ...oppsett, visning: "tarsia" })}`);
+    // Arbeidsark, flervalg og finn feilen kan vises på storskjermen
     const tavle = $("gen-tavle");
     tavle.hidden = !vis.tavle;
     tavle.href = tavle.getAttribute("href").split("?")[0] + (tom ? "" : `?h=${kode}`);

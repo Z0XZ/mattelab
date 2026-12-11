@@ -84,6 +84,16 @@ export function svarNokler(o, typeDef) {
 const passerFor = (maksTekst, maksSvar, { figur = false } = {}) => (o, typeDef) => !typeDef?.apen && (figur || (!o.figur && !/\$\$|\\begin/.test(o.tekst)))
   && synligLengde(o.tekst) <= maksTekst && synligLengde(kortSvar(o)) <= maksSvar && !/\n/.test(o.svar);
 
+/** Hvilke oppgaver hver aktivitet kan bruke. Aktivitetssiden viser bare oppgavetyper som gir slike oppgaver. */
+const PASSER = {
+  tarsia: passerFor(48, 24),
+  loop: passerFor(110, 40),
+  domino: passerFor(70, 24),
+  memory: passerFor(60, 24),
+  bingo: passerFor(160, 18, { figur: true }),
+  skattejakt: passerFor(220, 40, { figur: true }),
+};
+
 /** Melding under arket når noe ikke kunne brukes. Skrives ikke ut. */
 function varsel(ubrukte, mangler) {
   const deler = [];
@@ -189,7 +199,7 @@ export function lagTarsia(oppsett, valg, s = 0) {
   const stor = storTrekant(n);
   const { indre, ytre } = kanterI(stor);
   const trengs = indre.length + (valg.villspor ? ytre.length : 0);
-  const { oppgaver, ubrukte } = lagUlike(oppsett, s, trengs, { passer: passerFor(48, 24), nokkel: svarNokler });
+  const { oppgaver, ubrukte } = lagUlike(oppsett, s, trengs, { passer: PASSER.tarsia, nokkel: svarNokler });
   if (oppgaver.length < indre.length) {
     return { ubrukte, mangler: `Fant bare ${oppgaver.length} oppgaver med ulike svar som passer på brikkene, men tarsiaen trenger ${indre.length}. Legg til flere oppgavetyper, velg flere varianter i oppgavetypene eller velg færre brikker.` };
   }
@@ -265,7 +275,7 @@ const tarsia = {
  * og kortene står i ringens rekkefølge. Numrene er tilfeldige, så rekkefølgen på arket ikke røper ringen.
  */
 export function lagLoop(oppsett, valg, s = 0) {
-  const { oppgaver, ubrukte } = lagUlike(oppsett, s, valg.kort, { passer: passerFor(110, 40), nokkel: svarNokler });
+  const { oppgaver, ubrukte } = lagUlike(oppsett, s, valg.kort, { passer: PASSER.loop, nokkel: svarNokler });
   const n = oppgaver.length;
   const mangler = n < valg.kort ? `Fant bare ${n} oppgaver med ulike svar som passer på kortene, så ${n < 3 ? "det blir ingen loop" : `loopen har ${n} kort`}. Legg til flere oppgavetyper eller velg flere varianter i oppgavetypene.` : "";
   if (n < 3) return { kort: [], oppgaver, ubrukte, mangler };
@@ -339,7 +349,7 @@ const fant = (n, hva) => `Fant bare ${n} oppgaver med ulike svar som passer ${hv
  * Gir { brikker: [{ nr, venstre, hoyre, oppgave }], oppgaver, ubrukte, mangler, kode }, brikkene i kjedens rekkefølge.
  */
 export function lagDomino(oppsett, valg, s = 0) {
-  const { oppgaver, ubrukte } = lagUlike(oppsett, s, valg.oppgaver, { passer: passerFor(70, 24), nokkel: svarNokler });
+  const { oppgaver, ubrukte } = lagUlike(oppsett, s, valg.oppgaver, { passer: PASSER.domino, nokkel: svarNokler });
   const n = oppgaver.length;
   const mangler = n < valg.oppgaver ? fant(n, "på brikkene") : "";
   if (n < 2) return { brikker: [], oppgaver, ubrukte, mangler };
@@ -395,7 +405,7 @@ const domino = {
 
 /** Ett sett memorykort, uten HTML. Gir { kort: [{ type: "oppgave" | "svar", tekst, par }], oppgaver, ubrukte, mangler, kode }, kortene stokket. */
 export function lagMemory(oppsett, valg, s = 0) {
-  const { oppgaver, ubrukte } = lagUlike(oppsett, s, valg.par, { passer: passerFor(60, 24), nokkel: svarNokler });
+  const { oppgaver, ubrukte } = lagUlike(oppsett, s, valg.par, { passer: PASSER.memory, nokkel: svarNokler });
   const n = oppgaver.length;
   const mangler = n < valg.par ? fant(n, "på kortene") : "";
   if (n < 3) return { kort: [], oppgaver, ubrukte, mangler };
@@ -451,7 +461,7 @@ const BINGO = { 3: { ruter: 9, oppgaver: 15 }, 4: { ruter: 16, oppgaver: 24 }, 5
  */
 export function lagBingo(oppsett, valg) {
   const { ruter, oppgaver: trengs } = BINGO[valg.storrelse];
-  const { oppgaver, ubrukte } = lagUlike(oppsett, 0, trengs, { passer: passerFor(160, 18, { figur: true }), nokkel: svarNokler });
+  const { oppgaver, ubrukte } = lagUlike(oppsett, 0, trengs, { passer: PASSER.bingo, nokkel: svarNokler });
   const n = oppgaver.length;
   const mangler = n >= trengs ? "" : n < ruter + 2
     ? `Fant bare ${n} oppgaver med ulike, korte svar, men brett med ${ruter} ruter trenger minst ${ruter + 2}. Legg til flere oppgavetyper eller velg mindre brett.`
@@ -527,7 +537,7 @@ const bingo = {
  * Gir { poster: [{ navn, svar, o, oppgave }], oppgaver, ubrukte, mangler }, postene i ringens rekkefølge.
  */
 export function lagSkattejakt(oppsett, valg) {
-  const { oppgaver, ubrukte } = lagUlike(oppsett, 0, valg.poster, { passer: passerFor(220, 40, { figur: true }), nokkel: svarNokler });
+  const { oppgaver, ubrukte } = lagUlike(oppsett, 0, valg.poster, { passer: PASSER.skattejakt, nokkel: svarNokler });
   const n = oppgaver.length;
   const mangler = n < valg.poster ? fant(n, "på postene") : "";
   if (n < 3) return { poster: [], oppgaver, ubrukte, mangler };
@@ -598,7 +608,7 @@ const startRuter = (dag, medSvar) => `<div class="start-ruter" style="--kol: ${d
 
 const start = {
   id: "start",
-  gruppe: "ark",
+  gruppe: "spill",
   tittel: "Repetisjonsstart",
   beskrivelse: "Fire korte oppgaver fra ulike tema til starten av timen, med nye tall hver dag. Legg for eksempel forrige time, forrige uke, forrige måned og et eldre tema i settet, i den rekkefølgen. Vis dem på tavla eller skriv dem ut.",
   innstillinger: [
@@ -631,6 +641,7 @@ const start = {
 
 tarsia.gruppe = "spill";
 loop.gruppe = "spill";
+for (const [id, p] of Object.entries(PASSER)) ({ tarsia, loop, domino, memory, bingo, skattejakt })[id].passer = p;
 
 /** Standardvalgene til en visning, med noen valg overstyrt. */
 export const standardValg = (v, over = {}) => ({ ...Object.fromEntries(v.innstillinger.map((d) => [d.id, d.standard])), ...over });

@@ -78,6 +78,8 @@ export function rensOppsett(raa, visninger = {}) {
   if (!raa || typeof raa !== "object") return ut;
   if (typeof raa.tittel === "string") ut.tittel = raa.tittel.slice(0, 120);
   if (typeof raa.ingress === "string") ut.ingress = raa.ingress.slice(0, 400);
+  // Frø for aktiviteter som lager sitt eget innhold (fire representasjoner)
+  if (raa.fro != null) ut.fro = heltall(raa.fro, 1, 2 ** 31 - 1, 1);
   if (typeof raa.visning === "string" && (raa.visning in visninger || !Object.keys(visninger).length)) ut.visning = raa.visning;
   if (raa.valg && typeof raa.valg === "object") {
     for (const [id, vis] of Object.entries(visninger)) {
