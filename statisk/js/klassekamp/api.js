@@ -2,8 +2,8 @@
 // Serveren er Supabase-prosjektet for mattelab (funksjonene ml_kk_* i supabase/klassekamp.sql).
 // Adressen og nøkkelen under er laget for å ligge åpent på en nettside. Bruk aldri service_role-nøkkelen her.
 
-const ADRESSE = "";   // Project URL, for eksempel https://abcdefgh.supabase.co
-const NOKKEL = "";    // anon key eller publishable key (sb_publishable_…)
+const ADRESSE = "https://njhvoxbqmsxkpoxagqza.supabase.co";   // Project URL, for eksempel https://abcdefgh.supabase.co
+const NOKKEL = "sb_publishable_R7o0QZN5zn0bH-ZonsGUCQ_8LG--OYu";    // anon key eller publishable key (sb_publishable_…)
 
 // Testene setter en egen adresse før siden lastes (window.mattelabKlassekampTest)
 const test = globalThis.mattelabKlassekampTest;
