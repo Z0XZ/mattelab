@@ -1,0 +1,74 @@
+<!doctype html>
+<!-- Lages av bygg.py fra data/temaer.json (vektorer). Endre kildefila, ikke denne. -->
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vektorer – mattelab.no</title>
+<meta name="description" content="Alt om vektorer på mattelab.no for R1: utforskere, kortsett, øvinger, tavleoppgaver og opplegg, og oppgaver med nye tall.">
+<link rel="icon" href="../statisk/ikon.svg" type="image/svg+xml">
+<script>
+  /* Settes før siden tegnes, så det ikke blinker ved mørk modus. */
+  document.documentElement.classList.add("js");
+  try {
+    var t = localStorage.getItem("mattelab.tema");
+    if (t === "lys" || t === "mork") document.documentElement.dataset.tema = t;
+    if (localStorage.getItem("mattelab.tavle") === "1") document.documentElement.classList.add("tavle");
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../statisk/lib/katex/katex.min.css">
+<link rel="stylesheet" href="../statisk/css/stil.css">
+</head>
+<body data-side="tema-vektorer">
+  <a class="hopp" href="#innhold">Hopp til innholdet</a>
+  <header class="topp">
+    <div class="ramme">
+      <a class="logo" href="../index.html">mattelab<span>.no</span></a>
+      <nav aria-label="Hovedmeny"><ul class="meny">
+        <li><a href="../tema/index.html" aria-current="page">Tema</a></li>
+        <li><a href="../lag.html">Lag til timen</a></li>
+        <li><a href="../opplegg/index.html">Opplegg</a></li>
+      </ul></nav>
+      <div class="verktoy">
+        <select id="fagvalg" class="fag-valg" aria-label="Vis innhold for faget" title="Vis innhold for faget" hidden>
+          <option value="">Alle fag</option>
+          <option value="1T">1T</option>
+          <option value="R1">R1</option>
+        </select>
+        <button id="tavleknapp" class="tema-knapp" type="button" aria-pressed="false" aria-label="Tavlemodus: større tekst" title="Tavlemodus: større tekst" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 20l4-4 4 4M7 9h6M7 12h4"/></svg>
+        </button>
+        <button id="temaknapp" class="tema-knapp" type="button" aria-label="Bytt mellom lys og mørk modus" hidden>
+          <svg class="ikon-sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
+          <svg class="ikon-mane" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="innhold">
+<section class="side">
+<div class="ramme">
+<p class="brodsmuler"><a href="../tema/index.html">Tema</a> / Geometri</p>
+<h1>Vektorer</h1>
+<p class="ingress">Alt om vektorer på mattelab.no, for R1. Lag oppgaver og aktiviteter med nye tall, eller bruk de ferdige ressursene under.</p>
+<div class="temaside" data-fagstyrt>
+<section class="tema-lag" aria-labelledby="tema-lag-tittel"><h2 id="tema-lag-tittel">Lag til timen</h2><p class="knapperad"><a class="knapp" href="../oppgavegenerator.html?tema=vektorer">Lag arbeidsark eller prøve</a> <a class="knapp lys" href="../aktivitet.html?tema=vektorer">Lag en aktivitet</a></p><p class="tema-lag-typer">Med nye tall og fasit, fra oppgavetypene:</p><ul class="tema-typer"><li data-fag="R1">Vektorer i planet</li><li data-fag="R1">Vektorer i figur</li></ul></section>
+<div class="tema-blokk"><h2>Utforskere</h2><ul class="sim-kort-liste"><li data-fag="R1" data-tema="vektorer" data-tekst="vektorer i planet sum, skalering, skalarprodukt og vinkel mellom vektorer. se en parameterframstilling av en linje som et punkt i bevegelse. r1 vektorer "><a class="sim-kort" href="../utforskere/vektorer.html"><svg class="sim-ikon" viewBox="0 0 120 72" aria-hidden="true"><path class="strek-m1" d="M14 60L64 40M56 38L64 40L59 47"/><path class="strek-m2" d="M64 40L100 12M91 13L100 12L97 21"/><path class="strek-blekk" d="M14 60L100 12" style="stroke-dasharray:5 4;stroke-width:2"/></svg><span class="sim-kort-tekst"><span class="sim-kort-tittel">Vektorer i planet</span><span>Sum, skalering, skalarprodukt og vinkel mellom vektorer. Se en parameterframstilling av en linje som et punkt i bevegelse.</span><span class="fag-merker"><span class="fag-merke r1">R1</span></span></span></a></li></ul></div>
+<div class="tema-blokk tema-maal"><h2>Kompetansemål</h2><ul class="tema-maalliste"><li data-fag="R1"><span class="maal-nr">R1, mål 11</span> «anvende parameterframstillinger til linjer og bruke parameterframstillinger til å løse naturvitenskapelige problemer»</li><li data-fag="R1"><span class="maal-nr">R1, mål 12</span> «forstå begrepet vektor og regneregler for vektorer i planet, og bruke vektorer til å beregne ulike størrelser i planet»</li></ul><p class="merknad">Sitert fra læreplanene til Utdanningsdirektoratet. Koblingen mellom målene og ressursene er lærerens egen vurdering. Se alle målene under <a href="../kompetansemaal.html">Ressurser etter kompetansemål</a>.</p></div>
+<nav class="tema-andre" aria-label="Andre tema i Geometri"><p>Andre tema i geometri: <a href="../tema/trigonometri.html">Trigonometri</a></p></nav>
+</div>
+</div>
+</section>
+  </main>
+  <footer class="bunn">
+    <div class="ramme">
+      <span>© 2026 mattelab.no</span>
+      <span>Ingen innlogging, informasjonskapsler eller sporing. <a href="../om.html#personvern">Personvern</a></span>
+      <span><a href="../om.html">Om mattelab.no</a></span>
+      <span>Søsterside: <a href="https://fysikklab.no">fysikklab.no</a></span>
+    </div>
+  </footer>
+  <script type="module" src="../statisk/js/felles.js"></script>
+
+</body>
+</html>

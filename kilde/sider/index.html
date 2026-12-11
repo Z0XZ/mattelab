@@ -1,6 +1,6 @@
 ---
 tittel: mattelab.no
-beskrivelse: Interaktive utforskere i matematikk til 1T og R1. Endre verdier, se hva som skjer, og forklar hvorfor.
+beskrivelse: Utforskere, kortsett, oppgaver og aktiviteter i matematikk til 1T og R1, laget av en lærer for bruk i klasserommet. Gratis og uten innlogging.
 oppsett: forside
 skript: forside.js
 ---
@@ -8,11 +8,10 @@ skript: forside.js
   <div class="ramme">
     <div>
       <h1>Interaktiv matematikk</h1>
-      <p class="inngang">Interaktive utforskere til matematikk 1T og R1, laget av en lærer for bruk i klasserommet. Endre verdiene og se med en gang hva som skjer.</p>
-      <p class="inngang">Ønsker du å variere undervisningen? Bruk noen av de varierende oppgavene eller se på undervisningsopplegg for tips og inspirasjon til hvordan de ulike delene av siden kan brukes direkte i undervisningen.</p>
+      <p class="inngang">Utforskere, kortsett, oppgaver og aktiviteter til matematikk 1T og R1, laget av en lærer for bruk i klasserommet. Gratis, og verken du eller elevene trenger å logge inn.</p>
       <div class="knapper">
-        <a class="knapp" href="{{rot}}utforskere/index.html">Se utforskerne</a>
-        <a class="knapp lys" href="{{rot}}varierende/index.html">Varierende undervisning</a>
+        <a class="knapp" href="{{rot}}tema/index.html">Finn et tema</a>
+        <a class="knapp lys" href="{{rot}}lag.html">Lag til timen</a>
       </div>
     </div>
     <figure class="sim mini" aria-label="Liten utforsker: andregradsfunksjonen">
@@ -27,8 +26,20 @@ skript: forside.js
 
 <section class="del">
   <div class="ramme">
+    <h2>Hva vil du gjøre i dag?</h2>
+    <ul class="tema-kortene forside-valg">
+      <li><a class="tema-kort" href="{{rot}}tema/index.html"><span class="tema-kort-navn">Utforske et tema i timen</span><span class="tema-kort-innhold">Utforskere, kortsett og tavleoppgaver, ordnet etter tema. Klare til bruk på storskjermen.</span></a></li>
+      <li><a class="tema-kort" href="{{rot}}lag.html"><span class="tema-kort-navn">Lage noe til timen</span><span class="tema-kort-innhold">Arbeidsark, prøver, tarsia, bingo og andre aktiviteter, med nye tall og fasit.</span></a></li>
+      <li><a class="tema-kort" href="{{rot}}sprint.html"><span class="tema-kort-navn">Gi elevene øving</span><span class="tema-kort-innhold">Sprint på skjermen, eller en lenke der elevene svarer og får tilbakemelding med en gang.</span></a></li>
+      <li><a class="tema-kort" href="{{rot}}opplegg/index.html"><span class="tema-kort-navn">Planlegge</span><span class="tema-kort-innhold">Hele økter med tidsplan, og ressursene ordnet etter kompetansemålene.</span></a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="del">
+  <div class="ramme">
     <h2>Velg fag</h2>
-    <p class="del-inngang">Utforskerne følger temaene i fagene. Til hver utforsker hører det oppgaver som kan brukes direkte i timen.</p>
+    <p class="del-inngang">Velg faget ditt for å se temaene og alt som hører til. Valget huskes på alle sidene.</p>
     {{fagkort}}
   </div>
 </section>
@@ -42,29 +53,6 @@ skript: forside.js
       <li><h3>Test</h3><p>De endrer verdiene i utforskeren og ser om de fikk rett.</p></li>
       <li><h3>Forklar</h3><p>De knytter det de så til matematikken, og regner for å kontrollere.</p></li>
     </ol>
-  </div>
-</section>
-
-<section class="del">
-  <div class="ramme">
-    <h2>Varierende undervisning</h2>
-    <p class="del-inngang">Kortsett som elevene kobler, sorterer og ordner, på skjermen eller skrevet ut og klippet til. Øvinger med tilbakemelding med en gang, og tavleoppgaver til samtale i hele klassen.</p>
-    <a class="lenke" href="{{rot}}varierende/index.html">Til varierende undervisning</a>
-  </div>
-</section>
-
-<section class="del">
-  <div class="ramme delt">
-    <div>
-      <h2>Undervisningsopplegg</h2>
-      <p>Hele økter på 45, 90 eller 135 minutter med tidsplan, plan for læreren, lenker til ressursene, tips og oppgaver. Ti opplegg om funksjoner i 1T.</p>
-      <a class="lenke" href="{{rot}}opplegg/index.html">Til undervisningsopplegg</a>
-    </div>
-    <div>
-      <h2>For lærere</h2>
-      <p>Kompetansemålene i 1T og R1, med lenker til utforskerne som passer. Tavlemodus, delbare oppsett og figurer som kan lastes ned.</p>
-      <a class="lenke" href="{{rot}}laerer.html">Til lærersiden</a>
-    </div>
   </div>
 </section>
 

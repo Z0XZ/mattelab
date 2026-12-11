@@ -36,6 +36,21 @@ varighet: 90                 # bare undervisningsopplegg: 45, 90 eller 135 minut
 
 Vanlige sider pakkes inn i `<section class="side"><div class="ramme">…</div></section>`, som på fysikklab.no. For `type: utforsker` og `type: opplegg` legger skriptet selv til brødsmuler («Utforskere / 1T · Funksjoner») og overskriften.
 
+## Fag, områder og temaer
+
+`data/temaer.json` har fagene (med trinn), områdene og temaene. Et tema hører til ett område og ett eller flere fag. Hver kildefil og hver oppgavetype (`statisk/js/oppgavetyper/*.js`) har `fag` og `tema`, og bygget stopper hvis et fag eller tema ikke finnes, eller hvis et tema ikke finnes i noen av fagene til ressursen. Nye fag og trinn, for eksempel 1P, 2P eller 8.–10. trinn, legges til her.
+
+Menyen har tre valg: Tema, Lag til timen (`kilde/sider/lag.html`) og Opplegg. «Om» og personvern står i bunnteksten.
+
+- `tema/index.html` (`kilde/tema/index.html`, `{{temaoversikt}}`) viser temaene i områdene, med hvor mye som finnes i hvert.
+- `tema/<id>.html` lages av bygget, én per tema, uten kildefil. Siden har knapper til oppgavegeneratoren og aktivitetssiden (`?tema=<id>`), alle ressursene i temaet etter type og kompetansemålene de er koblet til.
+- Utforskere, kortsett, øvinger og tavleoppgaver har brødsmulen «Tema / <tema> · <fag>». Opplegg har «Opplegg / …».
+- På sider med `data-fagstyrt` skjuler `felles.js` det som ikke hører til faget i menyen (elementer med `data-fag`).
+- Forsiden har «Hva vil du gjøre i dag?» med fire valg, og fagkortene leder til `tema/index.html?fag=…`.
+- Oppgavegeneratoren og aktivitetssiden er bygd likt: temaknapper i steg 1 (lista over oppgavetyper under «Velg oppgavetyper selv»), arket ved siden av innstillingene og en fast knapperad nederst. Begge tar `?tema=`, generatoren også `?type=` og `?visning=` (et ark), aktivitetssiden `?type=` og `?aktivitet=`.
+- Ferdige kortsett og tavleoppgaver med en variant i verktøyene har `<p class="lag-flere">` med lenke til verktøyet.
+- Sider som har flyttet, bruker `skript: videre.js` og `<p data-videre="ny.html">` (for eksempel `laerer.html` → `lag.html`).
+
 ## Formler
 
 Skriv `$…$` for formler i teksten og `$$…$$` for formler på egen linje. Formlene tegnes med KaTeX **når siden bygges**, så de vises også uten JavaScript. Skriv `\$` for et vanlig dollartegn. Bruk `{,}` for desimalkomma i formler, for eksempel `$0{,}5$`. Resultatene mellomlagres i `.bygg-cache/`.

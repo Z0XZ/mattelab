@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>mattelab.no</title>
-<meta name="description" content="Interaktive utforskere i matematikk til 1T og R1. Endre verdier, se hva som skjer, og forklar hvorfor.">
+<meta name="description" content="Utforskere, kortsett, oppgaver og aktiviteter i matematikk til 1T og R1, laget av en lærer for bruk i klasserommet. Gratis og uten innlogging.">
 <link rel="icon" href="statisk/ikon.svg" type="image/svg+xml">
 <script>
   /* Settes før siden tegnes, så det ikke blinker ved mørk modus. */
@@ -25,11 +25,9 @@
     <div class="ramme">
       <a class="logo" href="index.html">mattelab<span>.no</span></a>
       <nav aria-label="Hovedmeny"><ul class="meny">
-        <li><a href="utforskere/index.html">Utforskere</a></li>
-        <li><a href="varierende/index.html">Varierende undervisning</a></li>
-        <li><a href="opplegg/index.html">Undervisningsopplegg</a></li>
-        <li><a href="laerer.html">For lærere</a></li>
-        <li><a href="om.html">Om</a></li>
+        <li><a href="tema/index.html">Tema</a></li>
+        <li><a href="lag.html">Lag til timen</a></li>
+        <li><a href="opplegg/index.html">Opplegg</a></li>
       </ul></nav>
       <div class="verktoy">
         <select id="fagvalg" class="fag-valg" aria-label="Vis innhold for faget" title="Vis innhold for faget" hidden>
@@ -52,11 +50,10 @@
   <div class="ramme">
     <div>
       <h1>Interaktiv matematikk</h1>
-      <p class="inngang">Interaktive utforskere til matematikk 1T og R1, laget av en lærer for bruk i klasserommet. Endre verdiene og se med en gang hva som skjer.</p>
-      <p class="inngang">Ønsker du å variere undervisningen? Bruk noen av de varierende oppgavene eller se på undervisningsopplegg for tips og inspirasjon til hvordan de ulike delene av siden kan brukes direkte i undervisningen.</p>
+      <p class="inngang">Utforskere, kortsett, oppgaver og aktiviteter til matematikk 1T og R1, laget av en lærer for bruk i klasserommet. Gratis, og verken du eller elevene trenger å logge inn.</p>
       <div class="knapper">
-        <a class="knapp" href="utforskere/index.html">Se utforskerne</a>
-        <a class="knapp lys" href="varierende/index.html">Varierende undervisning</a>
+        <a class="knapp" href="tema/index.html">Finn et tema</a>
+        <a class="knapp lys" href="lag.html">Lag til timen</a>
       </div>
     </div>
     <figure class="sim mini" aria-label="Liten utforsker: andregradsfunksjonen">
@@ -71,9 +68,21 @@
 
 <section class="del">
   <div class="ramme">
+    <h2>Hva vil du gjøre i dag?</h2>
+    <ul class="tema-kortene forside-valg">
+      <li><a class="tema-kort" href="tema/index.html"><span class="tema-kort-navn">Utforske et tema i timen</span><span class="tema-kort-innhold">Utforskere, kortsett og tavleoppgaver, ordnet etter tema. Klare til bruk på storskjermen.</span></a></li>
+      <li><a class="tema-kort" href="lag.html"><span class="tema-kort-navn">Lage noe til timen</span><span class="tema-kort-innhold">Arbeidsark, prøver, tarsia, bingo og andre aktiviteter, med nye tall og fasit.</span></a></li>
+      <li><a class="tema-kort" href="sprint.html"><span class="tema-kort-navn">Gi elevene øving</span><span class="tema-kort-innhold">Sprint på skjermen, eller en lenke der elevene svarer og får tilbakemelding med en gang.</span></a></li>
+      <li><a class="tema-kort" href="opplegg/index.html"><span class="tema-kort-navn">Planlegge</span><span class="tema-kort-innhold">Hele økter med tidsplan, og ressursene ordnet etter kompetansemålene.</span></a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="del">
+  <div class="ramme">
     <h2>Velg fag</h2>
-    <p class="del-inngang">Utforskerne følger temaene i fagene. Til hver utforsker hører det oppgaver som kan brukes direkte i timen.</p>
-    <div class="fag"><a class="fag-kort t1" href="utforskere/index.html?fag=1T"><span class="niva">VG1</span><h3>Matematikk 1T <span class="pil" aria-hidden="true">→</span></h3><ul class="tema"><li>Tall og brøk</li><li>Algebra</li><li>Potenser</li><li>Likninger og ulikheter</li><li>Funksjoner</li><li>Derivasjon</li><li>Vekst og modellering</li><li>Trigonometri</li></ul><p class="status">20 utforskere</p></a><a class="fag-kort r1" href="utforskere/index.html?fag=R1"><span class="niva">VG2</span><h3>Matematikk R1 <span class="pil" aria-hidden="true">→</span></h3><ul class="tema"><li>Funksjoner</li><li>Grenseverdier og kontinuitet</li><li>Derivasjon</li><li>Potenser og logaritmer</li><li>Vekst og modellering</li><li>Vektorer</li></ul><p class="status">7 utforskere</p></a></div>
+    <p class="del-inngang">Velg faget ditt for å se temaene og alt som hører til. Valget huskes på alle sidene.</p>
+    <div class="fag"><a class="fag-kort t1" href="tema/index.html?fag=1T"><span class="niva">VG1</span><h3>Matematikk 1T <span class="pil" aria-hidden="true">→</span></h3><ul class="tema"><li>Tall og brøk</li><li>Algebra</li><li>Potenser</li><li>Likninger og ulikheter</li><li>Funksjoner</li><li>Derivasjon</li><li>Vekst og modellering</li><li>Trigonometri</li></ul><p class="status">20 utforskere · 12 kortsett · 4 øvinger · 5 tavleoppgaver · 12 opplegg</p></a><a class="fag-kort r1" href="tema/index.html?fag=R1"><span class="niva">VG2</span><h3>Matematikk R1 <span class="pil" aria-hidden="true">→</span></h3><ul class="tema"><li>Funksjoner</li><li>Grenseverdier og kontinuitet</li><li>Derivasjon</li><li>Logaritmer</li><li>Vekst og modellering</li><li>Vektorer</li></ul><p class="status">7 utforskere · 5 kortsett · 2 øvinger · 2 tavleoppgaver · 6 opplegg</p></a></div>
   </div>
 </section>
 
@@ -91,29 +100,6 @@
 
 <section class="del">
   <div class="ramme">
-    <h2>Varierende undervisning</h2>
-    <p class="del-inngang">Kortsett som elevene kobler, sorterer og ordner, på skjermen eller skrevet ut og klippet til. Øvinger med tilbakemelding med en gang, og tavleoppgaver til samtale i hele klassen.</p>
-    <a class="lenke" href="varierende/index.html">Til varierende undervisning</a>
-  </div>
-</section>
-
-<section class="del">
-  <div class="ramme delt">
-    <div>
-      <h2>Undervisningsopplegg</h2>
-      <p>Hele økter på 45, 90 eller 135 minutter med tidsplan, plan for læreren, lenker til ressursene, tips og oppgaver. Ti opplegg om funksjoner i 1T.</p>
-      <a class="lenke" href="opplegg/index.html">Til undervisningsopplegg</a>
-    </div>
-    <div>
-      <h2>For lærere</h2>
-      <p>Kompetansemålene i 1T og R1, med lenker til utforskerne som passer. Tavlemodus, delbare oppsett og figurer som kan lastes ned.</p>
-      <a class="lenke" href="laerer.html">Til lærersiden</a>
-    </div>
-  </div>
-</section>
-
-<section class="del">
-  <div class="ramme">
     <h2>Søsterside til fysikklab.no</h2>
     <p class="del-inngang">mattelab.no er laget av samme lærer og på samme måte som <a href="https://fysikklab.no">fysikklab.no</a>, som har simuleringer og undervisningsopplegg til Fysikk 1 og Fysikk 2.</p>
     <a class="lenke" href="om.html">Om mattelab.no</a>
@@ -123,7 +109,8 @@
   <footer class="bunn">
     <div class="ramme">
       <span>© 2026 mattelab.no</span>
-      <span>Ingen innlogging, informasjonskapsler eller sporing.</span>
+      <span>Ingen innlogging, informasjonskapsler eller sporing. <a href="om.html#personvern">Personvern</a></span>
+      <span><a href="om.html">Om mattelab.no</a></span>
       <span>Søsterside: <a href="https://fysikklab.no">fysikklab.no</a></span>
     </div>
   </footer>

@@ -1,0 +1,94 @@
+<!doctype html>
+<!-- Lages av bygg.py fra kilde/tema/index.html. Endre kildefila, ikke denne. -->
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tema – mattelab.no</title>
+<meta name="description" content="Alt på mattelab.no ordnet etter tema: utforskere, kortsett, øvinger, tavleoppgaver, undervisningsopplegg og oppgaver med nye tall til 1T og R1.">
+<link rel="icon" href="../statisk/ikon.svg" type="image/svg+xml">
+<script>
+  /* Settes før siden tegnes, så det ikke blinker ved mørk modus. */
+  document.documentElement.classList.add("js");
+  try {
+    var t = localStorage.getItem("mattelab.tema");
+    if (t === "lys" || t === "mork") document.documentElement.dataset.tema = t;
+    if (localStorage.getItem("mattelab.tavle") === "1") document.documentElement.classList.add("tavle");
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="../statisk/lib/katex/katex.min.css">
+<link rel="stylesheet" href="../statisk/css/stil.css">
+</head>
+<body data-side="index">
+  <a class="hopp" href="#innhold">Hopp til innholdet</a>
+  <header class="topp">
+    <div class="ramme">
+      <a class="logo" href="../index.html">mattelab<span>.no</span></a>
+      <nav aria-label="Hovedmeny"><ul class="meny">
+        <li><a href="../tema/index.html" aria-current="page">Tema</a></li>
+        <li><a href="../lag.html">Lag til timen</a></li>
+        <li><a href="../opplegg/index.html">Opplegg</a></li>
+      </ul></nav>
+      <div class="verktoy">
+        <select id="fagvalg" class="fag-valg" aria-label="Vis innhold for faget" title="Vis innhold for faget" hidden>
+          <option value="">Alle fag</option>
+          <option value="1T">1T</option>
+          <option value="R1">R1</option>
+        </select>
+        <button id="tavleknapp" class="tema-knapp" type="button" aria-pressed="false" aria-label="Tavlemodus: større tekst" title="Tavlemodus: større tekst" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 20l4-4 4 4M7 9h6M7 12h4"/></svg>
+        </button>
+        <button id="temaknapp" class="tema-knapp" type="button" aria-label="Bytt mellom lys og mørk modus" hidden>
+          <svg class="ikon-sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
+          <svg class="ikon-mane" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="innhold">
+<section class="side">
+<div class="ramme">
+<h1>Tema</h1>
+<p class="ingress">Alt på mattelab.no, ordnet etter tema. Velg et tema for å se utforskere, kortsett, øvinger, tavleoppgaver og opplegg, og for å lage oppgaver med nye tall. Velg fag i menyen øverst for å se bare ditt fag.</p>
+<div class="temaoversikt" data-fagstyrt>
+<section class="tema-omrade" aria-labelledby="omrade-tall-algebra"><h2 id="omrade-tall-algebra">Tall og algebra</h2><ul class="tema-kortene">
+<li data-fag="1T"><a class="tema-kort" href="../tema/tall.html"><span class="tema-kort-navn">Tall og brøk</span><span class="fag-merker"><span class="fag-merke t1">1T</span></span><span class="tema-kort-innhold">1 utforsker · 1 kortsett · 1 tavleoppgave</span></a></li>
+<li data-fag="1T"><a class="tema-kort" href="../tema/algebra.html"><span class="tema-kort-navn">Algebra</span><span class="fag-merker"><span class="fag-merke t1">1T</span></span><span class="tema-kort-innhold">5 utforskere · 4 kortsett · 1 øving · 2 tavleoppgaver · 2 opplegg · 7 oppgavetyper til generatoren</span></a></li>
+<li data-fag="1T"><a class="tema-kort" href="../tema/potenser.html"><span class="tema-kort-navn">Potenser</span><span class="fag-merker"><span class="fag-merke t1">1T</span></span><span class="tema-kort-innhold">2 utforskere · 2 kortsett · 1 øving · 1 opplegg · 1 oppgavetype til generatoren</span></a></li>
+<li data-fag="1T"><a class="tema-kort" href="../tema/likninger.html"><span class="tema-kort-navn">Likninger og ulikheter</span><span class="fag-merker"><span class="fag-merke t1">1T</span></span><span class="tema-kort-innhold">5 utforskere · 1 kortsett · 1 øving · 1 tavleoppgave · 1 opplegg · 7 oppgavetyper til generatoren</span></a></li>
+<li data-fag="R1"><a class="tema-kort" href="../tema/logaritmer.html"><span class="tema-kort-navn">Logaritmer</span><span class="fag-merker"><span class="fag-merke r1">R1</span></span><span class="tema-kort-innhold">1 oppgavetype til generatoren</span></a></li>
+</ul></section>
+<section class="tema-omrade" aria-labelledby="omrade-funksjoner"><h2 id="omrade-funksjoner">Funksjoner og derivasjon</h2><ul class="tema-kortene">
+<li data-fag="1T R1"><a class="tema-kort" href="../tema/funksjoner.html"><span class="tema-kort-navn">Funksjoner</span><span class="fag-merker"><span class="fag-merke t1">1T</span><span class="fag-merke r1">R1</span></span><span class="tema-kort-innhold">12 utforskere · 3 kortsett · 1 øving · 1 tavleoppgave · 10 opplegg · 9 oppgavetyper til generatoren</span></a></li>
+<li data-fag="R1"><a class="tema-kort" href="../tema/grenseverdier.html"><span class="tema-kort-navn">Grenseverdier og kontinuitet</span><span class="fag-merker"><span class="fag-merke r1">R1</span></span><span class="tema-kort-innhold">1 utforsker · 2 oppgavetyper til generatoren</span></a></li>
+<li data-fag="1T R1"><a class="tema-kort" href="../tema/derivasjon.html"><span class="tema-kort-navn">Derivasjon</span><span class="fag-merker"><span class="fag-merke t1">1T</span><span class="fag-merke r1">R1</span></span><span class="tema-kort-innhold">4 utforskere · 5 kortsett · 2 øvinger · 2 tavleoppgaver · 8 opplegg · 8 oppgavetyper til generatoren</span></a></li>
+<li data-fag="1T R1"><a class="tema-kort" href="../tema/vekst.html"><span class="tema-kort-navn">Vekst og modellering</span><span class="fag-merker"><span class="fag-merke t1">1T</span><span class="fag-merke r1">R1</span></span><span class="tema-kort-innhold">2 utforskere · 2 opplegg · 1 oppgavetype til generatoren</span></a></li>
+</ul></section>
+<section class="tema-omrade" aria-labelledby="omrade-geometri"><h2 id="omrade-geometri">Geometri</h2><ul class="tema-kortene">
+<li data-fag="1T"><a class="tema-kort" href="../tema/trigonometri.html"><span class="tema-kort-navn">Trigonometri</span><span class="fag-merker"><span class="fag-merke t1">1T</span></span><span class="tema-kort-innhold">1 utforsker · 3 oppgavetyper til generatoren</span></a></li>
+<li data-fag="R1"><a class="tema-kort" href="../tema/vektorer.html"><span class="tema-kort-navn">Vektorer</span><span class="fag-merker"><span class="fag-merke r1">R1</span></span><span class="tema-kort-innhold">1 utforsker · 2 oppgavetyper til generatoren</span></a></li>
+</ul></section>
+</div>
+<div class="tekst tema-alle">
+  <h2>Andre måter å finne frem på</h2>
+  <ul>
+    <li><a href="../utforskere/index.html">Alle utforskerne</a>, med søk.</li>
+    <li><a href="../varierende/index.html">Alle kortsett, øvinger og tavleoppgaver</a>, med søk.</li>
+    <li><a href="../kompetansemaal.html">Ressurser etter kompetansemål</a>, med målene sitert fra læreplanene.</li>
+  </ul>
+</div>
+</div>
+</section>
+  </main>
+  <footer class="bunn">
+    <div class="ramme">
+      <span>© 2026 mattelab.no</span>
+      <span>Ingen innlogging, informasjonskapsler eller sporing. <a href="../om.html#personvern">Personvern</a></span>
+      <span><a href="../om.html">Om mattelab.no</a></span>
+      <span>Søsterside: <a href="https://fysikklab.no">fysikklab.no</a></span>
+    </div>
+  </footer>
+  <script type="module" src="../statisk/js/felles.js"></script>
+
+</body>
+</html>

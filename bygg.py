@@ -43,12 +43,11 @@ SKREVET = CACHE / "skrevet.json"
 KILDE_FOR: dict[str, str] = {}
 DOMENE = "mattelab.no"
 
+# Menyen: tema er hovedinngangen, verktøyene ligger under «Lag til timen». «Om» står i bunnteksten.
 MENY = [
-    ("utforskere", "Utforskere", "utforskere/index.html"),
-    ("varierende", "Varierende undervisning", "varierende/index.html"),
-    ("opplegg", "Undervisningsopplegg", "opplegg/index.html"),
-    ("laerer", "For lærere", "laerer.html"),
-    ("om", "Om", "om.html"),
+    ("tema", "Tema", "tema/index.html"),
+    ("lag", "Lag til timen", "lag.html"),
+    ("opplegg", "Opplegg", "opplegg/index.html"),
 ]
 MENY_TEKST = [(mid, tekst) for mid, tekst, _ in MENY]
 
@@ -58,6 +57,7 @@ MAPPER = {
     "utforskere": "utforskere/",
     "varierende": "varierende/",
     "opplegg": "opplegg/",
+    "tema": "tema/",
 }
 
 # Typene under «Varierende undervisning», i den rekkefølgen de vises på oversiktssiden
@@ -71,7 +71,13 @@ TYPE_NAVN = {"utforsker": "Utforsker", "opplegg": "Undervisningsopplegg",
              "kortsett": "Kortsett", "ovelse": "Øving", "tavle": "Tavleoppgave"}
 TYPE_OVERSIKT = {"utforsker": "utforskere/index.html", "opplegg": "opplegg/index.html",
                  **{t: "varierende/index.html" for t in VARIERENDE}}
-TYPE_MENY = {"utforsker": "utforskere", "opplegg": "opplegg", **{t: "varierende" for t in VARIERENDE}}
+TYPE_MENY = {"utforsker": "tema", "opplegg": "opplegg", **{t: "tema" for t in VARIERENDE}}
+# Rekkefølgen og navnene på blokkene på en temaside
+TEMA_BLOKKER = [("utforsker", "Utforskere", "Utforskere"), ("kortsett", "Kortsett", "Kortsett"),
+                ("ovelse", "Øvinger", "Øvinger"), ("tavle", "Tavleoppgaver", "Tavleoppgaver"),
+                ("opplegg", "Undervisningsopplegg", "Opplegg")]
+TELLE_NAVN = {"utforsker": ("utforsker", "utforskere"), "kortsett": ("kortsett", "kortsett"), "ovelse": ("øving", "øvinger"),
+              "tavle": ("tavleoppgave", "tavleoppgaver"), "opplegg": ("opplegg", "opplegg")}
 
 
 # Knapperaden over tavleoppgavene (se statisk/js/tavle.js)
@@ -402,11 +408,12 @@ def fagkort(fagliste: list[dict], temaer: list[dict], ressurser: list[dict], rot
     ut = []
     for f in fagliste:
         tema = "".join(f"<li>{esc(t['navn'])}</li>" for t in temaer if f["id"] in t["fag"])
-        alle = [r for r in ressurser if r["type"] == "utforsker" and f["id"] in r["fag"]]
-        ferdige = sum(1 for r in alle if not r.get("planlagt"))
-        status = f"{ferdige} {'utforsker' if ferdige == 1 else 'utforskere'}" + (f", {len(alle) - ferdige} på vei" if len(alle) > ferdige else "")
-        ut.append(f'<a class="fag-kort {fagklasse(f["id"])}" href="{rot}utforskere/index.html?fag={esc(f["id"])}">'
-                  f'<span class="niva">{esc(f["niva"])}</span><h3>{esc(f["langt"])} <span class="pil" aria-hidden="true">→</span></h3>'
+        her = [r for r in ressurser if f["id"] in r["fag"] and not r.get("planlagt")]
+        deler = [antall_tekst(n, typ) for typ, _, _ in TEMA_BLOKKER if (n := sum(1 for r in her if r["type"] == typ))]
+        status = " · ".join(deler)
+        # Fagkortet leder til temaene, med faget valgt
+        ut.append(f'<a class="fag-kort {fagklasse(f["id"])}" href="{rot}tema/index.html?fag={esc(f["id"])}">'
+                  f'<span class="niva">{esc(f["trinn"])}</span><h3>{esc(f["langt"])} <span class="pil" aria-hidden="true">→</span></h3>'
                   f'<ul class="tema">{tema}</ul><p class="status">{esc(status)}</p></a>')
     return '<div class="fag">' + "".join(ut) + "</div>"
 
@@ -421,6 +428,121 @@ def katalog(km: dict, koblinger: dict, ressurser: list[dict], temaer: list[dict]
     }
     tekst = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     return f'<script type="application/json" id="katalog">{tekst}</script>'
+
+
+def les_oppgavetyper() -> list[dict]:
+    """Id, tittel, fag og tema til oppgavetypene i statisk/js/oppgavetyper/, lest rett fra kildekoden."""
+    ut = []
+    for sti in sorted((STATISK / "js" / "oppgavetyper").glob("*.js")):
+        if sti.name == "hjelp.js":
+            continue
+        tekst = sti.read_text(encoding="utf-8")
+        def felt(navn, liste=False):
+            m = re.search(rf'^  {navn}: (\[[^\]]*\]|"[^"]*")', tekst, re.M)
+            if not m:
+                raise Byggefeil(f"statisk/js/oppgavetyper/{sti.name}: finner ikke «{navn}»")
+            return re.findall(r'"([^"]*)"', m.group(1)) if liste else m.group(1).strip('"')
+        ut.append({"id": felt("id"), "tittel": felt("tittel"), "fag": felt("fag", True), "tema": felt("tema", True), "kilde": f"statisk/js/oppgavetyper/{sti.name}"})
+    return ut
+
+
+def sjekk_temadata(td: dict) -> None:
+    """Fag, områder og temaer i data/temaer.json henger sammen."""
+    fag_ids = [f["id"] for f in td["fag"]]
+    omrader = [o["id"] for o in td["omrader"]]
+    temaer = [t["id"] for t in td["temaer"]]
+    for navn, lst in (("fag", fag_ids), ("område", omrader), ("tema", temaer)):
+        if len(set(lst)) != len(lst):
+            raise Byggefeil(f"data/temaer.json: samme {navn} står to ganger")
+    for t in td["temaer"]:
+        if t.get("omrade") not in omrader:
+            raise Byggefeil(f"data/temaer.json: temaet '{t['id']}' har ukjent område '{t.get('omrade')}'")
+        for f in t["fag"]:
+            if f not in fag_ids:
+                raise Byggefeil(f"data/temaer.json: temaet '{t['id']}' har ukjent fag '{f}'")
+
+
+def sjekk_fag_og_tema(navn: str, fag: list, tema: list, temafag: dict) -> None:
+    """Hvert tema til en ressurs eller oppgavetype må finnes i minst ett av fagene dens."""
+    for t in tema:
+        if t not in temafag:
+            raise Byggefeil(f"{navn}: ukjent tema '{t}' (se data/temaer.json)")
+        if not set(fag) & temafag[t]:
+            raise Byggefeil(f"{navn}: temaet '{t}' finnes ikke i {' og '.join(fag)} (se data/temaer.json)")
+
+
+def antall_tekst(n: int, typ: str) -> str:
+    en, flere = TELLE_NAVN[typ]
+    return f"{n} {en if n == 1 else flere}"
+
+
+def temaside(t: dict, td: dict, ressurser: list, typer: list, km: dict, koblinger: dict, temanavn: dict, ikoner: dict) -> str:
+    """Én side per tema: verktøyene, alle ressursene etter type og kompetansemålene. {{rot}} settes inn senere."""
+    omrade = next(o["navn"] for o in td["omrader"] if o["id"] == t["omrade"])
+    her = [r for r in ressurser if t["id"] in r["tema"]]
+    typer_her = [x for x in typer if t["id"] in x["tema"]]
+    fagtekst = " og ".join(t["fag"])
+    ut = [f'<p class="brodsmuler"><a href="{{{{rot}}}}tema/index.html">Tema</a> / {esc(omrade)}</p>',
+          f'<h1>{esc(t["navn"])}</h1>',
+          f'<p class="ingress">Alt om {esc(t["navn"].lower())} på mattelab.no, for {esc(fagtekst)}.'
+          + (' Lag oppgaver og aktiviteter med nye tall, eller bruk de ferdige ressursene under.' if typer_her else '') + '</p>',
+          '<div class="temaside" data-fagstyrt>']
+    if typer_her:
+        liste = "".join(f'<li data-fag="{esc(" ".join(x["fag"]))}">{esc(x["tittel"])}</li>' for x in typer_her)
+        ut.append('<section class="tema-lag" aria-labelledby="tema-lag-tittel"><h2 id="tema-lag-tittel">Lag til timen</h2>'
+                  f'<p class="knapperad"><a class="knapp" href="{{{{rot}}}}oppgavegenerator.html?tema={esc(t["id"])}">Lag arbeidsark eller prøve</a> '
+                  f'<a class="knapp lys" href="{{{{rot}}}}aktivitet.html?tema={esc(t["id"])}">Lag en aktivitet</a></p>'
+                  f'<p class="tema-lag-typer">Med nye tall og fasit, fra oppgavetypene:</p><ul class="tema-typer">{liste}</ul></section>')
+    for typ, navn, _ in TEMA_BLOKKER:
+        av_typen = [r for r in her if r["type"] == typ]
+        if av_typen:
+            ut.append(f'<div class="tema-blokk"><h2>{esc(navn)}</h2><ul class="sim-kort-liste">'
+                      + "".join(kort({**r, "ikon": r.get("ikon") or (r["id"] if typ == "utforsker" else typ)}, temanavn, ikoner, "{{rot}}") for r in av_typen) + "</ul></div>")
+    # Kompetansemålene som ressursene i temaet er koblet til
+    ids = {r["id"] for r in her if r.get("id")}
+    maal = []
+    for f, k in koblinger.items():
+        if f.startswith("_"):
+            continue
+        for nr, lst in sorted(k.items(), key=lambda x: int(x[0])):
+            if ids & set(lst):
+                maal.append(f'<li data-fag="{esc(f)}"><span class="maal-nr">{esc(f)}, mål {nr}</span> «{esc(km["fag"][f]["maal"][int(nr) - 1])}»</li>')
+    if maal:
+        ut.append('<div class="tema-blokk tema-maal"><h2>Kompetansemål</h2><ul class="tema-maalliste">' + "".join(maal) + "</ul>"
+                  '<p class="merknad">Sitert fra læreplanene til Utdanningsdirektoratet. Koblingen mellom målene og ressursene er lærerens egen vurdering. '
+                  'Se alle målene under <a href="{{rot}}kompetansemaal.html">Ressurser etter kompetansemål</a>.</p></div>')
+    if not her and not typer_her:
+        ut.append('<p class="merknad">Det finnes ingen ressurser i dette temaet ennå.</p>')
+    # De andre temaene i området
+    andre = [x for x in td["temaer"] if x["omrade"] == t["omrade"] and x["id"] != t["id"]]
+    if andre:
+        ut.append(f'<nav class="tema-andre" aria-label="Andre tema i {esc(omrade)}"><p>Andre tema i {esc(omrade.lower())}: '
+                  + ", ".join(f'<a href="{{{{rot}}}}tema/{esc(x["id"])}.html">{esc(x["navn"])}</a>' for x in andre) + "</p></nav>")
+    ut.append("</div>")
+    return "\n".join(ut)
+
+
+def temaoversikt(td: dict, ressurser: list, typer: list) -> str:
+    """Temaene gruppert i områder, med hvor mye som finnes i hvert tema."""
+    ut = ['<div class="temaoversikt" data-fagstyrt>']
+    for o in td["omrader"]:
+        temaer = [t for t in td["temaer"] if t["omrade"] == o["id"]]
+        if not temaer:
+            continue
+        ut.append(f'<section class="tema-omrade" aria-labelledby="omrade-{esc(o["id"])}"><h2 id="omrade-{esc(o["id"])}">{esc(o["navn"])}</h2><ul class="tema-kortene">')
+        for t in temaer:
+            her = [r for r in ressurser if t["id"] in r["tema"] and not r.get("planlagt")]
+            deler = [antall_tekst(n, typ) for typ, _, _ in TEMA_BLOKKER if (n := sum(1 for r in her if r["type"] == typ))]
+            n_typer = sum(1 for x in typer if t["id"] in x["tema"])
+            if n_typer:
+                deler.append(f"{n_typer} {'oppgavetype' if n_typer == 1 else 'oppgavetyper'} til generatoren")
+            merker = "".join(f'<span class="fag-merke {fagklasse(f)}">{esc(f)}</span>' for f in t["fag"])
+            ut.append(f'<li data-fag="{esc(" ".join(t["fag"]))}"><a class="tema-kort" href="{{{{rot}}}}tema/{esc(t["id"])}.html">'
+                      f'<span class="tema-kort-navn">{esc(t["navn"])}</span><span class="fag-merker">{merker}</span>'
+                      f'<span class="tema-kort-innhold">{esc(" · ".join(deler) or "Kommer")}</span></a></li>')
+        ut.append("</ul></section>")
+    ut.append("</div>")
+    return "\n".join(ut)
 
 
 def kompetansemaal_html(km: dict, koblinger: dict, ressurser: list[dict], rot: str) -> str:
@@ -458,8 +580,16 @@ def finn_kilder() -> list[tuple[Path, str]]:
 def bygg_alt() -> dict[str, bytes]:
     """Returner {relativ sti i docs/: innhold} for hele nettstedet."""
     tema_data = json.loads((DATA / "temaer.json").read_text(encoding="utf-8"))
+    sjekk_temadata(tema_data)
     temanavn = {t["id"]: t["navn"] for t in tema_data["temaer"]}
+    temafag = {t["id"]: set(t["fag"]) for t in tema_data["temaer"]}
     fag_ids = {f["id"] for f in tema_data["fag"]}
+    oppgavetyper = les_oppgavetyper()
+    for x in oppgavetyper:
+        for f in x["fag"]:
+            if f not in fag_ids:
+                raise Byggefeil(f"{x['kilde']}: ukjent fag '{f}' (se data/temaer.json)")
+        sjekk_fag_og_tema(x["kilde"], x["fag"], x["tema"], temafag)
     km = json.loads((DATA / "kompetansemaal.json").read_text(encoding="utf-8"))
     koblinger = json.loads((DATA / "koblinger.json").read_text(encoding="utf-8"))
     planlagt = json.loads((DATA / "planlagt.json").read_text(encoding="utf-8"))
@@ -476,9 +606,7 @@ def bygg_alt() -> dict[str, bytes]:
         for f in hode["fag"]:
             if f not in fag_ids:
                 raise Byggefeil(f"{navn}: ukjent fag '{f}' (se data/temaer.json)")
-        for t in hode["tema"]:
-            if t not in temanavn:
-                raise Byggefeil(f"{navn}: ukjent tema '{t}' (se data/temaer.json)")
+        sjekk_fag_og_tema(str(navn), hode["fag"], hode["tema"], temafag)
         for s in hode["skript"]:
             if not (STATISK / "js" / s).is_file():
                 raise Byggefeil(f"{navn}: finner ikke skriptet statisk/js/{s}")
@@ -516,6 +644,13 @@ def bygg_alt() -> dict[str, bytes]:
                 if x not in ids:
                     raise Byggefeil(f"data/koblinger.json: ukjent ressurs '{x}'")
 
+    # Én side per tema (tema/<id>.html), laget her og ikke fra en kildefil
+    for t in tema_data["temaer"]:
+        sider.append({"tittel": t["navn"], "beskrivelse": f'Alt om {t["navn"].lower()} på mattelab.no for {" og ".join(t["fag"])}: utforskere, kortsett, øvinger, tavleoppgaver og opplegg, og oppgaver med nye tall.',
+                      "type": "temaside", "fag": t["fag"], "tema": [t["id"]], "skript": [], "meny": "tema",
+                      "id": f"tema-{t['id']}", "ut": f"tema/{t['id']}.html", "kilde": f"data/temaer.json ({t['id']})", "filer": {},
+                      "innhold": temaside(t, tema_data, ressurser, oppgavetyper, km, koblinger, temanavn, ikoner)})
+
     # Formler i alle sider tegnes i én omgang
     tegnet = tegn_formler([f for s in sider for f in finn_formler(s["innhold"])])
 
@@ -533,10 +668,14 @@ def bygg_alt() -> dict[str, bytes]:
             til = f'{rot}{TYPE_OVERSIKT[s["type"]]}'
             fagtekst = " og ".join(s["fag"])
             tematekst = ", ".join(temanavn[t] for t in s["tema"])
-            filter_url = f'{til}?fag={s["fag"][0]}&amp;tema={s["tema"][0]}' if len(s["fag"]) == 1 else f'{til}?tema={s["tema"][0]}'
-            topp = (f'<p class="brodsmuler"><a href="{til}">{esc(oversikt)}</a> / '
-                    f'<a href="{filter_url}">{esc(fagtekst)} · {esc(tematekst)}</a></p>'
-                    f'<h1>{esc(s["tittel"])}</h1>')
+            if s["type"] == "opplegg":
+                filter_url = f'{til}?fag={s["fag"][0]}&amp;tema={s["tema"][0]}' if len(s["fag"]) == 1 else f'{til}?tema={s["tema"][0]}'
+                smuler = f'<a href="{til}">{esc(oversikt)}</a> / <a href="{filter_url}">{esc(fagtekst)} · {esc(tematekst)}</a>'
+            else:
+                # «Tema / Funksjoner · 1T og R1»: temaet lenker til temasiden
+                smuler = (f'<a href="{rot}tema/index.html">Tema</a> / <a href="{rot}tema/{s["tema"][0]}.html">{esc(temanavn[s["tema"][0]])}</a>'
+                          f' · {esc(fagtekst)}')
+            topp = f'<p class="brodsmuler">{smuler}</p><h1>{esc(s["tittel"])}</h1>'
             if s.get("varighet"):
                 topp += (f'<p class="opplegg-merke"><span>{esc(s["varighet"])} minutter</span>'
                          f'<span>{esc(fagtekst)}</span></p>')
@@ -550,6 +689,7 @@ def bygg_alt() -> dict[str, bytes]:
             "{{liste:opplegg}}": liste_opplegg(ressurser, tema_data["fag"], temanavn, ikoner, rot),
             "{{liste:varierende}}": liste_varierende(ressurser, tema_data["temaer"], temanavn, ikoner, rot),
             "{{fagkort}}": fagkort(tema_data["fag"], tema_data["temaer"], ressurser, rot),
+            "{{temaoversikt}}": temaoversikt(tema_data, ressurser, oppgavetyper) if "{{temaoversikt}}" in innhold else "",
             "{{elevark}}": (f'<p class="elevark-lenke"><a class="knapp lys liten" href="{rot}elevark/{s["id"]}.pdf" download>'
                             f'Last ned elevark (PDF)</a> <a class="elevark-tex" href="{rot}elevark/{s["id"]}.tex" download>'
                             f'LaTeX-kilde til eget bruk</a></p>'),

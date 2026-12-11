@@ -968,8 +968,9 @@ p.gen-fasit { margin: .3rem 0 0; }
   body[data-side="oppgavegenerator"] .side, body[data-side="oppgavegenerator"] .ramme { padding: 0; margin: 0; max-width: none; }
   .gen { display: block; margin: 0; }
   /* Bare arket skrives ut. Ingen tomme bokser foran det, ellers blir første side blank (arket har egen sidetype). */
-  .gen > .gen-steg:not(#gen-steg3), #gen-steg3 > :not(.gen-forhand), .gen-forhand > summary { display: none; }
-  #gen-steg3, .gen-forhand, .gen-forhand .gen-papir { margin: 0; }
+  .gen > .gen-steg:not(#gen-steg3), #gen-steg3 > :not(.gen-oppsett), .gen-oppsett > :not(.gen-forhand), .gen-forhand > summary, .gen-knapper { display: none !important; }
+  .gen-oppsett { display: block; }
+  #gen-steg3, .gen-oppsett, .gen-forhand, .gen-forhand .gen-papir { margin: 0; }
   body[data-skriv="oppgaver"] .gen-papir > .ark-fasit { display: none; }
   body[data-skriv="fasit"] .gen-papir > .ark:not(.ark-fasit) { display: none; }
   .gen-papir { page: hefte; border: 0; box-shadow: none; padding: 0; border-radius: 0; overflow-wrap: normal; }
@@ -1455,3 +1456,46 @@ body[data-side="polynomdivisjon"] .sim:fullscreen .steg-forklaring { font-size: 
 .gen-til-aktivitet { margin: .7rem 0 0; }
 /* På smale skjermer tar en fast knapperad for mye plass. Den står da etter arket. */
 @media (max-width: 600px) { .akt-knapper { position: static; box-shadow: none; margin: 0; padding-inline: 0; border-top: 0; } }
+
+/* ---------------------------------------------------------------- Temaoversikten og temasidene */
+.temaoversikt { display: grid; gap: 2rem; margin-top: 1.5rem; }
+.tema-omrade h2 { margin: 0 0 .75rem; }
+.tema-kortene { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: .75rem; }
+.tema-kort { display: grid; gap: .35rem; height: 100%; padding: .85rem 1rem 1rem; color: var(--blekk); text-decoration: none; background: var(--flate); border: 1px solid var(--rute-sterk); border-radius: 6px; }
+.tema-kort:hover { border-color: var(--blekk); }
+.tema-kort:focus-visible { outline: 2px solid var(--m1); outline-offset: 2px; }
+.tema-kort-navn { font-family: var(--serif); font-size: 1.3rem; font-weight: 600; line-height: 1.2; }
+.tema-kort-innhold { font-size: .875rem; color: var(--dempet); }
+.tema-alle { margin-top: 2.5rem; }
+.temaside { display: grid; gap: 1.75rem; margin-top: 1.5rem; }
+.temaside .tema-blokk { margin: 0; }
+.tema-lag { padding: 1rem 1.25rem 1.1rem; background: var(--flate); border: 1px solid var(--rute-sterk); border-left: 4px solid var(--m1); border-radius: 6px; }
+.tema-lag h2 { margin: 0 0 .6rem; font-size: 1.25rem; }
+.tema-lag .knapperad { margin: 0 0 .6rem; }
+.tema-lag-typer { margin: 0 0 .3rem; font-size: .875rem; color: var(--dempet); }
+.tema-typer { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .3rem; }
+.tema-typer li { font-size: .8125rem; padding: .1rem .5rem; border: 1px solid var(--rute-sterk); border-radius: 999px; background: var(--papir); }
+.tema-maalliste { margin: 0 0 .5rem; padding-left: 1.1rem; display: grid; gap: .4rem; max-width: 48rem; }
+.tema-maalliste .maal-nr { font-weight: 600; font-size: .875rem; margin-right: .25rem; }
+.tema-andre { font-size: .9375rem; color: var(--dempet); }
+.lag-hoved .sim-kort-tittel { font-size: 1.15rem; }
+.bunn a { color: inherit; }
+.tema-kort .fag-merker { display: flex; gap: .3rem; align-self: start; justify-self: start; }
+.tema-kort .fag-merke { align-self: start; }
+
+/* Oppgavegeneratoren med samme oppbygging som aktivitetssiden: temaknapper, arket ved siden av innstillingene, fast knapperad */
+#gen-temaer { margin-bottom: 1rem; }
+.gen-velg-tittel { margin: 1.25rem 0 .6rem; font-size: 1.05rem; }
+.gen-oppsett .gen-arktyper { margin: .25rem 0 0; }
+.gen-oppsett .gen-arkkortene { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 999px) { .gen-oppsett .gen-arkkortene { grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr)); } }
+.gen-valgt-navn { margin: .5rem 0 0; font-size: 1.15rem; }
+.gen-oppsett .gen-valgt-tekst { margin: 0; }
+.gen-forhand.akt-forhand { margin: 0; }
+.gen-forhand.akt-forhand > summary { font-size: .8125rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--dempet); padding: 0 0 .4rem; }
+.gen-del { margin-top: 1.5rem; }
+.forside-valg { grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+.forside-valg .tema-kort-innhold { font-size: .9375rem; }
+.forside-valg { margin-top: 1rem; }
+.lag-flere { margin: .25rem 0 1.25rem; padding: .55rem .85rem; font-size: .9375rem; background: var(--flate); border: 1px solid var(--rute-sterk); border-left: 4px solid var(--m1); border-radius: 6px; max-width: 48rem; }
+.lag-flere a { font-weight: 600; }

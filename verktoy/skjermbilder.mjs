@@ -58,16 +58,20 @@ const g = await kontekst.newPage();
 await g.goto(BASE + "oppgavegenerator.html", { waitUntil: "networkidle" });
 await g.evaluate(() => { try { localStorage.clear(); } catch (e) { /* */ } });
 await g.goto(BASE + "oppgavegenerator.html", { waitUntil: "networkidle" });
+await g.locator("#gen-selv > summary").click();
 for (const t of ["kvadratsetningene", "lineaere-likninger", "potensregler"]) { await g.check(`[data-type="${t}"]`); await g.waitForTimeout(150); }
 await g.waitForTimeout(400);
-await bilde(g, "#gen-velg", "steg1-velg", { maks: 300 });
+await g.locator("#gen-selv > summary").click(); // lukk lista igjen, så bildet viser temaknappene
+await g.waitForTimeout(150);
+await bilde(g, ".gen > section:nth-of-type(1)", "steg1-velg", { maks: 330, marg: 6 });
+await g.addStyleTag({ content: ".akt-knapper { position: static !important; }" }); // ellers ligger knapperaden over bildene
 await g.locator("#gen-maalvelger > summary").click();
 await g.waitForTimeout(200);
 await bilde(g, "#gen-maalvelger", "steg1-maal", { maks: 460 });
 await g.locator("#gen-maalvelger > summary").click();
 await bilde(g, "#gen-blokker > li", "steg2-blokk", { maks: 560 });
 await g.fill("#gen-tittel", "Algebra – repetisjon");
-await bilde(g, ".gen-arktyper", "steg3-kort", { maks: 560, marg: 6 });
+await bilde(g, ".gen-oppsett", "steg3-kort", { maks: 560, marg: 6 });
 await g.locator("#gen-forhand > summary").click().catch(() => {});
 await g.waitForTimeout(300);
 await bilde(g, "#gen-ark", "forhandsvisning-arbeidsark", { maks: 620 });

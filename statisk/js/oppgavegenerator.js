@@ -50,11 +50,22 @@ if (rot) {
         return o;
       }
     }
+    // ?tema=algebra (fra temasidene): et nytt sett med alle oppgavetypene i temaet for faget
+    const tema = (katalog.temaer || []).find((t) => t.id === p.get("tema"));
+    if (tema) {
+      const f = gjeldendeFag() || "";
+      const ny = { ...tomtOppsett(), tittel: tema.navn };
+      for (const t of TYPER.filter((x) => x.tema.includes(tema.id) && (!f || x.fag.includes(f))).slice(0, MAKS_BLOKKER)) ny.blokker.push(nyBlokk(t, f));
+      return ny;
+    }
     const lagret = fraLenke(hent(LAGRING, "") || "");
     const start = lagret ? rensOppsett(lagret, VISNINGER) : tomtOppsett();
     if (VISNINGER[start.visning].gruppe !== "ark") start.visning = "arbeidsark";
     const type = finnType(p.get("type"));
     if (type && !start.blokker.some((b) => b.type === type.id)) start.blokker.push(nyBlokk(type, gjeldendeFag() || ""));
+    // ?visning=finnfeilen (fra de ferdige «Finn feilen»-sidene): velg arket med en gang
+    const v = p.get("visning");
+    if (v && VISNINGER[v]?.gruppe === "ark") start.visning = v;
     return start;
   }
 
@@ -79,7 +90,6 @@ if (rot) {
   const antallVarianter = (t) => (t.innstillinger || []).find((d) => d.type === "flervalg")?.valg.length || 1;
 
   function visVelg() {
-    for (const k of rot.querySelectorAll("[data-fagfilter]")) k.setAttribute("aria-pressed", String(k.dataset.fagfilter === fag));
     const forFag = TYPER.filter((t) => !fag || t.fag.includes(fag));
     const valgte = new Set(oppsett.blokker.map((b) => b.type));
     const temaer = (katalog.temaer || []).filter((tm) => forFag.some((t) => t.tema[0] === tm.id));
@@ -91,7 +101,19 @@ if (rot) {
           + `<span class="gen-valg-info">${t.figurer ? '<span class="gen-merke-figur" title="Har figurer">figur</span>' : ""}${!fag && t.fag.length === 1 ? `<span class="fag-merke ${t.fag[0] === "1T" ? "t1" : "r1"}">${esc(t.fag[0])}</span>` : ""}${n} ${n === 1 ? "variant" : "varianter"}</span></label></li>`;
       }).join("") + `</ul></fieldset>`).join("")
       || `<p class="merknad">Ingen oppgavetyper for ${esc(fag)} ennå.</p>`;
+    visTemaknapper();
     visMaal();
+  }
+
+  /** Temaknappene, som på aktivitetssiden: ett trykk legger til alle typene i temaet, et nytt trykk fjerner dem. */
+  function visTemaknapper() {
+    const forFag = TYPER.filter((t) => !fag || t.fag.includes(fag));
+    const valgte = new Set(oppsett.blokker.map((b) => b.type));
+    const temaer = (katalog.temaer || []).filter((tm) => forFag.some((t) => t.tema[0] === tm.id));
+    $("gen-temaer").innerHTML = temaer.map((tm) => {
+      const tt = forFag.filter((t) => t.tema[0] === tm.id), med = tt.filter((t) => valgte.has(t.id)).length;
+      return `<button type="button" class="akt-temaknapp" data-tema="${esc(tm.id)}" aria-pressed="${med === tt.length}">${esc(tm.navn)} <span class="akt-antall">${med ? `${med}/` : ""}${tt.length}</span></button>`;
+    }).join("");
   }
 
   /** Kompetansemålene for faget, med oppgavetypene som er koblet til hvert mål. */
@@ -124,9 +146,29 @@ if (rot) {
     oppdater();
   });
 
-  rot.addEventListener("click", (e) => {
-    const f = e.target.closest("[data-fagfilter]");
-    if (f) { fag = f.dataset.fagfilter; visVelg(); }
+  document.addEventListener("mattelab:fag", (e) => { fag = e.detail || ""; visVelg(); });
+  // «Velg oppgavetyper selv» huskes åpen eller lukket i denne nettleseren
+  $("gen-selv").open = hent("oppgavegenerator-selv", "") === "1";
+  $("gen-selv").addEventListener("toggle", () => lagre("oppgavegenerator-selv", $("gen-selv").open ? "1" : "0"));
+  $("gen-temaer").addEventListener("click", (e) => {
+    const k = e.target.closest("[data-tema]");
+    if (!k) return;
+    const tt = TYPER.filter((t) => (!fag || t.fag.includes(fag)) && t.tema[0] === k.dataset.tema);
+    const navn = temanavn[k.dataset.tema];
+    if (k.getAttribute("aria-pressed") === "true") {
+      const ut = new Set(tt.map((t) => t.id));
+      oppsett.blokker = oppsett.blokker.filter((b) => !ut.has(b.type));
+      annonser(`Fjernet ${navn} fra settet.`, 50);
+    } else {
+      const har = new Set(oppsett.blokker.map((b) => b.type));
+      const nye = tt.filter((t) => !har.has(t.id)).slice(0, MAKS_BLOKKER - oppsett.blokker.length);
+      for (const t of nye) oppsett.blokker.push(nyBlokk(t, fag));
+      annonser(`La til ${nye.length} ${nye.length === 1 ? "oppgavetype" : "oppgavetyper"} fra ${navn}.`, 50);
+    }
+    visVelg();
+    visBlokker();
+    $("gen-temaer").querySelector(`[data-tema="${k.dataset.tema}"]`)?.focus({ preventScroll: true });
+    oppdater();
   });
   $("gen-velg").addEventListener("change", (e) => {
     const boks = e.target.closest("[data-type]");
@@ -140,6 +182,7 @@ if (rot) {
       oppsett.blokker = oppsett.blokker.filter((b) => b.type !== type.id);
       annonser(`Fjernet ${type.tittel} fra settet.`, 50);
     }
+    visTemaknapper();
     visMaal();
     visBlokker();
     oppdater();
@@ -419,7 +462,7 @@ if (rot) {
 
     const kode = tilLenke(oppsett);
     const p = new URLSearchParams(location.search);
-    p.delete("type");
+    p.delete("type"); p.delete("tema"); p.delete("visning");
     if (tom) p.delete("h"); else p.set("h", kode);
     const q = p.toString();
     history.replaceState(null, "", location.pathname + (q ? "?" + q : "") + location.hash);

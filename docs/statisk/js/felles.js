@@ -651,5 +651,24 @@ function settOppFullskjerm() {
 settOppTema();
 settOppTavle();
 settOppFullskjerm();
+/**
+ * Temasidene og temaoversikten ([data-fagstyrt]): vis bare det som hører til faget i menyen øverst.
+ * Elementer med data-fag skjules når faget ikke er med. Blokker og områder uten noe synlig skjules også.
+ */
+function settOppFagstyring() {
+  const rot = document.querySelector("[data-fagstyrt]");
+  if (!rot) return;
+  const vis = (fag) => {
+    for (const el of rot.querySelectorAll("[data-fag]")) el.hidden = !!fag && !el.dataset.fag.split(" ").includes(fag);
+    for (const b of rot.querySelectorAll(".tema-blokk, .tema-omrade, .tema-lag")) {
+      const deler = b.querySelectorAll("[data-fag]");
+      if (deler.length) b.hidden = ![...deler].some((d) => !d.hidden);
+    }
+  };
+  vis(gjeldendeFag());
+  document.addEventListener("mattelab:fag", (e) => vis(e.detail));
+}
+
 settOppFagvalg();
 settOppFilter();
+settOppFagstyring();

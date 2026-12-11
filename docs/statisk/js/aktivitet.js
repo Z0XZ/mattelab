@@ -34,7 +34,7 @@ if (rot) {
   const katalog = JSON.parse($("katalog")?.textContent || "{}");
   const temaer = katalog.temaer || [];
   let fag = gjeldendeFag() || "";
-  let startType = null;
+  let startType = null, startTema = null;
   let oppsett = lesStart();
   const valgFor = (id) => rensInnst(VISNINGER[id], oppsett.valg[id] || {});
   const aktiv = () => VISNINGER[oppsett.visning];
@@ -53,6 +53,9 @@ if (rot) {
     if (VISNINGER[o.visning].gruppe !== "spill") o.visning = "tarsia";
     // Generatoren bruker «Oppgaver» som standardtittel. Her får aktiviteten sitt eget navn.
     if (o.tittel === "Oppgaver") o.tittel = "";
+    // ?tema=algebra (fra temasidene): en ny aktivitet med typene i temaet. Settes inn under, når passer() finnes.
+    const tema = temaer.find((t) => t.id === p.get("tema"));
+    if (tema) { startTema = tema; o.blokker = []; o.tittel = ""; return o; }
     const type = finnType(p.get("type"));
     if (type && !o.blokker.some((b) => b.type === type.id)) o.blokker.push(nyBlokk(type, gjeldendeFag() || ""));
     // Med ?type= og uten ?aktivitet= velges den første aktiviteten som passer typen (se under)
@@ -265,7 +268,7 @@ if (rot) {
 
     const kode = tilLenke(oppsett);
     const p = new URLSearchParams(location.search);
-    p.delete("type"); p.delete("aktivitet");
+    p.delete("type"); p.delete("aktivitet"); p.delete("tema");
     p.set("h", kode);
     history.replaceState(null, "", location.pathname + "?" + p.toString() + location.hash);
     lagre(LAGRING, kode);
@@ -313,6 +316,11 @@ if (rot) {
     oppdater();
   }
 
+  if (startTema) {
+    const iTema = (v) => typerFor(v).filter((t) => t.tema.includes(startTema.id));
+    if (!iTema(aktiv()).length) { const v = AKTIVITETER.find((x) => !x.innhold && iTema(x).length); if (v) oppsett.visning = v.id; }
+    leggTil(iTema(aktiv()));
+  }
   if (startType && !passer(aktiv(), startType)) {
     const v = AKTIVITETER.find((x) => passer(x, startType));
     if (v) oppsett.visning = v.id;

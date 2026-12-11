@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Varierende undervisning – mattelab.no</title>
+<title>Kortsett, øvinger og tavleoppgaver – mattelab.no</title>
 <meta name="description" content="Kortsett til å klippe ut eller bruke på skjermen, øvinger med tilbakemelding og tavleoppgaver til hele klassen.">
 <link rel="icon" href="../statisk/ikon.svg" type="image/svg+xml">
 <script>
@@ -25,11 +25,9 @@
     <div class="ramme">
       <a class="logo" href="../index.html">mattelab<span>.no</span></a>
       <nav aria-label="Hovedmeny"><ul class="meny">
-        <li><a href="../utforskere/index.html">Utforskere</a></li>
-        <li><a href="../varierende/index.html" aria-current="page">Varierende undervisning</a></li>
-        <li><a href="../opplegg/index.html">Undervisningsopplegg</a></li>
-        <li><a href="../laerer.html">For lærere</a></li>
-        <li><a href="../om.html">Om</a></li>
+        <li><a href="../tema/index.html" aria-current="page">Tema</a></li>
+        <li><a href="../lag.html">Lag til timen</a></li>
+        <li><a href="../opplegg/index.html">Opplegg</a></li>
       </ul></nav>
       <div class="verktoy">
         <select id="fagvalg" class="fag-valg" aria-label="Vis innhold for faget" title="Vis innhold for faget" hidden>
@@ -50,12 +48,12 @@
   <main id="innhold">
 <section class="side">
 <div class="ramme">
-<h1>Varierende undervisning</h1>
+<h1>Kortsett, øvinger og tavleoppgaver</h1>
 <div class="tekst"><p>Aktiviteter som gir variasjon i timene. Kortsettene kan brukes på skjermen eller skrives ut og klippes til. Øvingene gir tilbakemelding med en gang. Tavleoppgavene er laget for samtale i hele klassen.</p></div>
-<div class="boks-info"><p><strong>Nytt:</strong> <a href="../sprint.html">Sprint</a> lar elevene gjøre så mange oppgaver de rekker på 1–5 minutter, med retting med en gang og en graf over fremgangen. Til utskrift kan du lage arbeidsark, exit-lapper og sprintark i <a href="../oppgavegenerator.html">oppgavegeneratoren</a>.</p></div>
+<p class="merknad">Alle de ferdige aktivitetene, med søk. Du finner dem også på <a href="../tema/index.html">temasidene</a>. Vil du lage dine egne med nye tall, bruk <a href="../lag.html">Lag til timen</a>.</p>
 <div class="filter" role="search" aria-label="Filtrer innholdet på siden" hidden>
   <div class="filter-rad" role="group" aria-label="Fag"><span class="filter-etikett">Fag</span><button type="button" class="filter-knapp" data-fag="">Alle</button><button type="button" class="filter-knapp t1" data-fag="1T">1T</button><button type="button" class="filter-knapp r1" data-fag="R1">R1</button><span class="filter-merknad">Valget huskes på alle sidene og kan også endres i menyen øverst.</span></div>
-  <div class="filter-rad" role="group" aria-label="Tema"><span class="filter-etikett">Tema</span><button type="button" class="filter-knapp" data-tema="">Alle</button><button type="button" class="filter-knapp" data-tema="tall">Tall og brøk</button><button type="button" class="filter-knapp" data-tema="algebra">Algebra</button><button type="button" class="filter-knapp" data-tema="potenser">Potenser</button><button type="button" class="filter-knapp" data-tema="likninger">Likninger og ulikheter</button><button type="button" class="filter-knapp" data-tema="funksjoner">Funksjoner</button><button type="button" class="filter-knapp" data-tema="grenseverdier">Grenseverdier og kontinuitet</button><button type="button" class="filter-knapp" data-tema="derivasjon">Derivasjon</button><button type="button" class="filter-knapp" data-tema="logaritmer">Potenser og logaritmer</button><button type="button" class="filter-knapp" data-tema="vekst">Vekst og modellering</button><button type="button" class="filter-knapp" data-tema="trigonometri">Trigonometri</button><button type="button" class="filter-knapp" data-tema="vektorer">Vektorer</button></div>
+  <div class="filter-rad" role="group" aria-label="Tema"><span class="filter-etikett">Tema</span><button type="button" class="filter-knapp" data-tema="">Alle</button><button type="button" class="filter-knapp" data-tema="tall">Tall og brøk</button><button type="button" class="filter-knapp" data-tema="algebra">Algebra</button><button type="button" class="filter-knapp" data-tema="potenser">Potenser</button><button type="button" class="filter-knapp" data-tema="likninger">Likninger og ulikheter</button><button type="button" class="filter-knapp" data-tema="funksjoner">Funksjoner</button><button type="button" class="filter-knapp" data-tema="grenseverdier">Grenseverdier og kontinuitet</button><button type="button" class="filter-knapp" data-tema="derivasjon">Derivasjon</button><button type="button" class="filter-knapp" data-tema="logaritmer">Logaritmer</button><button type="button" class="filter-knapp" data-tema="vekst">Vekst og modellering</button><button type="button" class="filter-knapp" data-tema="trigonometri">Trigonometri</button><button type="button" class="filter-knapp" data-tema="vektorer">Vektorer</button></div>
   <div class="filter-rad"><label class="filter-etikett" for="filter-sok">Søk</label><input id="filter-sok" class="filter-sok" type="search" placeholder="For eksempel toppunkt eller vektor" autocomplete="off"><span class="filter-antall" aria-live="polite"></span></div>
 </div>
 <p class="filter-tom" hidden>Ingenting passer med filteret. <button type="button" class="filter-knapp" data-filter="nullstill">Vis alt</button></p>
@@ -68,7 +66,8 @@
   <footer class="bunn">
     <div class="ramme">
       <span>© 2026 mattelab.no</span>
-      <span>Ingen innlogging, informasjonskapsler eller sporing.</span>
+      <span>Ingen innlogging, informasjonskapsler eller sporing. <a href="../om.html#personvern">Personvern</a></span>
+      <span><a href="../om.html">Om mattelab.no</a></span>
       <span>Søsterside: <a href="https://fysikklab.no">fysikklab.no</a></span>
     </div>
   </footer>
