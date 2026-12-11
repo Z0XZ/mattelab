@@ -67,6 +67,8 @@ const nettleser = await chromium.launch({ channel: "chrome", headless: true });
 
 async function nySide(valg = {}) {
   const kontekst = await nettleser.newContext({ viewport: { width: 1280, height: 900 }, ...valg });
+  // Testene sender aldri noe til den ekte serveren (Supabase for klassekamp)
+  await kontekst.route("https://*.supabase.co/**", (r) => r.fulfill({ status: 200, contentType: "application/json", body: "[]" }));
   const side = await kontekst.newPage();
   const problemer = [];
   side.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") problemer.push(`console.${m.type()}: ${m.text()}`); });
@@ -448,7 +450,7 @@ console.log("\n8. Forsiden");
   await side.press("#glider-forside-c-tall", "Enter");
   sjekk((await tall_()).includes("Nullpunkter1") && (await tall_()).includes("D0"), "c = 1 gir D = 0 og ett nullpunkt", await tall_());
   const fagkort = await side.$$eval(".fag-kort", (k) => k.map((x) => x.querySelector("h3").textContent.trim()));
-  sjekk(fagkort.length === 2 && fagkort[0].startsWith("Matematikk 1T"), "to fagkort", fagkort.join(" | "));
+  sjekk(fagkort.length === 3 && fagkort[0].startsWith("Matematikk 1T") && fagkort[2].startsWith("Klar for 1T"), "tre fagkort: 1T, R1 og Klar for 1T", fagkort.join(" | "));
   sjekk(problemer.length === 0, "ingen JS-feil på forsiden", problemer.join(" | "));
   await kontekst.close();
 }
@@ -1706,7 +1708,7 @@ console.log("\n16. Oppgavegeneratoren: oppgavetyper, fasit, lenker og utskrift")
     }
     return ut;
   });
-  sjekk(Object.keys(kontrakt).length === 34, "oppgavegenerator: 34 oppgavetyper", Object.keys(kontrakt).join(", "));
+  sjekk(Object.keys(kontrakt).length === 42, "oppgavegenerator: 42 oppgavetyper (34 og 8 i Klar for 1T)", Object.keys(kontrakt).join(", "));
   for (const [id, f] of Object.entries(kontrakt)) {
     sjekk(f.length === 0, `oppgavegenerator: ${id}, 1500 oppgaver med tilfeldige innstillinger: tekst, formler og fasit stemmer`, f.join(" | "));
   }
@@ -2839,13 +2841,95 @@ console.log("\n19. Klassekamp: database, lærer, to elever og felles toppliste")
   sjekk(await t.isVisible("#kk-fra-sett") && await t.isDisabled("#kk-standard") && !(await t.isChecked("#kk-standard")), "klassekamp: fra generatoren brukes settet, uten felles toppliste");
   sjekk(pk.length === 0, "klassekamp: ingen JS-feil", pk.join(" | "));
   for (const c of [lk, ek1, ek2, tk]) await c.close();
-  // Uten server (adressen er ikke fylt inn ennå): sidene sier fra
+  // Uten server (adressen er ikke fylt inn): sidene sier fra
   const { side: u, kontekst: ku } = await nySide();
+  await ku.addInitScript(() => { window.mattelabKlassekampTest = { adresse: "", nokkel: "" }; });
   await u.goto(BASE + "klassekamp.html", { waitUntil: "networkidle" });
   sjekk(await u.isVisible("#kk-ikke-klar"), "klassekamp: uten server sier siden at den ikke er satt opp ennå");
   await u.goto(BASE + "kamp.html", { waitUntil: "networkidle" });
   sjekk(await u.isVisible("#kamp-ikke-klar") && await u.isDisabled("#kamp-bli-med"), "klassekamp: elevsiden sier det samme");
   await ku.close();
+}
+
+// ---------------------------------------------------------------- 20. Klar for 1T
+console.log("\n20. Klar for 1T: kartlegging, resultat og øving");
+{
+  const { side: g, kontekst: kg, problemer: pg } = await nySide();
+  await g.goto(BASE + "klar-for-1t.html", { waitUntil: "networkidle" });
+  sjekk(await g.locator("#gr-deler-liste li").count() === 8 && await g.isVisible("#gr-start"), "klar for 1T: åtte deler, og en knapp for å starte");
+  // Logikken alene: hvor mange oppgaver, og hva som blir mestret
+  const logikk = await g.evaluate(async () => {
+    const m = await import("./statisk/js/grunnlag/kartlegging.js");
+    const spill = (svarer) => { let k = m.nyKartlegging(11); let n = 0; while (!k.ferdig && n < 100) { k = m.registrer(k, svarer(k)); n++; } return { k, n }; };
+    const alle = spill(() => true), ingen = spill(() => false), steg3 = spill((k) => k.steg <= 3);
+    return { alle: [alle.n, alle.k.mestret.join("")], ingen: [ingen.n, ingen.k.mestret.join("")], steg3: [steg3.n, steg3.k.mestret.join("")],
+      kode: m.resultatkode(steg3.k, "Ola Nordmann"), lest: m.lesResultatkode(m.resultatkode(steg3.k, "Ola Nordmann")) };
+  });
+  sjekk(logikk.alle[0] === 24 && logikk.alle[1] === "44444444", "kartlegging: alt riktig gir steg 4 i alle delene etter 24 oppgaver (2, 3 og 4)", JSON.stringify(logikk.alle));
+  sjekk(logikk.ingen[0] === 32 && logikk.ingen[1] === "00000000", "kartlegging: ingenting riktig gir steg 0 etter fire oppgaver per del", JSON.stringify(logikk.ingen));
+  sjekk(logikk.steg3[1] === "33333333", "kartlegging: en elev som klarer steg 3, men ikke 4, får steg 3", JSON.stringify(logikk.steg3));
+  sjekk(/^MLG1:\d{8}:33333333:00000000:Ola_Nordmann$/.test(logikk.kode) && logikk.lest.navn === "Ola Nordmann" && logikk.lest.mestret.join("") === "33333333", "kartlegging: resultatkoden har dato, steg, typiske feil og navn, og kan leses igjen", logikk.kode);
+  // På siden: svar riktig på alt med fasiten
+  await g.click("#gr-start");
+  let n = 0;
+  while (await g.isVisible("#gr-kart") && n < 40) {
+    const t = await g.evaluate(() => { const x = window.mattelabKlarFor1T.naa(); return x.typeDef.fasit(x.o).tekst; });
+    await g.fill("#gr-svar", t);
+    await g.press("#gr-svar", "Enter");
+    await g.waitForTimeout(40);
+    n++;
+  }
+  sjekk(await g.isVisible("#gr-resultat") && n === 24, `klar for 1T: med riktige svar er kartleggingen ferdig etter ${n} oppgaver`);
+  sjekk((await g.textContent("#gr-oppsummering")).includes("klar for 1T") && await g.locator(".gr-kort.gr-kan").count() === 8, "klar for 1T: resultatet sier at eleven kan alle delene");
+  // Forkortet brøk: riktig verdi, men ikke forkortet, gir en ny sjanse
+  await g.click("#gr-igjen");
+  await g.click("#gr-start");
+  g.once("dialog", (d) => d.accept());
+  const brokTest = await g.evaluate(async () => {
+    const { sjekk } = await import("./statisk/js/sprint/retting.js");
+    return sjekk({ type: "tall", verdier: [2 / 3], forkortet: true, tekst: "2/3" }, "4/6").melding;
+  });
+  sjekk(/forkortes mer/.test(brokTest), "klar for 1T: en brøk som ikke er forkortet, får en melding i stedet for å telle som feil", brokTest);
+  // «Jeg vet ikke» på alt
+  n = 0;
+  while (await g.isVisible("#gr-kart") && n < 40) { await g.click("#gr-vet-ikke"); await g.waitForTimeout(30); n++; }
+  sjekk(await g.isVisible("#gr-resultat") && n === 32 && await g.locator(".gr-kort.gr-start").count() === 8, `klar for 1T: «Jeg vet ikke» på alt gir «Start her» i alle delene etter ${n} oppgaver`);
+  sjekk((await g.textContent("#gr-oppsummering")).includes("tall og regnerekkefølge, steg 1"), "klar for 1T: resultatet sier hvor eleven skal starte", await g.textContent("#gr-oppsummering"));
+  // En typisk feil kommer med i resultatet
+  await g.click("#gr-igjen");
+  await g.click("#gr-start");
+  let fant = false;
+  for (n = 0; n < 40 && await g.isVisible("#gr-kart"); n++) {
+    const f = await g.evaluate(() => { const x = window.mattelabKlarFor1T.naa(); const l = x.typeDef.feil(x.o); return l.length ? l[0].svar : null; });
+    if (f && !fant) { await g.fill("#gr-svar", f.replace(/\$/g, "").replace(/\\text\{[^}]*\}/g, "").replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, "($1)/($2)").replace(/\{,\}/g, ",").replace(/\\cdot/g, "*").replace(/[{}]/g, "")); await g.press("#gr-svar", "Enter"); fant = true; }
+    else await g.click("#gr-vet-ikke");
+    await g.waitForTimeout(30);
+  }
+  sjekk(await g.isVisible("#gr-misoppfatninger") && (await g.locator("#gr-misoppfatninger li").count()) >= 1, "klar for 1T: en typisk feil i svarene står i resultatet");
+  const kode = await g.textContent("#gr-kodetekst");
+  await g.fill("#gr-navn", "Kari");
+  sjekk(/^MLG1:\d{8}:0{8}:\d{8}:Kari$/.test(await g.textContent("#gr-kodetekst")), "klar for 1T: resultatkoden får navnet", await g.textContent("#gr-kodetekst"));
+  // Øv: elevsiden med oppgaver på riktig steg
+  const ov = await g.getAttribute(".gr-forst a.knapp", "href");
+  const e = await kg.newPage();
+  e.on("pageerror", (x) => pg.push("øving: " + x.message));
+  await e.goto(new URL(ov, BASE + "klar-for-1t.html").href, { waitUntil: "networkidle" });
+  const steg = await e.evaluate(() => window.mattelabOppgavesett.oppgaver().map((x) => x.o.data.steg));
+  sjekk(steg.length === 8 && steg.every((s) => s === 1) && (await e.textContent("#os-tittel")).includes("steg 1"), "klar for 1T: «Øv på steg 1» gir åtte oppgaver på steg 1 med retting", JSON.stringify(steg));
+  // Pause og fortsett
+  await g.click("#gr-igjen");
+  await g.click("#gr-start");
+  g.once("dialog", (d) => d.accept());
+  await g.click("#gr-vet-ikke"); await g.waitForTimeout(50);
+  await g.click("#gr-pause");
+  await g.reload({ waitUntil: "networkidle" });
+  sjekk(await g.isVisible("#gr-fortsett"), "klar for 1T: en kartlegging som ikke er ferdig, kan fortsettes etter at siden er lastet på nytt");
+  await g.click("#gr-fortsett");
+  sjekk(await g.isVisible("#gr-kart") && (await g.evaluate(() => window.mattelabKlarFor1T.tilstand().antall)) === 1, "klar for 1T: «Fortsett» tar opp der eleven slapp");
+  await g.setViewportSize({ width: 360, height: 800 });
+  sjekk(await g.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "klar for 1T: ingen sideveis rulling på 360 px");
+  sjekk(pg.length === 0, "klar for 1T: ingen JS-feil", pg.join(" | "));
+  await kg.close();
 }
 
 await nettleser.close();

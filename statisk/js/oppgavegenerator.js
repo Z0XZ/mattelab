@@ -98,7 +98,7 @@ if (rot) {
         const n = antallVarianter(t);
         return `<li><label class="gen-valg" title="${esc(t.beskrivelse)}"><input type="checkbox" data-type="${esc(t.id)}"${valgte.has(t.id) ? " checked" : ""}>`
           + `<span class="gen-valg-navn">${esc(t.tittel)}</span>`
-          + `<span class="gen-valg-info">${t.figurer ? '<span class="gen-merke-figur" title="Har figurer">figur</span>' : ""}${!fag && t.fag.length === 1 ? `<span class="fag-merke ${t.fag[0] === "1T" ? "t1" : "r1"}">${esc(t.fag[0])}</span>` : ""}${n} ${n === 1 ? "variant" : "varianter"}</span></label></li>`;
+          + `<span class="gen-valg-info">${t.figurer ? '<span class="gen-merke-figur" title="Har figurer">figur</span>' : ""}${!fag && t.fag.length === 1 ? `<span class="fag-merke ${{ "1T": "t1", R1: "r1", GR: "gr" }[t.fag[0]] || ""}">${esc(t.fag[0])}</span>` : ""}${n} ${n === 1 ? "variant" : "varianter"}</span></label></li>`;
       }).join("") + `</ul></fieldset>`).join("")
       || `<p class="merknad">Ingen oppgavetyper for ${esc(fag)} ennå.</p>`;
     visTemaknapper();

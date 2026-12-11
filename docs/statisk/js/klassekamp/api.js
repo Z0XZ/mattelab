@@ -7,7 +7,8 @@ const NOKKEL = "sb_publishable_R7o0QZN5zn0bH-ZonsGUCQ_8LG--OYu";    // anon key 
 
 // Testene setter en egen adresse før siden lastes (window.mattelabKlassekampTest)
 const test = globalThis.mattelabKlassekampTest;
-const adresse = test?.adresse || ADRESSE, nokkel = test?.nokkel || NOKKEL;
+// En tom testadresse betyr «ikke satt opp», så testene kan sjekke den meldingen også
+const adresse = test ? test.adresse : ADRESSE, nokkel = test ? test.nokkel : NOKKEL;
 
 /** Er klassekampen satt opp (adresse og nøkkel fylt inn)? */
 export const klar = Boolean(adresse && nokkel);

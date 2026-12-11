@@ -51,6 +51,17 @@ Menyen har tre valg: Tema, Lag til timen (`kilde/sider/lag.html`) og Opplegg. «
 - Ferdige kortsett og tavleoppgaver med en variant i verktøyene har `<p class="lag-flere">` med lenke til verktøyet.
 - Sider som har flyttet, bruker `skript: videre.js` og `<p data-videre="ny.html">` (for eksempel `laerer.html` → `lag.html`).
 
+## Klar for 1T (grunnlaget)
+
+`klar-for-1t.html` (`statisk/js/klar-for-1t.js`) er en kartlegging for elever som mangler grunnlag fra mellomtrinnet og ungdomsskolen.
+
+- Innholdet er åtte oppgavetyper i `statisk/js/oppgavetyper/grunnlag.js` (fag `GR`, «Grunnlag»): tall og regnerekkefølge, brøk, prosent og forhold, potenser, algebra, likninger, lineære funksjoner, og areal, Pytagoras og formlikhet. Hver har fire steg (innstillingen `steg`), og `lagSteg(n, r)` gir en oppgave på et bestemt steg. Typene virker også i generatoren, sprinten og på elevsiden.
+- Kartleggingen (`statisk/js/grunnlag/kartlegging.js`) starter på steg 2 i hver del. Et riktig svar gir et steg opp, og to feil på samme steg avslutter delen eller går ned til steg 1. Det gir 24–32 oppgaver.
+- Resultatet viser hva eleven kan per del, typiske feil fra svarene og lenker til øving på riktig steg (`oppgavesett.html` med én type og ett steg).
+- Resultatkoden er `MLG1:<dato>:<steg per del>:<typiske feil per del>:<navn>`. Alt lagres bare i elevens nettleser.
+- Bygget leser typene i `grunnlag.js` fra `lagType({ id, tittel, tema })`.
+- Rettingen godtar enheter etter tallet (`25 %`, `480 kr`, `10 cm`), og `forkortet: true` i fasiten krever en forkortet brøk.
+
 ## Klassekamp (Supabase)
 
 Klassekamp er en quiz i klassen: læreren styrer fra `klassekamp.html` (`statisk/js/klassekamp.js`), elevene svarer på `kamp.html` (`statisk/js/kamp.js`), og den felles topplisten står på `toppliste.html`. Det er det eneste på mattelab.no som bruker en server.

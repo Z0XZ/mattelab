@@ -311,7 +311,7 @@ def esc(s: str) -> str:
 
 def fagklasse(fag: str) -> str:
     """CSS-klasse for fagfargen (t1 = 1T, r1 = R1)."""
-    return {"1T": "t1", "R1": "r1"}.get(fag, "")
+    return {"1T": "t1", "R1": "r1", "GR": "gr"}.get(fag, "")
 
 
 def fag_merker(r: dict) -> str:
@@ -412,7 +412,8 @@ def fagkort(fagliste: list[dict], temaer: list[dict], ressurser: list[dict], rot
         deler = [antall_tekst(n, typ) for typ, _, _ in TEMA_BLOKKER if (n := sum(1 for r in her if r["type"] == typ))]
         status = " · ".join(deler)
         # Fagkortet leder til temaene, med faget valgt
-        ut.append(f'<a class="fag-kort {fagklasse(f["id"])}" href="{rot}tema/index.html?fag={esc(f["id"])}">'
+        til = f'{rot}klar-for-1t.html' if f["id"] == "GR" else f'{rot}tema/index.html?fag={esc(f["id"])}'
+        ut.append(f'<a class="fag-kort {fagklasse(f["id"])}" href="{til}">'
                   f'<span class="niva">{esc(f["trinn"])}</span><h3>{esc(f["langt"])} <span class="pil" aria-hidden="true">→</span></h3>'
                   f'<ul class="tema">{tema}</ul><p class="status">{esc(status)}</p></a>')
     return '<div class="fag">' + "".join(ut) + "</div>"
@@ -437,6 +438,12 @@ def les_oppgavetyper() -> list[dict]:
         if sti.name == "hjelp.js":
             continue
         tekst = sti.read_text(encoding="utf-8")
+        # Flere typer i én fil (oppgavetyper/grunnlag.js): lagType({ id, tittel, tema }) med faget fra lagType
+        if "function lagType(" in tekst:
+            fag = re.findall(r'"([^"]*)"', re.search(r'id, tittel, beskrivelse, fag: (\[[^\]]*\])', tekst).group(1))
+            for m in re.finditer(r'lagType\(\{\s*id: "([^"]+)", tittel: "([^"]+)", tema: (\[[^\]]*\])', tekst):
+                ut.append({"id": m.group(1), "tittel": m.group(2), "fag": fag, "tema": re.findall(r'"([^"]*)"', m.group(3)), "kilde": f"statisk/js/oppgavetyper/{sti.name}"})
+            continue
         def felt(navn, liste=False):
             m = re.search(rf'^  {navn}: (\[[^\]]*\]|"[^"]*")', tekst, re.M)
             if not m:

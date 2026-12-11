@@ -73,6 +73,7 @@ import trigfigurer from "../oppgavetyper/trigfigurer.js";
 import giEtEksempel from "../oppgavetyper/gi-et-eksempel.js";
 import passerIkkeInn from "../oppgavetyper/passer-ikke-inn.js";
 import alltidNoenAldri from "../oppgavetyper/alltid-noen-ganger-aldri.js";
+import { GRUNNLAG } from "../oppgavetyper/grunnlag.js";
 
 /** Alle oppgavetypene, omtrent i den rekkefølgen temaene kommer i 1T. I generatoren grupperes de etter første tema. */
 export const TYPER = [
@@ -85,6 +86,8 @@ export const TYPER = [
   vekstgraf,
   trigonometri, trekantsetninger, trigfigurer,
   vektorer, vektorfigurer,
+  // «Klar for 1T»: grunnlaget fra mellomtrinnet og ungdomsskolen (fag GR), i fire steg per del
+  ...GRUNNLAG,
 ];
 
 export const finnType = (id) => TYPER.find((t) => t.id === id) || null;

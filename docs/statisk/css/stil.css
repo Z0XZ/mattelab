@@ -1583,3 +1583,60 @@ body[data-side="polynomdivisjon"] .sim:fullscreen .steg-forklaring { font-size: 
 .kk-bokstav { font-size: 1.05rem; line-height: 1; }
 .kk-alt .kk-bokstav { width: 2.4rem; height: 2.4rem; font-size: 1.2rem; }
 .kk-alt li.kk-feil { opacity: .62; }
+
+/* «Klar for 1T» (fag GR): grønn fagfarge */
+:root { --m3: #2e7d4f; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="lys"]) { --m3: #7ad3a0; } }
+:root[data-tema="mork"] { --m3: #7ad3a0; }
+.fag-kort.gr { --farge: var(--m3); }
+.fag-merke.gr, .filter-knapp.gr { border-left: 3px solid var(--m3); }
+
+/* ---------------------------------------------------------------- Klar for 1T (klar-for-1t.html) */
+.gr { margin-top: 1rem; max-width: 52rem; }
+.gr-punkter { margin: 1rem 0; padding-left: 1.2rem; display: grid; gap: .3rem; }
+.gr-tidligere p { margin: .5rem 0; }
+.gr-deler { margin-top: 1.5rem; }
+.gr-deler > summary { cursor: pointer; font-weight: 600; }
+.gr-deler ol { margin: .5rem 0 0; padding-left: 1.4rem; display: grid; gap: .35rem; font-size: .9375rem; }
+.gr-topp { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; align-items: baseline; }
+.gr-topp p { margin: 0; }
+.gr-delnavn { font-weight: 700; }
+.gr-kalk { font-size: .8125rem; color: var(--dempet); padding: .1rem .5rem; border: 1px solid var(--rute-sterk); border-radius: 999px; }
+.gr-fremdrift { height: 8px; margin: .6rem 0 1rem; background: var(--rute); border-radius: 4px; overflow: hidden; }
+.gr-fremdrift span { display: block; height: 100%; width: 0; background: var(--m3); transition: width .3s; }
+.gr-melding { margin: 0 0 .75rem; font-weight: 600; color: var(--m3); }
+.gr-oppgave { font-family: var(--serif); font-size: clamp(1.25rem, 2.6vw, 1.6rem); line-height: 1.45; margin: 0 0 1rem; }
+.gr-svarskjema { display: grid; gap: .4rem; max-width: 28rem; }
+.gr-svarskjema label { font-weight: 600; }
+.gr-svarskjema input { font: inherit; font-size: 1.25rem; padding: .5rem .65rem; color: var(--blekk); background: var(--papir); border: 1.5px solid var(--rute-sterk); border-radius: 6px; }
+.gr-svarskjema input:focus-visible { outline: 2px solid var(--m1); outline-offset: 1px; }
+.gr-forhand { margin: 0; min-height: 1.4em; color: var(--dempet); }
+.gr-svarskjema .merknad, .gr-svarskjema .knapperad { margin: 0; }
+.gr-avbryt { margin-top: 2rem; }
+.gr-kart { list-style: none; margin: 1.25rem 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: .75rem; }
+.gr-kort { display: grid; gap: .3rem; align-content: start; padding: .85rem 1rem; background: var(--flate); border: 1px solid var(--rute-sterk); border-top: 4px solid var(--rute-sterk); border-radius: 6px; }
+.gr-kort.gr-kan { border-top-color: var(--m3); }
+.gr-kort.gr-nesten { border-top-color: var(--m1); }
+.gr-kort.gr-start { border-top-color: var(--m2); }
+.gr-kort.gr-forst { box-shadow: 0 0 0 2px var(--blekk); }
+.gr-kort-topp { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .75rem; align-items: baseline; }
+.gr-kort h2 { margin: 0; font-size: 1.1rem; }
+.gr-status { font-size: .8125rem; font-weight: 700; }
+.gr-kort p { margin: 0; }
+.gr-prikker { display: flex; gap: .35rem; }
+.gr-prikk { width: 1.1rem; height: 1.1rem; border-radius: 50%; border: 2px solid var(--rute-sterk); }
+.gr-prikk.gr-mestret { background: var(--m3); border-color: var(--m3); }
+.gr-neste { font-size: .875rem; color: var(--dempet); }
+.gr-misoppfatninger { margin: 1.5rem 0; padding: 1rem 1.2rem; background: var(--flate); border-left: 4px solid var(--m2); border-radius: 6px; }
+.gr-misoppfatninger h2 { margin: 0 0 .4rem; font-size: 1.2rem; }
+.gr-misoppfatninger p { margin: 0 0 .5rem; }
+.gr-misoppfatninger ul { margin: 0; padding-left: 1.2rem; display: grid; gap: .35rem; }
+.gr-kode { margin: 1.5rem 0; padding: 1rem 1.2rem; background: var(--flate); border: 1px solid var(--rute-sterk); border-radius: 6px; }
+.gr-kode h2 { margin: 0 0 .4rem; font-size: 1.2rem; }
+.gr-kodefelt { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.gr-kodefelt code { font-size: .9375rem; padding: .3rem .5rem; background: var(--papir); border: 1px solid var(--rute-sterk); border-radius: 4px; overflow-wrap: anywhere; }
+@media print {
+  body[data-side="klar-for-1t"] .gen-om, body[data-side="klar-for-1t"] .brodsmuler, .gr-kode, #gr-resultat > .knapperad, .gr-kort .knapp { display: none !important; }
+  .gr-kort { break-inside: avoid; }
+}
+.gr-kort-topp { flex-direction: column; align-items: flex-start; }

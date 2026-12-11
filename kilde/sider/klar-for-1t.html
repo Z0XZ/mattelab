@@ -1,0 +1,74 @@
+---
+tittel: Klar for 1T
+beskrivelse: Finn ut hva du kan og hva du bør øve på før 1T. En kort kartlegging av tall, brøk, prosent, potenser, algebra, likninger, lineære funksjoner og Pytagoras, med øving tilpasset deg.
+meny: tema
+skript: klar-for-1t.js
+---
+<p class="brodsmuler"><a href="{{rot}}tema/index.html">Tema</a> / Klar for 1T</p>
+
+<div class="gr kun-js" id="gr">
+  <section class="gr-del" id="gr-intro" aria-labelledby="gr-tittel">
+    <h1 id="gr-tittel">Klar for 1T</h1>
+    <p class="ingress">Her finner du ut hva du allerede kan, og hva du bør øve på før 1T. Du får oppgaver fra åtte deler av matematikken som 1T bygger på. Oppgavene blir lettere eller vanskeligere etter hvordan det går.</p>
+    <ul class="gr-punkter">
+      <li>Det tar omtrent 20 minutter.</li>
+      <li>Bruk blyant og papir, men ikke kalkulator.</li>
+      <li>Trykk «Jeg vet ikke» hvis du ikke vet. Da går du videre, og det er helt greit.</li>
+      <li>Til slutt ser du hva du kan, og hva du skal øve på først.</li>
+    </ul>
+    <div class="gr-tidligere" id="gr-tidligere" hidden></div>
+    <p class="knapperad"><button type="button" class="knapp" id="gr-start">Start kartleggingen</button> <button type="button" class="knapp lys" id="gr-fortsett" hidden>Fortsett der du slapp</button></p>
+    <details class="gr-deler">
+      <summary>De åtte delene</summary>
+      <ol id="gr-deler-liste"></ol>
+    </details>
+  </section>
+
+  <section class="gr-del" id="gr-kart" hidden aria-labelledby="gr-del-navn">
+    <div class="gr-topp">
+      <p class="gr-delnavn" id="gr-del-navn"></p>
+      <p class="gr-kalk">Uten kalkulator</p>
+    </div>
+    <div class="gr-fremdrift" aria-hidden="true"><span id="gr-fremdrift"></span></div>
+    <p class="gr-melding" id="gr-melding" role="status"></p>
+    <div class="gr-oppgave" id="gr-oppgave"></div>
+    <form class="gr-svarskjema" id="gr-skjema" novalidate>
+      <label for="gr-svar">Svaret ditt</label>
+      <input id="gr-svar" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <p class="gr-forhand" id="gr-forhand" aria-live="polite"></p>
+      <p class="merknad" id="gr-hjelp"></p>
+      <p class="knapperad"><button type="submit" class="knapp">Svar</button> <button type="button" class="knapp lys" id="gr-vet-ikke">Jeg vet ikke</button></p>
+    </form>
+    <p class="merknad gr-avbryt"><button type="button" class="os-lenkeknapp" id="gr-pause">Ta en pause</button>. Svarene dine er lagret, og du kan fortsette senere.</p>
+  </section>
+
+  <section class="gr-del" id="gr-resultat" hidden aria-labelledby="gr-res-tittel">
+    <h1 id="gr-res-tittel">Resultatet ditt</h1>
+    <p class="ingress" id="gr-oppsummering"></p>
+    <ol class="gr-kart" id="gr-kartet"></ol>
+    <div class="gr-misoppfatninger" id="gr-misoppfatninger" hidden></div>
+    <section class="gr-kode" aria-labelledby="gr-kode-tittel">
+      <h2 id="gr-kode-tittel">Del resultatet med læreren</h2>
+      <p>Send koden til læreren din, for eksempel i en chat. Den inneholder bare navnet du skriver og hvor langt du kom i hver del.</p>
+      <div class="gen-felt"><label for="gr-navn">Navnet ditt (valgfritt)</label><input id="gr-navn" type="text" maxlength="30" autocomplete="off"></div>
+      <p class="gr-kodefelt"><code id="gr-kodetekst"></code> <button type="button" class="knapp liten" id="gr-kopier">Kopier koden</button></p>
+      <p class="lenkestatus" id="gr-kopistatus" role="status"></p>
+    </section>
+    <p class="knapperad"><button type="button" class="knapp lys" id="gr-skriv">Skriv ut resultatet</button> <button type="button" class="knapp lys" id="gr-igjen">Ta kartleggingen på nytt</button></p>
+  </section>
+</div>
+
+<div class="noscript-melding kun-uten-js">
+  <p><strong>Kartleggingen trenger JavaScript.</strong> Oppgavene lages i nettleseren, og ingenting sendes til noen tjener.</p>
+</div>
+
+<div class="tekst gen-om">
+<h2>For læreren</h2>
+<ul>
+  <li><strong>Kartleggingen</strong> dekker det 1T bygger mest på: tall og regnerekkefølge, brøk, prosent og forhold, potenser, algebra, likninger, lineære funksjoner, og areal, Pytagoras og formlikhet. Hver del har fire steg, fra omtrent mellomtrinnet til starten av 1T.</li>
+  <li><strong>Tilpasset:</strong> Hver del starter på steg 2. Et riktig svar gir et steg opp, og to feil på samme steg avslutter delen. Eleven får 2–6 oppgaver per del.</li>
+  <li><strong>Typiske feil:</strong> Når et svar passer med en vanlig misoppfatning, for eksempel å legge sammen tellerne og nevnerne, står den i resultatet.</li>
+  <li><strong>Øving:</strong> Fra resultatet går eleven rett til oppgaver på riktig steg, med tilbakemelding, hint, løsning steg for steg og nye oppgaver med nye tall. Oppgavetypene finnes også i <a href="{{rot}}oppgavegenerator.html">oppgavegeneratoren</a> under faget «Grunnlag», så du kan lage arbeidsark og prøver.</li>
+  <li><strong>Personvern:</strong> Svarene lagres bare i elevens nettleser. Resultatkoden inneholder bare navnet eleven skriver og hvor langt eleven kom i hver del.</li>
+</ul>
+</div>

@@ -63,9 +63,9 @@ export function hjelpFor(fasit) {
   return "Brøk skrives 3/4, rot skrives sqrt(3).";
 }
 
-/** Fjern «x =», «f'(x) =», «BC ≈» og lignende foran svaret. */
+/** Fjern «x =», «f'(x) =», «BC ≈» og lignende foran svaret, og enheten etter («25 %», «480 kr», «10 cm»). */
 export function utenNavn(tekst) {
-  const s = String(tekst).replace(/\\approx|≈/g, "=");
+  const s = String(tekst).replace(/\\approx|≈/g, "=").replace(/\s*(%|\\%|prosent|kr|cm\^?2|cm²|cm)\s*$/i, "");
   const i = s.lastIndexOf("=");
   return (i >= 0 ? s.slice(i + 1) : s).trim();
 }
@@ -87,6 +87,8 @@ function tallverdi(tekst) {
   return v;
 }
 
+const ggd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+
 /** Rett et svar. */
 export function sjekk(fasit, svar) {
   const tekst = String(svar ?? "").trim();
@@ -102,6 +104,12 @@ export function sjekk(fasit, svar) {
         && verdier.every((v) => fasitListe.some((f) => lik(v, f)));
       if (!riktig && verdier.length < fasitListe.length && fasitListe.some((f) => verdier.some((v) => lik(v, f)))) {
         return { riktig: false, melding: `Det finnes ${fasitListe.length} løsninger.` };
+      }
+      // Brøk som skal forkortes så mye som mulig («Forkort 12/18»): 2/3 er riktig, 4/6 er ikke ferdig
+      if (riktig && fasit.forkortet) {
+        const m = utenNavn(tekst).replace(/\s/g, "").match(/^(-?\d+)\/(\d+)$/);
+        if (!m && !/^-?\d+$/.test(utenNavn(tekst).replace(/\s/g, ""))) return { riktig: false, melding: "Verdien er riktig, men skriv svaret som en brøk, for eksempel 2/3." };
+        if (m && ggd(Number(m[1]), Number(m[2])) !== 1) return { riktig: false, melding: "Verdien er riktig, men brøken kan forkortes mer." };
       }
       return { riktig };
     }

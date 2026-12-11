@@ -1,0 +1,134 @@
+<!doctype html>
+<!-- Lages av bygg.py fra kilde/sider/klar-for-1t.html. Endre kildefila, ikke denne. -->
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klar for 1T – mattelab.no</title>
+<meta name="description" content="Finn ut hva du kan og hva du bør øve på før 1T. En kort kartlegging av tall, brøk, prosent, potenser, algebra, likninger, lineære funksjoner og Pytagoras, med øving tilpasset deg.">
+<link rel="icon" href="statisk/ikon.svg" type="image/svg+xml">
+<script>
+  /* Settes før siden tegnes, så det ikke blinker ved mørk modus. */
+  document.documentElement.classList.add("js");
+  try {
+    var t = localStorage.getItem("mattelab.tema");
+    if (t === "lys" || t === "mork") document.documentElement.dataset.tema = t;
+    if (localStorage.getItem("mattelab.tavle") === "1") document.documentElement.classList.add("tavle");
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="statisk/lib/katex/katex.min.css">
+<link rel="stylesheet" href="statisk/css/stil.css">
+</head>
+<body data-side="klar-for-1t">
+  <a class="hopp" href="#innhold">Hopp til innholdet</a>
+  <header class="topp">
+    <div class="ramme">
+      <a class="logo" href="index.html">mattelab<span>.no</span></a>
+      <nav aria-label="Hovedmeny"><ul class="meny">
+        <li><a href="tema/index.html" aria-current="page">Tema</a></li>
+        <li><a href="lag.html">Lag til timen</a></li>
+        <li><a href="opplegg/index.html">Opplegg</a></li>
+      </ul></nav>
+      <div class="verktoy">
+        <select id="fagvalg" class="fag-valg" aria-label="Vis innhold for faget" title="Vis innhold for faget" hidden>
+          <option value="">Alle fag</option>
+          <option value="1T">1T</option>
+          <option value="R1">R1</option>
+          <option value="GR">Grunnlag</option>
+        </select>
+        <button id="tavleknapp" class="tema-knapp" type="button" aria-pressed="false" aria-label="Tavlemodus: større tekst" title="Tavlemodus: større tekst" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 20l4-4 4 4M7 9h6M7 12h4"/></svg>
+        </button>
+        <button id="temaknapp" class="tema-knapp" type="button" aria-label="Bytt mellom lys og mørk modus" hidden>
+          <svg class="ikon-sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
+          <svg class="ikon-mane" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="innhold">
+<section class="side">
+<div class="ramme">
+<p class="brodsmuler"><a href="tema/index.html">Tema</a> / Klar for 1T</p>
+
+<div class="gr kun-js" id="gr">
+  <section class="gr-del" id="gr-intro" aria-labelledby="gr-tittel">
+    <h1 id="gr-tittel">Klar for 1T</h1>
+    <p class="ingress">Her finner du ut hva du allerede kan, og hva du bør øve på før 1T. Du får oppgaver fra åtte deler av matematikken som 1T bygger på. Oppgavene blir lettere eller vanskeligere etter hvordan det går.</p>
+    <ul class="gr-punkter">
+      <li>Det tar omtrent 20 minutter.</li>
+      <li>Bruk blyant og papir, men ikke kalkulator.</li>
+      <li>Trykk «Jeg vet ikke» hvis du ikke vet. Da går du videre, og det er helt greit.</li>
+      <li>Til slutt ser du hva du kan, og hva du skal øve på først.</li>
+    </ul>
+    <div class="gr-tidligere" id="gr-tidligere" hidden></div>
+    <p class="knapperad"><button type="button" class="knapp" id="gr-start">Start kartleggingen</button> <button type="button" class="knapp lys" id="gr-fortsett" hidden>Fortsett der du slapp</button></p>
+    <details class="gr-deler">
+      <summary>De åtte delene</summary>
+      <ol id="gr-deler-liste"></ol>
+    </details>
+  </section>
+
+  <section class="gr-del" id="gr-kart" hidden aria-labelledby="gr-del-navn">
+    <div class="gr-topp">
+      <p class="gr-delnavn" id="gr-del-navn"></p>
+      <p class="gr-kalk">Uten kalkulator</p>
+    </div>
+    <div class="gr-fremdrift" aria-hidden="true"><span id="gr-fremdrift"></span></div>
+    <p class="gr-melding" id="gr-melding" role="status"></p>
+    <div class="gr-oppgave" id="gr-oppgave"></div>
+    <form class="gr-svarskjema" id="gr-skjema" novalidate>
+      <label for="gr-svar">Svaret ditt</label>
+      <input id="gr-svar" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <p class="gr-forhand" id="gr-forhand" aria-live="polite"></p>
+      <p class="merknad" id="gr-hjelp"></p>
+      <p class="knapperad"><button type="submit" class="knapp">Svar</button> <button type="button" class="knapp lys" id="gr-vet-ikke">Jeg vet ikke</button></p>
+    </form>
+    <p class="merknad gr-avbryt"><button type="button" class="os-lenkeknapp" id="gr-pause">Ta en pause</button>. Svarene dine er lagret, og du kan fortsette senere.</p>
+  </section>
+
+  <section class="gr-del" id="gr-resultat" hidden aria-labelledby="gr-res-tittel">
+    <h1 id="gr-res-tittel">Resultatet ditt</h1>
+    <p class="ingress" id="gr-oppsummering"></p>
+    <ol class="gr-kart" id="gr-kartet"></ol>
+    <div class="gr-misoppfatninger" id="gr-misoppfatninger" hidden></div>
+    <section class="gr-kode" aria-labelledby="gr-kode-tittel">
+      <h2 id="gr-kode-tittel">Del resultatet med læreren</h2>
+      <p>Send koden til læreren din, for eksempel i en chat. Den inneholder bare navnet du skriver og hvor langt du kom i hver del.</p>
+      <div class="gen-felt"><label for="gr-navn">Navnet ditt (valgfritt)</label><input id="gr-navn" type="text" maxlength="30" autocomplete="off"></div>
+      <p class="gr-kodefelt"><code id="gr-kodetekst"></code> <button type="button" class="knapp liten" id="gr-kopier">Kopier koden</button></p>
+      <p class="lenkestatus" id="gr-kopistatus" role="status"></p>
+    </section>
+    <p class="knapperad"><button type="button" class="knapp lys" id="gr-skriv">Skriv ut resultatet</button> <button type="button" class="knapp lys" id="gr-igjen">Ta kartleggingen på nytt</button></p>
+  </section>
+</div>
+
+<div class="noscript-melding kun-uten-js">
+  <p><strong>Kartleggingen trenger JavaScript.</strong> Oppgavene lages i nettleseren, og ingenting sendes til noen tjener.</p>
+</div>
+
+<div class="tekst gen-om">
+<h2>For læreren</h2>
+<ul>
+  <li><strong>Kartleggingen</strong> dekker det 1T bygger mest på: tall og regnerekkefølge, brøk, prosent og forhold, potenser, algebra, likninger, lineære funksjoner, og areal, Pytagoras og formlikhet. Hver del har fire steg, fra omtrent mellomtrinnet til starten av 1T.</li>
+  <li><strong>Tilpasset:</strong> Hver del starter på steg 2. Et riktig svar gir et steg opp, og to feil på samme steg avslutter delen. Eleven får 2–6 oppgaver per del.</li>
+  <li><strong>Typiske feil:</strong> Når et svar passer med en vanlig misoppfatning, for eksempel å legge sammen tellerne og nevnerne, står den i resultatet.</li>
+  <li><strong>Øving:</strong> Fra resultatet går eleven rett til oppgaver på riktig steg, med tilbakemelding, hint, løsning steg for steg og nye oppgaver med nye tall. Oppgavetypene finnes også i <a href="oppgavegenerator.html">oppgavegeneratoren</a> under faget «Grunnlag», så du kan lage arbeidsark og prøver.</li>
+  <li><strong>Personvern:</strong> Svarene lagres bare i elevens nettleser. Resultatkoden inneholder bare navnet eleven skriver og hvor langt eleven kom i hver del.</li>
+</ul>
+</div>
+</div>
+</section>
+  </main>
+  <footer class="bunn">
+    <div class="ramme">
+      <span>© 2026 mattelab.no</span>
+      <span>Ingen innlogging, informasjonskapsler eller sporing. <a href="om.html#personvern">Personvern</a></span>
+      <span><a href="om.html">Om mattelab.no</a></span>
+      <span>Søsterside: <a href="https://fysikklab.no">fysikklab.no</a></span>
+    </div>
+  </footer>
+  <script type="module" src="statisk/js/felles.js"></script>
+<script type="module" src="statisk/js/klar-for-1t.js"></script>
+</body>
+</html>
