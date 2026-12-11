@@ -315,6 +315,45 @@ if (rot) {
       + `<div class="gen-arkkortene">${Object.values(VISNINGER).filter((v) => v.gruppe === g).map(kort).join("")}</div></div>`).join("");
   }
 
+  /**
+   * Skjul kortene for spill som ikke kan lages med oppgavene i settet, selv i den minste størrelsen.
+   * Er det valgte kortet skjult, byttes det til arbeidsark. Gir true når visningen ble byttet.
+   */
+  let sisteMulig = "";
+  function visMulige() {
+    const nokkel = JSON.stringify(oppsett.blokker);
+    if (nokkel === sisteMulig) return false;
+    sisteMulig = nokkel;
+    const skjulte = [];
+    for (const v of Object.values(VISNINGER)) {
+      let ok = true;
+      if (v.mulig && oppsett.blokker.length) { try { ok = v.mulig(oppsett); } catch (e) { ok = false; } }
+      const kort = document.querySelector(`.gen-arkkort:has(input[value="${v.id}"])`);
+      if (kort) kort.hidden = !ok;
+      if (!ok) skjulte.push(v.tittel);
+    }
+    const p = $("gen-skjulte");
+    p.hidden = !skjulte.length;
+    const spill = skjulte.some((t) => [VISNINGER.flervalg.tittel, VISNINGER.finnfeilen.tittel].indexOf(t) < 0);
+    const diagnose = skjulte.length > skjulte.filter((t) => [VISNINGER.flervalg.tittel, VISNINGER.finnfeilen.tittel].indexOf(t) < 0).length;
+    p.textContent = skjulte.length
+      ? `Ikke vist nå: ${liste(skjulte)}. Settet har for få oppgaver som passer.`
+        + (spill ? " Spillene trenger oppgaver uten figur, med kort tekst og korte, ulike svar." : "")
+        + (diagnose ? " Flervalg og «Finn feilen» trenger oppgavetyper med typiske feil." : "")
+        + " Legg til flere oppgavetyper, så kommer de tilbake."
+      : "";
+    if (skjulte.includes(VISNINGER[oppsett.visning].tittel)) {
+      const fra = VISNINGER[oppsett.visning].tittel;
+      oppsett.visning = "arbeidsark";
+      document.querySelector('.gen-arkkort input[value="arbeidsark"]').checked = true;
+      visUtforming();
+      annonser(`${fra} kan ikke lages med disse oppgavene. Arbeidsark er valgt i stedet.`, 50);
+      return true;
+    }
+    return false;
+  }
+  const liste = (l) => (l.length < 2 ? l.join("") : `${l.slice(0, -1).join(", ")} og ${l[l.length - 1]}`);
+
   function visUtforming() {
     const vis = VISNINGER[oppsett.visning];
     $("gen-valgt-navn").textContent = vis.tittel;
@@ -397,13 +436,20 @@ if (rot) {
     if (hefte) visOppgaver(hefte);
     $("gen-status").textContent = tom ? "" : `${hefte.antall} ${hefte.antall === 1 ? "oppgave" : "oppgaver"} fra ${oppsett.blokker.length} ${oppsett.blokker.length === 1 ? "oppgavetype" : "oppgavetyper"}`;
 
+    visMulige();
     const vis = VISNINGER[oppsett.visning];
     const valg = valgFor(vis.id);
     $("gen-ark").innerHTML = vis.vis({ oppsett, valg, lag: (variant) => lagHefte(oppsett, variant) });
     $("gen-ark").classList.toggle("tom", tom);
     const harFasit = !!$("gen-ark").querySelector(".ark-fasit");
-    for (const id of ["gen-skriv-oppg", "gen-skriv-alt", "gen-kopier-elev"]) $(id).disabled = tom;
-    $("gen-skriv-fasit").disabled = tom || !harFasit;
+    // Uten et ark (for få oppgaver i denne størrelsen) blir utskriften blank. Da kan den ikke skrives ut.
+    const harArk = !!$("gen-ark").querySelector(".ark");
+    for (const id of ["gen-skriv-oppg", "gen-skriv-alt"]) $(id).disabled = tom || !harArk;
+    $("gen-kopier-elev").disabled = tom;
+    $("gen-skriv-fasit").disabled = tom || !harArk || !harFasit;
+    const varsel = !tom && $("gen-ark").querySelector(".ark-varsel");
+    $("gen-arkvarsel").hidden = !varsel;
+    $("gen-arkvarsel").textContent = varsel ? varsel.textContent.replace(/\.(?=\S)/g, ". ") : "";
     $("gen-skriv-fasit").textContent = vis.id === "arbeidsark" && valg.fasit === "losning" ? "Skriv ut løsningsforslaget" : "Skriv ut fasiten";
 
     const kode = tilLenke(oppsett);

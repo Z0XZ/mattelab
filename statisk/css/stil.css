@@ -1375,3 +1375,26 @@ body[data-side="polynomdivisjon"] .sim:fullscreen .steg-forklaring { font-size: 
 .veiledning-bilde { margin: 1rem 0 1.5rem; }
 .veiledning-bilde img { display: block; width: 100%; max-width: 720px; height: auto; border: 1px solid var(--rute-sterk); border-radius: 6px; background: #fff; }
 .veiledning-bilde figcaption { margin-top: .4rem; font-size: .875rem; color: var(--dempet); }
+
+/* Verditabellen i «Fire representasjoner»: en vanlig tabell som krymper med kortet */
+.rep-tabell { overflow: visible; }
+.rep-verdier { border-collapse: collapse; margin: 0 auto; font-size: .9rem; max-width: 100%; }
+.rep-verdier th, .rep-verdier td { padding: .2rem .35rem; text-align: center; font-weight: 400; white-space: nowrap; }
+.rep-verdier th { border-right: 1px solid currentColor; }
+.rep-verdier tr:first-child > * { border-bottom: 1px solid currentColor; }
+.rep-rad .rep-verdier { margin: 0; font-size: .85rem; }
+
+/* Kort som ikke kan lages med settet, er skjult. Melding når arket ikke kan lages i valgt størrelse. */
+.gen-arkkort[hidden] { display: none; }
+.gen-skjulte { margin: .6rem 0 0; }
+.gen-arkvarsel { margin: .5rem 0; padding: .5rem .75rem; font-size: .9375rem; background: var(--flate); border-left: 3px solid var(--m2); border-radius: 4px; }
+
+/* Utskrift: alltid lyse farger, også når siden er i mørk modus. Ellers får arket en mørk kant. */
+@media print {
+  :root, :root[data-tema="mork"], :root:not([data-tema="lys"]) {
+    --papir: #fff; --flate: #fff; --blekk: #16213a; --dempet: #566077; --rute: #e3dfd2; --rute-sterk: #cfc9b8;
+    --m1: #2f4ab0; --m2: #99266d; --knapp-tekst: #fffdf8; --merke: #ffe58a; --merke-tekst: #16213a;
+    color-scheme: light;
+  }
+  html, body { background: #fff !important; color: #16213a; }
+}

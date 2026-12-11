@@ -632,4 +632,16 @@ const start = {
 tarsia.gruppe = "spill";
 loop.gruppe = "spill";
 
+/** Standardvalgene til en visning, med noen valg overstyrt. */
+export const standardValg = (v, over = {}) => ({ ...Object.fromEntries(v.innstillinger.map((d) => [d.id, d.standard])), ...over });
+
+// mulig(oppsett): kan spillet lages med den minste størrelsen? Hvis ikke, viser generatoren ikke kortet.
+// Spillene trenger oppgaver uten figur, med kort tekst og ulike, korte svar.
+tarsia.mulig = (o) => !lagTarsia(o, standardValg(tarsia, { storrelse: 2, villspor: false })).mangler;
+loop.mulig = (o) => !lagLoop(o, standardValg(loop, { kort: 8 })).mangler;
+domino.mulig = (o) => !lagDomino(o, standardValg(domino, { oppgaver: 8 })).mangler;
+memory.mulig = (o) => !lagMemory(o, standardValg(memory, { par: 6 })).mangler;
+bingo.mulig = (o) => lagBingo(o, standardValg(bingo, { storrelse: 3 })).brett.length > 0;
+skattejakt.mulig = (o) => !lagSkattejakt(o, standardValg(skattejakt, { poster: 6 })).mangler;
+
 export { tarsia, loop, domino, memory, bingo, skattejakt, start, varsel, tom, stortSvar };

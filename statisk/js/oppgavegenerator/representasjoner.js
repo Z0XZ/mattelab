@@ -99,13 +99,16 @@ export function lagRepresentasjoner(oppsett, valg) {
 
 const NAVN = { graf: "Graf", uttrykk: "Uttrykk", tabell: "Verditabell", beskrivelse: "Beskrivelse" };
 
-const tabellTex = (f) => `$\\begin{array}{c|${"c".repeat(f.xs.length)}} x & ${f.xs.join(" & ")} \\\\ \\hline f(x) & ${f.xs.map((x) => tt(f.f(x))).join(" & ")} \\end{array}$`;
+/** Verditabellen som en vanlig tabell. Den krymper med kortet, så den passer på papir uten rullefelt. */
+const tabellHtml = (f) => `<table class="rep-verdier"><tbody>`
+  + `<tr><th scope="row">${tilHtml("$x$")}</th>${f.xs.map((x) => `<td>${tilHtml(`$${tt(x)}$`)}</td>`).join("")}</tr>`
+  + `<tr><th scope="row">${tilHtml("$f(x)$")}</th>${f.xs.map((x) => `<td>${tilHtml(`$${tt(f.f(x))}$`)}</td>`).join("")}</tr></tbody></table>`;
 const graf = (f) => tegnFigur({ type: "graf", vindu: f.vindu, kurver: [{ f: f.f }], beskrivelse: f.figurtekst });
 
 function innhold(type, f) {
   if (type === "graf") return `<figure class="rep-figur">${graf(f)}</figure>`;
   if (type === "uttrykk") return `<p class="rep-uttrykk">${tilHtml(`$${f.uttrykk}$`)}</p>`;
-  if (type === "tabell") return `<div class="rep-tabell">${tilHtml(tabellTex(f))}</div>`;
+  if (type === "tabell") return `<div class="rep-tabell">${tabellHtml(f)}</div>`;
   return `<p class="rep-beskrivelse">${tilHtml(f.beskrivelse)}</p>`;
 }
 
@@ -132,7 +135,7 @@ const representasjoner = {
       + `<p class="ark-ingress">${oppsett.ingress ? tilHtml(oppsett.ingress) + " " : ""}Klipp ut kortene. Sorter dem i grupper med fire kort som viser den samme funksjonen: en graf, et uttrykk, en verditabell og en beskrivelse.${valg.tomme ? " Noen kort er tomme. Lag dem selv." : ""}</p></header>`
       + `<ol class="rep-kortene">${html}</ol></article>`;
     if (valg.fasit) {
-      const rader = funksjoner.map((f) => `<li class="rep-rad"><span class="ark-nr">${f.nr}</span><div class="rep-rad-figur">${graf(f)}</div><div>${tilHtml(`$${f.uttrykk}$`)}</div><div class="rep-tabell">${tilHtml(tabellTex(f))}</div><div>${tilHtml(f.beskrivelse)}</div></li>`).join("");
+      const rader = funksjoner.map((f) => `<li class="rep-rad"><span class="ark-nr">${f.nr}</span><div class="rep-rad-figur">${graf(f)}</div><div>${tilHtml(`$${f.uttrykk}$`)}</div><div class="rep-tabell">${tabellHtml(f)}</div><div>${tilHtml(f.beskrivelse)}</div></li>`).join("");
       ut += `<article class="ark ark-fasit"><header class="ark-hode"><h2 class="ark-tittel">Fasit: ${tittel}</h2><p class="ark-ingress">Hver rad er én gruppe: graf, uttrykk, verditabell og beskrivelse.</p></header><ol class="rep-fasit">${rader}</ol></article>`;
     }
     return ut;

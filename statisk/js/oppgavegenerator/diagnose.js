@@ -173,3 +173,7 @@ const finnFeilen = {
 };
 
 export { flervalg, finnFeilen };
+
+// Flervalg og finn feilen trenger minst én oppgave med typiske feil
+flervalg.mulig = (o) => lagFlervalg(o, { alternativer: 4 }).oppgaver.length > 0;
+finnFeilen.mulig = (o) => lagFinnFeilen(o).oppgaver.length > 0;

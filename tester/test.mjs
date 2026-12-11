@@ -2385,6 +2385,45 @@ console.log("\n16. Oppgavegeneratoren: oppgavetyper, fasit, lenker og utskrift")
   await s3.goto(BASE + "oppgavegenerator.html?type=tangentlikning", { waitUntil: "networkidle" });
   sjekk(await s3.locator(".gen-blokk").count() === 1 && !s3.url().includes("type="), "oppgavegenerator: ?type= legger til oppgavetypen");
   await k3.close();
+  // Spill som ikke kan lages med settet, vises ikke i steg 3
+  {
+    const { side: sp, kontekst: ksp, problemer: psp } = await nySide();
+    await sp.goto(BASE + "oppgavegenerator.html", { waitUntil: "networkidle" });
+    if (await sp.locator(".gen-blokk").count()) { sp.once("dialog", (d) => d.accept()); await sp.click("#gen-tom"); }
+    await sp.check('[data-type="funksjonsgraf"]');
+    await sp.check('[data-type="vektorfigurer"]');
+    await sp.waitForTimeout(300);
+    const skjult = async (id) => sp.locator(`.gen-arkkort:has(input[value="${id}"])`).isHidden();
+    sjekk(await skjult("tarsia") && await skjult("domino") && await skjult("loop") && await skjult("memory") && !(await skjult("arbeidsark")) && (await sp.textContent("#gen-skjulte")).includes("Tarsia"), "spill: med bare figuroppgaver er tarsia, domino, loop og memory skjult, og meldingen sier hvorfor", await sp.textContent("#gen-skjulte"));
+    sjekk(!(await sp.textContent("#gen-skjulte")).includes("Flervalg og"), "spill: meldingen nevner bare det som faktisk er skjult");
+    await sp.check('[data-type="kvadratsetningene"]');
+    await sp.check('[data-type="potensregler"]');
+    await sp.check('[data-type="lineaere-likninger"]');
+    await sp.waitForTimeout(300);
+    sjekk(!(await skjult("tarsia")) && !(await skjult("domino")) && await sp.isHidden("#gen-skjulte"), "spill: med nok oppgaver som passer, kommer kortene tilbake");
+    await velgArk(sp, "Tarsia");
+    await sp.waitForTimeout(200);
+    // Fjern typene som passer, mens tarsia er valgt: generatoren bytter til arbeidsark
+    for (const t of ["kvadratsetningene", "potensregler", "lineaere-likninger"]) await sp.uncheck(`[data-type="${t}"]`);
+    await sp.waitForTimeout(300);
+    sjekk(await sp.locator('.gen-arkkort input[value="arbeidsark"]').isChecked() && (await sp.textContent("#gen-valgt-navn")) === "Arbeidsark", "spill: når det valgte spillet ikke kan lages lenger, velges arbeidsark");
+    // Fire representasjoner: verditabellen er en vanlig tabell som får plass på kortet, også på papir
+    await velgArk(sp, "Fire representasjoner");
+    await sp.waitForTimeout(300);
+    await sp.locator('#gen-visning-valg select').first().selectOption({ label: "Blandet" });
+    await sp.emulateMedia({ media: "print" });
+    await sp.setViewportSize({ width: 760, height: 1000 });
+    await sp.waitForTimeout(300);
+    const tab = await sp.$$eval(".ark:not(.ark-fasit) .rep-kort .rep-verdier", (l) => l.map((t) => ({ ut: t.getBoundingClientRect().width - t.closest(".rep-kort").clientWidth, rull: getComputedStyle(t.parentElement).overflowX })));
+    sjekk(tab.length > 0 && tab.every((t) => t.ut <= 0 && t.rull === "visible"), `representasjoner: ${tab.length} verditabeller får plass på kortet ved utskrift, uten rullefelt`, JSON.stringify(tab.filter((t) => t.ut > 0)));
+    // Utskrift i mørk modus: lyse farger, ingen mørk bakgrunn rundt arket
+    await sp.emulateMedia({ media: "print", colorScheme: "dark" });
+    await sp.evaluate(() => { document.documentElement.dataset.tema = "mork"; });
+    const bak = await sp.evaluate(() => [getComputedStyle(document.documentElement).backgroundColor, getComputedStyle(document.body).backgroundColor]);
+    sjekk(bak.every((c) => c === "rgb(255, 255, 255)" || c === "rgba(0, 0, 0, 0)") && bak.includes("rgb(255, 255, 255)"), "utskrift i mørk modus: siden er hvit, så arket ikke får mørk kant", bak.join(" | "));
+    sjekk(psp.length === 0, "spill: ingen JS-feil", psp.join(" | "));
+    await ksp.close();
+  }
   // Veiledningen: alle skjermbildene lastes, har alt-tekst og passer på mobil
   for (const bredde of [1280, 360]) {
     const { side: v, kontekst: kv, problemer: pv } = await nySide({ viewport: { width: bredde, height: 800 } });
