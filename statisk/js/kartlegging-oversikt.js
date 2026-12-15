@@ -1,7 +1,8 @@
 // mattelab.no – klasseoversikten for kartleggingen i 1T (kartlegging-oversikt.html?h=…).
 // Åpnes fra oppgavegeneratoren med det samme settet som elevene fikk. Leser MLT1-kodene fra elevene (lop/kode1t.js)
 // og viser en tabell med elever og emner, typiske feil som går igjen, og grupper per emne med lenker til
-// arbeidsark (generatoren med typen på riktig nivå) og øving (kartlegging.html med ?ov=). Kodene lagres bare i lærerens nettleser.
+// arbeidsark (generatoren med typen på riktig nivå) og øving (kartlegging.html med ?ov=). Under «Hver elev» står fremgangen
+// til hver elev som figur, med navnefelt og utskrift (lop/rapport.js). Kodene lagres bare i lærerens nettleser.
 
 import { lagre, hent } from "./felles.js";
 import { tilHtml } from "./oppgavegenerator/tekst.js";
@@ -10,8 +11,9 @@ import { VISNINGER } from "./oppgavegenerator/visninger.js";
 import { settNokkel } from "./oppgavegenerator/elevoppgaver.js";
 import { emnerFra } from "./lop/emner.js";
 import { NIVAER_1T } from "./lop/nivaer1t.js";
-import { antallSteg, lagOrdbok } from "./lop/motor.js";
-import { lesKode } from "./lop/kode1t.js";
+import { antallSteg, lagOrdbok, anbefalt, ferdig } from "./lop/motor.js";
+import { lesKode, fraKode, sluttsjekk } from "./lop/kode1t.js";
+import { rapportHtml, navnHtml, medNavn, kobleTil } from "./lop/rapport.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -39,17 +41,49 @@ async function start() {
   };
   const visTall = (v, m) => (v > m ? "Ferdig" : String(v));
 
-  function vis() {
-    const alle = [...String($("ko-koder").value).matchAll(/MLT1:[^\s]+/g)].map((m) => lesKode(m[0])).filter(Boolean);
+  const SLUTT = sluttsjekk(emner);
+  const rekke = emner.map((_, i) => i);
+
+  /** Kodene fra denne kartleggingen, gruppert per elev og sortert etter dato. */
+  function lesAlle(tekst) {
+    const alle = [...String(tekst).matchAll(/MLT1:[^\s]+/g)].map((m) => lesKode(m[0])).filter(Boolean);
     const her_ = alle.filter((k) => k.sett === sett && k.naa.length === emner.length);
-    const andre = alle.length - her_.length;
-    // Siste kode per elev
     const elever = new Map();
     for (const k of her_.sort((a, b) => a.sortering.localeCompare(b.sortering))) {
       const n = k.navn || "Uten navn";
       if (!elever.has(n)) elever.set(n, []);
       if (!elever.get(n).some((x) => x.kode === k.kode)) elever.get(n).push(k);
     }
+    return { alle, andre: alle.length - her_.length, elever };
+  }
+
+  function gaNavn(gammelt, nytt) {
+    const liste = lesAlle($("ko-koder").value).elever.get(gammelt) || [];
+    const { tekst, navn } = medNavn($("ko-koder").value, liste.map((k) => k.kode), nytt);
+    $("ko-koder").value = tekst;
+    lagre(lagring, tekst);
+    vis();
+    return navn;
+  }
+
+  /** Fremgangen til én elev, lukket til læreren åpner den. */
+  function elevHtml(navn, liste) {
+    const k = liste[liste.length - 1], f = fraKode(k.kode, sett, emner.length);
+    const viktig = [], g = { ...f, kartlagt: [...f.kartlagt], naa: [...f.naa] };
+    for (let n = 0; n < 3; n++) { const a = anbefalt(g, rekke, emner); if (!a) break; viktig.push(a); g.naa[a.i] = antallSteg(emner[a.i]) + 1; }
+    const sum = k.naa.reduce((s, v, i) => s + Math.min(antallSteg(emner[i]), v), 0), total = emner.reduce((s, e) => s + antallSteg(e), 0);
+    return `<details class="kl-elev ko-elev" data-navn="${esc(navn)}"><summary><span class="ko-elev-navn">${esc(navn)}</span> <span class="merknad">${sum} av ${total} nivåer${liste.length > 1 ? `, ${liste.length} koder` : ""}</span></summary>`
+      + navnHtml(navn)
+      + rapportHtml({ navn, liste, deler: emner, maks: (i) => antallSteg(emner[i]), ferdig: (i) => ferdig(f, i, antallSteg(emner[i])), viktig,
+        ord: { steg: ["nivå", "nivåer"], del: ["emne", "emner"] }, merke: `Kartlegging i 1T${oppsett.tittel && oppsett.tittel !== "Oppgaver" ? `: ${oppsett.tittel}` : ""}`,
+        forklaring: "Hvert emne har ett til tre nivåer. Nivå 1 er det enkleste.",
+        test: k.test != null ? { riktige: k.test, antall: SLUTT.oppgaver.length, krav: SLUTT.krav, navn: "sluttsjekken" } : null,
+        fot: "Eleven øver videre med lenken fra læreren, med forklaringer, hint og oppgaver på sitt nivå. Fremgangen lagres i elevens egen nettleser." })
+      + `</details>`;
+  }
+
+  function vis() {
+    const { alle, andre, elever } = lesAlle($("ko-koder").value);
     $("ko-melding").textContent = alle.length ? `${elever.size} ${elever.size === 1 ? "elev" : "elever"}.${andre ? ` ${andre} ${andre === 1 ? "kode er" : "koder er"} fra en annen kartlegging og er ikke med.` : ""}` : "";
     if (!elever.size) { $("ko-resultat").innerHTML = ""; return; }
     const rader = [...elever.entries()].map(([navn, l]) => ({ navn, k: l[l.length - 1], forste: l[0] }));
@@ -81,12 +115,15 @@ async function start() {
       return `<section class="kp-gruppe"><h3>${esc(e.tittel)}</h3><p class="merknad">${ferdige} av ${rader.length} er på øverste nivå.</p>${linjer ? `<ul>${linjer}</ul>` : ""}</section>`;
     }).join("");
 
-    $("ko-resultat").innerHTML = `<h2>Elevene</h2>${tabell}${feilHtml}<h2>Grupper per emne</h2><div class="kp-grupper">${grupper}</div>`;
+    const hver = [...elever.entries()].map(([navn, l]) => elevHtml(navn, l)).join("");
+    $("ko-resultat").innerHTML = `<h2>Elevene</h2>${tabell}${feilHtml}<h2>Grupper per emne</h2><div class="kp-grupper">${grupper}</div>`
+      + `<h2>Hver elev</h2><p class="merknad">Åpne en elev for å se fremgangen som figur, gi koden et navn, eller skrive ut fremgangen til eleven, foresatte eller kontaktlæreren.</p><div class="ko-elever">${hver}</div>`;
   }
 
   $("ko-koder").value = hent(lagring, "") || "";
   $("ko-koder").addEventListener("input", () => { lagre(lagring, $("ko-koder").value); vis(); });
   $("ko-tom").addEventListener("click", () => { $("ko-koder").value = ""; lagre(lagring, ""); vis(); });
+  kobleTil($("ko-resultat"), { gaNavn, melding: (t) => { $("ko-melding").textContent = t; } });
   $("ko-resultat").addEventListener("click", async (e) => {
     const a = e.target.closest("[data-kopier]");
     if (!a || e.metaKey || e.ctrlKey) return;

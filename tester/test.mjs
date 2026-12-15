@@ -2965,7 +2965,8 @@ console.log("\n20. Klar for 1T: kartlegging, din vei, øving, sjekkpunkt, test o
   await g.waitForTimeout(300);
   sjekk((await g.textContent("#kl-melding")).startsWith("3 koder fra 2 elever") && await g.locator(".kl-elev").count() === 2, "lærersiden: finner kodene i en chat og grupperer dem per elev", await g.textContent("#kl-melding"));
   const kari = g.locator(".kl-elev", { hasText: "Kari" });
-  sjekk((await kari.textContent()).includes("Utvikling: 15.12.2026: 14 av 32 steg → 15.12.2026: 16 av 32 steg") && (await kari.locator(".kl-viktigst").textContent()).includes("Algebra, steg 3"), "lærersiden: viser utviklingen og hva som er viktigst nå");
+  sjekk(JSON.stringify(await kari.locator(".kl-tid .kl-verdi").allTextContents()) === '["14 av 32","16 av 32"]' && (await kari.locator(".kl-viktigst").textContent()).includes("Algebra, steg 3"), "lærersiden: viser utviklingen og hva som er viktigst nå");
+  sjekk(await kari.locator(".kl-graf li").count() === 8 && await kari.locator(".kl-graf .kl-r-start").count() === 14 && await kari.locator(".kl-graf .kl-r-ny").count() === 2 && (await kari.locator(".kl-ros").textContent()).includes("Kari har mestret 2 nye steg"), "lærersiden: figuren viser stegene fra kartleggingen og de nye stegene i hver del");
   const ola = g.locator(".kl-elev", { hasText: "Ola Nordmann" });
   sjekk(await ola.locator(".kl-feil li").count() > 0, "lærersiden: de typiske feilene står i klartekst");
   const arbeidsark = await kari.locator('a:text-is("Arbeidsark")').first().getAttribute("href");
@@ -2973,6 +2974,25 @@ console.log("\n20. Klar for 1T: kartlegging, din vei, øving, sjekkpunkt, test o
   e.on("pageerror", (x) => pg.push("arbeidsark: " + x.message));
   await e.goto(new URL(arbeidsark, BASE + "klar-for-1t-laerer.html").href, { waitUntil: "networkidle" });
   sjekk(await e.locator(".gen-blokk").count() === 1 && (await e.inputValue("#gen-tittel")).includes("steg"), "lærersiden: «Arbeidsark» åpner generatoren med oppgavetypen på riktig steg");
+  // Navn på en kode uten navn, og koder som slås sammen
+  await g.fill("#kl-koder", `MLG1:20261215:43111121:00020020\nNy: ${kode.replace(/:Kari$/, "")}\n${kode.replace(/:Kari$/, ":Per")}`);
+  await g.waitForTimeout(200);
+  sjekk(JSON.stringify(await g.$$eval(".kl-elev > h2", (l) => l.map((x) => x.textContent))) === '["Uten navn","Per"]', "lærersiden: koder uten navn vises sammen som «Uten navn»");
+  await g.locator('.kl-elev[data-navn="Uten navn"] .kl-navn input').fill("Per");
+  await g.locator('.kl-elev[data-navn="Uten navn"] .kl-navn button[type=submit]').click();
+  await g.waitForTimeout(200);
+  const nyeKoder = await g.inputValue("#kl-koder");
+  sjekk(JSON.stringify(await g.$$eval(".kl-elev > h2", (l) => l.map((x) => x.textContent))) === '["Per"]' && nyeKoder.startsWith("MLG1:20261215:43111121:00020020:Per\nNy: MLG2:") && (await g.textContent("#kl-melding")) === "Kodene har nå navnet Per.", "lærersiden: navnet legges inn i kodene, og eleven slås sammen med koden som hadde navnet", nyeKoder);
+  await g.reload({ waitUntil: "networkidle" });
+  sjekk(await g.locator(".kl-elev").count() === 1 && await g.locator(".kl-tid li").count() === 2, "lærersiden: navnet huskes etter ny innlasting");
+  // Utskrift av fremgangen
+  await g.evaluate(() => { window.print = () => { window.utskrift = document.body.classList.contains("kl-skriver") && !!document.querySelector(".kl-elev.kl-valgt"); }; });
+  await g.click(".kl-elev [data-skriv]");
+  sjekk(await g.evaluate(() => window.utskrift === true), "lærersiden: «Skriv ut fremgangen» velger eleven før utskrift");
+  await g.evaluate(() => { document.body.classList.add("kl-skriver"); document.querySelector(".kl-elev").classList.add("kl-valgt"); });
+  await g.emulateMedia({ media: "print" });
+  sjekk(await g.isVisible(".kl-rapport-hode") && await g.isVisible(".kl-graf") && await g.isHidden(".kl-tabell") && await g.isHidden("#kl-koder") && await g.isHidden(".gen-om") && (await g.textContent(".kl-rapport-hode h2")) === "Fremgang for Per", "lærersiden: utskriften viser bare fremgangen, uten kodene, tabellen og lenkene");
+  await g.emulateMedia({ media: "screen" });
   sjekk(pg.length === 0, "klar for 1T: ingen JS-feil", pg.join(" | "));
   await kg.close();
 }
@@ -3066,6 +3086,22 @@ console.log("\n21. Kartlegging i 1T: generatoren, elevene og klasseoversikten");
   await k.waitForTimeout(300);
   sjekk((await k.textContent("#ko-melding")).startsWith("2 elever. 1 kode er fra en annen kartlegging") && await k.locator(".kp-tabell tbody tr").count() === 2, "klasseoversikt: viser elevene i denne kartleggingen, og holder andre koder utenfor");
   sjekk(await k.locator(".kl-feil li").count() >= 1 && await k.locator(".kp-gruppe").count() === 8, "klasseoversikt: typiske feil som går igjen, og grupper per emne");
+  // Hver elev: fremgangen som figur, navn og utskrift
+  sjekk(await k.locator(".ko-elev").count() === 2 && await k.locator('.ko-elev[data-navn="Kari"] .kl-graf li').count() === 8 && await k.locator('.ko-elev[data-navn="Kari"] .kl-ferdig').count() === 8, "klasseoversikt: «Hver elev» har fremgangen som figur med en rad per emne");
+  await k.fill("#ko-koder", `${kodeK}\nFra Ola: ${kodeO}\n${kodeO.replace(/:Ola$/, "")}`);
+  await k.waitForTimeout(300);
+  sjekk(JSON.stringify(await k.$$eval(".ko-elev", (l) => l.map((x) => x.dataset.navn))) === '["Kari","Ola","Uten navn"]', "klasseoversikt: en kode uten navn står for seg som «Uten navn»");
+  await k.click('.ko-elev[data-navn="Uten navn"] > summary');
+  await k.locator('.ko-elev[data-navn="Uten navn"] .kl-navn input').fill("Ola");
+  await k.locator('.ko-elev[data-navn="Uten navn"] .kl-navn button[type=submit]').click();
+  await k.waitForTimeout(300);
+  sjekk(JSON.stringify(await k.$$eval(".ko-elev", (l) => l.map((x) => x.dataset.navn))) === '["Kari","Ola"]' && (await k.inputValue("#ko-koder")).split("\n")[2] === kodeO, "klasseoversikt: navnet legges inn i koden, og eleven slås sammen", await k.inputValue("#ko-koder"));
+  await k.evaluate(() => { window.print = () => {}; });
+  await k.emulateMedia({ media: "print" });
+  await k.click('.ko-elev[data-navn="Kari"] > summary');
+  await k.click('.ko-elev[data-navn="Kari"] [data-skriv]');
+  sjekk(await k.isHidden(".kp-tabell") && await k.isHidden('.ko-elev[data-navn="Ola"]') && await k.isVisible('.ko-elev[data-navn="Kari"] .kl-graf') && (await k.textContent('.ko-elev[data-navn="Kari"] .kl-rapport-hode h2')) === "Fremgang for Kari", "klasseoversikt: utskriften viser bare fremgangen til eleven");
+  await k.emulateMedia({ media: "screen" });
   const ark = await k.locator('.kp-gruppe a:text-is("Arbeidsark")').first().getAttribute("href");
   await k.goto(new URL(ark, BASE + "kartlegging-oversikt.html").href, { waitUntil: "networkidle" });
   sjekk(await k.locator(".gen-blokk").count() === 1 && (await k.inputValue("#gen-tittel")).includes("nivå 1"), "klasseoversikt: «Arbeidsark» åpner generatoren med emnet på riktig nivå");

@@ -1707,6 +1707,56 @@ body[data-side="polynomdivisjon"] .sim:fullscreen .steg-forklaring { font-size: 
 .kl-lenker { white-space: nowrap; }
 .kl-feil h3 { font-size: 1.05rem; margin: 1rem 0 .3rem; }
 .kl-feil ul { margin: 0; padding-left: 1.2rem; display: grid; gap: .3rem; }
+/* Klar for 1T: navn og fremgangen som figur, også for utskrift */
+.kl-navn { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; margin: .3rem 0 .8rem; }
+.kl-navn label { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; font-weight: 600; }
+.kl-navn input { width: 12rem; max-width: 100%; padding: .3rem .5rem; font: inherit; font-weight: 400; color: var(--blekk); background: var(--papir); border: 1.5px solid var(--rute-sterk); border-radius: 4px; }
+.kl-navn .merknad { flex-basis: 100%; font-size: .8125rem; }
+.kl-rapport { margin: .5rem 0 1rem; padding: .9rem 1rem; background: var(--papir); border: 1px solid var(--rute); border-radius: 6px; }
+.kl-ros { margin: 0 0 .6rem; font-weight: 600; color: var(--m3); }
+.kl-tall-rad { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin: 0 0 .6rem; }
+.kl-tall-rad p { margin: 0; line-height: 1.25; }
+.kl-tall-rad strong { font-family: var(--serif); font-size: 1.6rem; }
+.kl-tall-rad span { display: block; font-size: .8125rem; color: var(--dempet); }
+.kl-forklaring { font-size: .8125rem; color: var(--dempet); margin: 0 0 .5rem; }
+.kl-forklaring .kl-rute { display: inline-block; width: .9rem; height: .9rem; vertical-align: -.15rem; margin-left: .3rem; }
+.kl-graf, .kl-tid ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+.kl-graf li, .kl-tid li { display: grid; grid-template-columns: minmax(0, 11rem) minmax(7rem, 1fr) 5.5rem; align-items: center; gap: .6rem; }
+.kl-del, .kl-dato { font-size: .9375rem; }
+.kl-ruter { display: grid; grid-template-columns: repeat(var(--m, 4), 1fr); gap: 2px; width: calc((100% + 2px) * var(--m, 4) / var(--n, 4) - 2px); }
+.kl-rute { height: 1.1rem; border: 1.5px solid var(--rute-sterk); border-radius: 3px; background: var(--flate); }
+.kl-r-start { background: var(--m1); border-color: var(--m1); }
+.kl-r-ny { border-color: var(--m3); background: repeating-linear-gradient(45deg, var(--m3) 0 3px, transparent 3px 6px), var(--flate); }
+.kl-ferdig .kl-ruter { outline: 2px solid var(--m3); outline-offset: 2px; border-radius: 3px; }
+.kl-verdi { font-size: .875rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kl-rapport-fot { margin: 1.2rem 0 0; font-size: .8125rem; color: var(--dempet); }
+.kl-ferdig .kl-verdi { color: var(--m3); font-weight: 600; }
+.kl-tid h4, .kl-maal h4 { margin: 1rem 0 .4rem; font-size: 1rem; }
+.kl-total { display: block; height: .8rem; background: var(--flate); border: 1px solid var(--rute-sterk); border-radius: 3px; overflow: hidden; }
+.kl-total span { display: block; height: 100%; background: var(--m3); }
+.kl-maal ol { margin: 0; padding-left: 1.3rem; }
+p.kl-maal { margin: 1rem 0 0; }
+.kl-kun-utskrift { display: none; }
+.ko-elever { display: grid; gap: .5rem; }
+.ko-elev.kl-elev { margin: 0; padding: 0; }
+.ko-elev > summary { padding: .6rem 1rem; cursor: pointer; }
+.ko-elev[open] > summary { border-bottom: 1px solid var(--rute); }
+.ko-elev > :not(summary) { margin-left: 1rem; margin-right: 1rem; }
+.ko-elev-navn { font-weight: 600; }
+@media (max-width: 480px) {
+  .kl-graf li, .kl-tid li { grid-template-columns: minmax(0, 1fr) auto; }
+  .kl-graf .kl-ruter, .kl-tid .kl-total { grid-column: 1 / -1; grid-row: 2; }
+}
+@media print {
+  body.kl-skriver #innhold :not(.kl-sti, .kl-valgt, .kl-valgt *), body.kl-skriver .kl-skjerm, body.kl-skriver .kl-valgt > h2, body.kl-skriver .kl-valgt > summary { display: none !important; }
+  body.kl-skriver .kl-elev { margin: 0; padding: 0; border: 0; background: none; }
+  body.kl-skriver .kl-rapport { border: 0; padding: 0; background: none; }
+  body.kl-skriver .kl-kun-utskrift { display: block; }
+  .kl-rapport-hode h2 { margin: .2rem 0; font-size: 1.8rem; }
+  .kl-rapport-merke { margin: 0; font-size: .8125rem; color: var(--dempet); }
+  .kl-rapport, .kl-rute, .kl-total span { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .kl-graf li { break-inside: avoid; }
+}
 
 /* Kartleggingen i 1T: planen i generatoren, figurer i oppgavene og klasseoversikten */
 .kp-emner { margin: .5rem 0 0; padding: 0; list-style: none; display: grid; gap: .9rem; }
