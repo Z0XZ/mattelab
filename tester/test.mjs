@@ -321,12 +321,12 @@ console.log("\n5. Mørk modus");
 }
 
 // ---------------------------------------------------------------- 5b. temasidene og menyen
-console.log("\n5b. Tema, «Lag til timen» og menyen");
+console.log("\n5b. Tema, «Til læreren» og menyen");
 {
   const { side, kontekst, problemer } = await nySide();
   const temaer = JSON.parse(fs.readFileSync(path.join(ROT, "data", "temaer.json"), "utf8")).temaer;
   await side.goto(BASE + "tema/index.html", { waitUntil: "networkidle" });
-  sjekk(JSON.stringify(await side.$$eval(".meny a", (l) => l.map((a) => a.textContent.trim()))) === '["Tema","Lag til timen","Opplegg"]', "menyen: Tema, Lag til timen og Opplegg");
+  sjekk(JSON.stringify(await side.$$eval(".meny a", (l) => l.map((a) => a.textContent.trim()))) === '["Tema","Til læreren","Opplegg"]', "menyen: Tema, Til læreren og Opplegg");
   sjekk(await side.locator(".tema-kort").count() === temaer.length && await side.locator(".tema-omrade").count() === 3, `tema: oversikten har alle ${temaer.length} temaene i tre områder`);
   sjekk(await side.locator('.bunn a[href$="om.html"]').count() === 1 && await side.locator('.bunn a[href$="om.html#personvern"]').count() === 1, "bunnteksten lenker til «Om» og personvern");
   await side.selectOption("#fagvalg", "R1"); await side.waitForTimeout(150);
@@ -346,9 +346,12 @@ console.log("\n5b. Tema, «Lag til timen» og menyen");
   sjekk((await side.getAttribute(".tema-lag a.knapp >> nth=0", "href")).endsWith("oppgavegenerator.html?tema=funksjoner") && (await side.getAttribute(".tema-lag a.knapp >> nth=1", "href")).endsWith("aktivitet.html?tema=funksjoner"), "temaside: knappene lager arbeidsark og aktivitet om temaet");
   await side.goto(BASE + "utforskere/potenser.html", { waitUntil: "networkidle" });
   sjekk((await side.textContent(".brodsmuler")).trim() === "Tema / Potenser · 1T" && (await side.getAttribute(".brodsmuler a >> nth=1", "href")).endsWith("tema/potenser.html") && (await side.textContent('.meny [aria-current="page"]')) === "Tema", "brødsmuler: en utforsker lenker til temasiden sin, og «Tema» er valgt i menyen");
-  await side.goto(BASE + "laerer.html?fag=1T", { waitUntil: "networkidle" });
-  sjekk(new URL(side.url()).pathname.endsWith("lag.html") && side.url().includes("fag=1T"), "den gamle lærersiden sender videre til «Lag til timen»");
-  sjekk(await side.locator('.lag-hoved a[href$="oppgavegenerator.html"]').count() === 1 && await side.locator('.lag-hoved a[href$="aktivitet.html"]').count() === 1 && await side.locator('.lag-hoved a[href$="sprint.html"]').count() === 1, "Lag til timen: arbeidsark og prøver, aktivitet og sprint øverst");
+  await side.goto(BASE + "lag.html?fag=1T#kartlegg", { waitUntil: "networkidle" });
+  sjekk(new URL(side.url()).pathname.endsWith("laerer.html") && side.url().includes("fag=1T") && side.url().endsWith("#kartlegg"), "den gamle «Lag til timen» sender videre til «Til læreren»");
+  sjekk((await side.textContent('.meny [aria-current="page"]')) === "Til læreren" && await side.locator('.lag-hoved a[href$="oppgavegenerator.html"]').count() === 1 && await side.locator('.lag-hoved a[href$="aktivitet.html"]').count() === 1 && await side.locator('#i-timen a[href$="sprint.html"]').count() === 1 && await side.locator('#i-timen a[href$="klassekamp.html"]').count() === 1, "Til læreren: valgt i menyen, med klassekamp og sprint i timen og generatoren og aktiviteter under «Lag eget materiell»");
+  const snarveier = await side.$$eval(".laerer-snarveier a", (l) => l.map((a) => a.getAttribute("href")));
+  sjekk(snarveier.length === 6 && (await Promise.all(snarveier.map((h) => side.locator(h).count()))).every((n) => n === 1), "Til læreren: snarveiene øverst går til hver sin del av siden");
+  sjekk(await side.locator('#kartlegg a[href*="visning=kartlegging"]').count() === 1 && await side.locator('#kartlegg a[href$="klar-for-1t-laerer.html"]').count() === 1, "Til læreren: kartleggingen i 1T og Klar for 1T står under «Kartlegg og følg opp»");
   await side.goto(BASE + "oppgavegenerator.html?tema=algebra", { waitUntil: "networkidle" });
   const blokker = await side.$$eval(".gen-blokk-tema", (l) => l.map((x) => x.textContent));
   sjekk(blokker.length >= 3 && (await side.inputValue("#gen-tittel")) === "Algebra" && !side.url().includes("tema="), `generator: ?tema=algebra gir et nytt sett med ${blokker.length} oppgavetyper og tittelen «Algebra»`);
@@ -365,7 +368,7 @@ console.log("\n5b. Tema, «Lag til timen» og menyen");
   sjekk(typer.length >= 3 && await side.evaluate((l) => l.every((t) => window.mattelabAktivitet.passer("tarsia", t)), typer), `aktivitet: ?tema=algebra gir en aktivitet med ${typer.length} typer som passer`);
   // Forsiden: fire valg og fagkort som leder til temaene
   await side.goto(BASE + "index.html", { waitUntil: "networkidle" });
-  sjekk(JSON.stringify(await side.$$eval(".forside-valg a", (l) => l.map((a) => a.getAttribute("href").replace(/^(\.\.\/)*/, "")))) === '["tema/index.html","lag.html","sprint.html","opplegg/index.html"]', "forsiden: «Hva vil du gjøre i dag?» har fire valg");
+  sjekk(JSON.stringify(await side.$$eval(".forside-valg a", (l) => l.map((a) => a.getAttribute("href").replace(/^(\.\.\/)*/, "")))) === '["tema/index.html","laerer.html","sprint.html","opplegg/index.html"]', "forsiden: «Hva vil du gjøre i dag?» har fire valg");
   sjekk((await side.getAttribute(".fag-kort.r1", "href")).endsWith("tema/index.html?fag=R1"), "forsiden: fagkortet leder til temaene i faget");
   // Ferdige ressurser med en «lag selv»-variant lenker til verktøyet
   for (const [navn, til] of [["fire-representasjoner", "aktivitet.html?aktivitet=representasjoner"], ["finn-feilen-potenser", "oppgavegenerator.html?type=potensregler&visning=finnfeilen"], ["alltid-noen-ganger-aldri", "oppgavegenerator.html?type=alltid-noen-ganger-aldri"]]) {
@@ -1984,7 +1987,7 @@ console.log("\n16. Oppgavegeneratoren: oppgavetyper, fasit, lenker og utskrift")
     });
     sjekk(r.feil.length === 0 && Object.values(r.antall).every((n) => n >= 10), `domino, memory, bingo, skattejakt og repetisjonsstart: kjeder, par, brett og ringer stemmer for mange tilfeldige sett (${JSON.stringify(r.antall)})`, r.feil.join(" | "));
     // Generatoren har bare arkene. Spillene og aktivitetene står på aktivitetssiden.
-    sjekk(JSON.stringify(await a.$$eval(".gen-arkkort input", (l) => l.map((g) => g.value))) === '["arbeidsark","lapper","sprint","flervalg","finnfeilen"]', "oppgavegenerator: steg 3 har bare arkene: arbeidsark, exit-lapper, sprintark, flervalg og finn feilen");
+    sjekk(JSON.stringify(await a.$$eval(".gen-arkkort input", (l) => l.map((g) => g.value))) === '["arbeidsark","lapper","sprint","flervalg","finnfeilen","kartlegging"]', "oppgavegenerator: steg 3 har arkene: arbeidsark, exit-lapper, sprintark, flervalg, finn feilen og kartlegging");
     sjekk(await a.locator('.gen-arkkort input[value="arbeidsark"]').isChecked() && (await a.textContent("#gen-valgt-navn")) === "Arbeidsark", "oppgavegenerator: det valgte kortet er avkrysset, og navnet står over innstillingene");
     await a.goto(BASE + "aktivitet.html", { waitUntil: "networkidle" });
     sjekk(JSON.stringify(await a.$$eval('input[name="akt-aktivitet"]', (l) => l.map((g) => g.value))) === '["tarsia","domino","memory","representasjoner","loop","bingo","skattejakt","start"]', "aktivitet: åtte aktiviteter, brikker og kort først og hele klassen til slutt");
@@ -2286,7 +2289,7 @@ console.log("\n16. Oppgavegeneratoren: oppgavetyper, fasit, lenker og utskrift")
     const rettes = liste.filter((x) => x.svar !== null);
     const ventet = await l.evaluate(() => window.mattelabOppgavegenerator.oppsett().blokker.reduce((n, b) => n + b.antall, 0));
     const selvSjekk = liste.length - rettes.length;
-    sjekk(liste.length === ventet && selvSjekk === 4, `oppgavesett: alle ${ventet} oppgavene, og de 4 andregradsfunksjonene sjekker eleven selv`, `${liste.length}, ${rettes.length}`);
+    sjekk(liste.length === ventet && selvSjekk >= 1 && selvSjekk <= 4, `oppgavesett: alle ${ventet} oppgavene, og ${selvSjekk} av andregradsfunksjonene (nullpunktene, uten automatisk fasit) sjekker eleven selv`, `${liste.length}, ${rettes.length}`);
     sjekk(await e.locator("#os-variant option").count() === 2, "oppgavesett: eleven kan velge variant A eller B");
     for (const [i, x] of rettes.entries()) { await e.fill(`#os-${x.id}`, i === 0 ? "999" : x.svar); await e.press(`#os-${x.id}`, "Enter"); }
     await e.waitForTimeout(150);
@@ -2971,6 +2974,105 @@ console.log("\n20. Klar for 1T: kartlegging, din vei, øving, sjekkpunkt, test o
   await e.goto(new URL(arbeidsark, BASE + "klar-for-1t-laerer.html").href, { waitUntil: "networkidle" });
   sjekk(await e.locator(".gen-blokk").count() === 1 && (await e.inputValue("#gen-tittel")).includes("steg"), "lærersiden: «Arbeidsark» åpner generatoren med oppgavetypen på riktig steg");
   sjekk(pg.length === 0, "klar for 1T: ingen JS-feil", pg.join(" | "));
+  await kg.close();
+}
+
+// ---------------------------------------------------------------- 21. Kartlegging i 1T
+console.log("\n21. Kartlegging i 1T: generatoren, elevene og klasseoversikten");
+{
+  const { side: g, kontekst: kg, problemer: pg } = await nySide();
+  // Nivåene: alle gir fasit som godtar sitt eget svar
+  await g.goto(BASE + "oppgavegenerator.html?fag=1T", { waitUntil: "networkidle" });
+  const niva = await g.evaluate(async () => {
+    const { NIVAER_1T } = await import("./statisk/js/lop/nivaer1t.js");
+    const { emneFra } = await import("./statisk/js/lop/emner.js");
+    const { TYPER } = await import("./statisk/js/oppgavegenerator/hefte.js");
+    const { sjekk } = await import("./statisk/js/sprint/retting.js");
+    const { lagTilfeldigFra } = await import("./statisk/js/tilfeldig.js");
+    const { tilHtml } = await import("./statisk/js/oppgavegenerator/tekst.js");
+    const feil = []; let n = 0, forkl = 0;
+    for (const id of Object.keys(NIVAER_1T)) {
+      const e = emneFra(TYPER.find((t) => t.id === id));
+      for (let s = 1; s <= e.antallSteg; s++) {
+        const fk = e.forklaring(s); forkl++;
+        if ([...fk.tekst, fk.tips, e.steg[s]].map(tilHtml).join("").includes("katex-error")) feil.push(`${id} ${s}: formelfeil i forklaringen`);
+        for (let i = 0; i < 150; i++) {
+          const o = e.lagSteg(s, lagTilfeldigFra(777 * s + i)), f = e.fasit(o); n++;
+          if (!f || (f.tekst != null && !sjekk(f, f.tekst).riktig)) { feil.push(`${id} nivå ${s}: fasit`); break; }
+        }
+      }
+    }
+    return { typer: Object.keys(NIVAER_1T).length, n, forkl, feil: feil.slice(0, 5) };
+  });
+  sjekk(niva.typer === 17 && niva.forkl === 44 && niva.feil.length === 0, `kartlegging: ${niva.typer} oppgavetyper med ${niva.forkl} nivåer og forklaringer, og fasiten stemmer i ${niva.n} oppgaver`, niva.feil.join(" | "));
+  // Læreren velger algebra og likninger og «Kartlegging»
+  for (const t of ["algebra", "likninger"]) { await g.click(`#gen-temaer [data-tema="${t}"]`); await g.waitForTimeout(120); }
+  await velgArk(g, "Kartlegging");
+  await g.waitForTimeout(500);
+  sjekk(await g.locator("#gen-ark .kp-emne").count() === 8 && (await g.textContent("#gen-ark .ark-varsel")).includes("Hvilken passer ikke inn?"), "kartlegging: planen viser emnene og nivåene, og sier hvilke typer som ikke kan kartlegges ennå");
+  const elevH = await g.getAttribute("#gen-elevlenke", "href"), klasseH = await g.getAttribute("#gen-klasse", "href");
+  sjekk(elevH.includes("kartlegging.html?h=") && klasseH.includes("kartlegging-oversikt.html?h=") && elevH.split("?")[1] === klasseH.split("?")[1], "kartlegging: lenken til elevene går til kartleggingen, og klasseoversikten har det samme settet");
+  // Bare figuroppgaver som ikke kan kartlegges: kortet skjules
+  const { side: g2, kontekst: kg2 } = await nySide();
+  await g2.goto(BASE + "oppgavegenerator.html?fag=1T", { waitUntil: "networkidle" });
+  if (await g2.locator(".gen-blokk").count()) { g2.once("dialog", (d) => d.accept()); await g2.click("#gen-tom"); }
+  await velgType(g2, "passer-ikke-inn"); await g2.waitForTimeout(300);
+  sjekk(await g2.locator('.gen-arkkort:has(input[value="kartlegging"])').isHidden() && (await g2.textContent("#gen-skjulte")).includes("Kartleggingen trenger"), "kartlegging: med bare typer som ikke kan kartlegges, er kortet skjult, og meldingen sier hvorfor");
+  await kg2.close();
+  // En sterk elev og en svak elev
+  const elev = async (svar) => {
+    const e = await kg.newPage();
+    e.on("pageerror", (x) => pg.push("elev: " + x.message));
+    await e.goto(new URL(elevH, BASE).href, { waitUntil: "networkidle" });
+    await e.evaluate(() => localStorage.clear());
+    await e.reload({ waitUntil: "networkidle" });
+    await e.click("#gr-start");
+    let n = 0, typisk = false;
+    while (await e.isVisible("#gr-kart") && n < 60) {
+      const x = await e.evaluate(() => { const y = window.mattelabKartlegging.naa(); const f = y.typeDef.feil(y.o); return { t: y.typeDef.fasit(y.o).tekst, f: f[0]?.svar, del: y.del }; });
+      if (svar === "riktig") { await e.fill("#gr-svar", x.t); await e.press("#gr-svar", "Enter"); }
+      else if (x.f && !typisk && x.del === 0) { await e.fill("#gr-svar", x.f.replace(/\$/g, "").replace(/\\left|\\right/g, "").replace(/\\dfrac\{([^}]*)\}\{([^}]*)\}/g, "($1)/($2)").replace(/[{}]/g, "").replace(/\\cdot/g, "*")); await e.press("#gr-svar", "Enter"); typisk = true; }
+      else await e.click("#gr-vet-ikke");
+      await e.waitForTimeout(30); n++;
+    }
+    return { e, n };
+  };
+  const { e: kari, n: n1 } = await elev("riktig");
+  sjekk(await kari.isVisible("#gr-vei") && n1 === 13 && (await kari.textContent("#gr-oppsummering")).includes("ferdig med alle emnene"), `kartlegging: med riktige svar er eleven ferdig etter ${n1} oppgaver`);
+  await kari.fill("#gr-navn", "Kari");
+  const kodeK = await kari.textContent("#gr-kodetekst");
+  const { e: ola } = await elev("vet ikke");
+  sjekk((await ola.textContent("#gr-anbefalt")).includes("nivå 1") && await ola.locator('#gr-anbefalt a[href*="klar-for-1t.html?ov=gr-algebra"]').count() === 1, "kartlegging: en elev som ikke klarer nivå 1, får en lenke til grunnlaget i Klar for 1T");
+  await ola.fill("#gr-navn", "Ola");
+  const kodeO = await ola.textContent("#gr-kodetekst");
+  sjekk(/^MLT1:[0-9a-z-]+:\d{8}:33223331:33223331:-:-:Kari$/.test(kodeK) && /^MLT1:[0-9a-z-]+:\d{8}:0{8}:0{8}:-:[0-9a-z,]+:Ola$/.test(kodeO), "kartlegging: kodene har settet, nivåene, typiske feil og navnet", `${kodeK} | ${kodeO}`);
+  await ola.click("#gr-anbefalt button");
+  sjekk((await ola.textContent("#gr-ov-steg")).startsWith("Nivå 1 av 3") && await ola.locator("#gr-forklaring .gr-laer-mer a").count() > 0, "kartlegging: øvingen sier «nivå» og har lenker til mer om emnet");
+  // Fortsett på en annen maskin med koden
+  const ny = await kg.newPage();
+  await ny.goto(new URL(elevH, BASE).href, { waitUntil: "networkidle" });
+  await ny.evaluate(() => localStorage.clear()); await ny.reload({ waitUntil: "networkidle" });
+  await ny.locator("summary", { hasText: "Har du en kode" }).click();
+  await ny.fill("#gr-hent-kode", kodeK);
+  await ny.click("#gr-hent-skjema button");
+  await ny.waitForTimeout(200);
+  sjekk((await ny.textContent("#gr-oppsummering")).includes("ferdig med alle emnene"), "kartlegging: koden tar med fremdriften til en annen maskin");
+  await ny.close();
+  // Klasseoversikten
+  const k = await kg.newPage();
+  k.on("pageerror", (x) => pg.push("oversikt: " + x.message));
+  await k.goto(new URL(klasseH, BASE).href, { waitUntil: "networkidle" });
+  await k.fill("#ko-koder", `${kodeK}\nFra Ola: ${kodeO}\nMLT1:annet:20261216:22:22:-:-:Per`);
+  await k.waitForTimeout(300);
+  sjekk((await k.textContent("#ko-melding")).startsWith("2 elever. 1 kode er fra en annen kartlegging") && await k.locator(".kp-tabell tbody tr").count() === 2, "klasseoversikt: viser elevene i denne kartleggingen, og holder andre koder utenfor");
+  sjekk(await k.locator(".kl-feil li").count() >= 1 && await k.locator(".kp-gruppe").count() === 8, "klasseoversikt: typiske feil som går igjen, og grupper per emne");
+  const ark = await k.locator('.kp-gruppe a:text-is("Arbeidsark")').first().getAttribute("href");
+  await k.goto(new URL(ark, BASE + "kartlegging-oversikt.html").href, { waitUntil: "networkidle" });
+  sjekk(await k.locator(".gen-blokk").count() === 1 && (await k.inputValue("#gen-tittel")).includes("nivå 1"), "klasseoversikt: «Arbeidsark» åpner generatoren med emnet på riktig nivå");
+  // Uten lenke
+  await k.goto(BASE + "kartlegging.html", { waitUntil: "networkidle" });
+  sjekk(await k.isVisible("#gr-ingen") && await k.isHidden("#gr"), "kartlegging: uten lenke sier siden at læreren må lage en kartlegging");
+  sjekk(pg.length === 0, "kartlegging: ingen JS-feil", pg.join(" | "));
   await kg.close();
 }
 

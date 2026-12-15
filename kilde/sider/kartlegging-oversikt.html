@@ -1,0 +1,31 @@
+---
+tittel: Kartlegging – klasseoversikt
+beskrivelse: Lim inn kodene fra kartleggingen, og se hvor hver elev står i hvert emne, hvilke typiske feil som går igjen, og grupper med lenker til arbeidsark og øving på riktig nivå.
+meny: lag
+skript: kartlegging-oversikt.js
+---
+<p class="brodsmuler"><a href="{{rot}}laerer.html">Til læreren</a> / <a href="{{rot}}oppgavegenerator.html" id="ko-tilbake">Oppgavegenerator</a> / Kartlegging</p>
+<h1 id="ko-tittel">Kartlegging: klasseoversikt</h1>
+<p class="ingress">Lim inn kodene fra elevene. Du kan lime inn en hel chat. Koder fra andre kartlegginger blir ikke med. Koder fra samme elev (samme navn) vises sammen, med den nyeste først.</p>
+
+<div class="kl kun-js" id="ko">
+  <div class="boks-info" id="ko-ingen" hidden><p>Lenken inneholder ingen kartlegging. Åpne klasseoversikten fra oppgavegeneratoren, med lenken «Klasseoversikt» når du har valgt «Kartlegging».</p></div>
+  <div id="ko-innhold">
+    <p class="merknad" id="ko-emner"></p>
+    <div class="gen-felt kl-felt"><label for="ko-koder">Koder fra elevene</label><textarea id="ko-koder" rows="4" spellcheck="false" placeholder="MLT1:…"></textarea></div>
+    <p class="knapperad"><button type="button" class="knapp lys liten" id="ko-tom">Fjern kodene</button> <span class="merknad" id="ko-melding" role="status"></span></p>
+    <div id="ko-resultat"></div>
+  </div>
+</div>
+
+<div class="tekst gen-om">
+<h2>Slik leser du oversikten</h2>
+<ul>
+  <li><strong>Tallene</strong> er nivåene eleven har mestret i hvert emne: først fra kartleggingen, så nå etter øvingen. «Ferdig» betyr at sjekkpunktet for emnet er bestått.</li>
+  <li><strong>Kartleggingen gir signaler, ikke en fasit.</strong> Den har bare to oppgaver per nivå. Snakk med eleven før du trekker store konklusjoner.</li>
+  <li><strong>Typiske feil</strong> som flere elever gjør, er gode å ta opp med hele klassen.</li>
+  <li><strong>Gruppene</strong> viser hvem som trenger det samme. Bruk dem til stasjoner, differensierte arbeidsark eller en kort gjennomgang med en gruppe. «Øving» er en lenke du kan sende til elevene i gruppen.</li>
+  <li>Elever på nivå 0 i et emne mangler noe av grunnlaget. De får en lenke til <a href="{{rot}}klar-for-1t.html">Klar for 1T</a> på sin side.</li>
+</ul>
+<p>Kodene lagres bare i denne nettleseren.</p>
+</div>

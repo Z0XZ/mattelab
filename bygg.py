@@ -43,10 +43,10 @@ SKREVET = CACHE / "skrevet.json"
 KILDE_FOR: dict[str, str] = {}
 DOMENE = "mattelab.no"
 
-# Menyen: tema er hovedinngangen, verktøyene ligger under «Lag til timen». «Om» står i bunnteksten.
+# Menyen: tema er hovedinngangen, verktøyene ligger under «Til læreren». «Om» står i bunnteksten.
 MENY = [
     ("tema", "Tema", "tema/index.html"),
-    ("lag", "Lag til timen", "lag.html"),
+    ("lag", "Til læreren", "laerer.html"),
     ("opplegg", "Opplegg", "opplegg/index.html"),
 ]
 MENY_TEKST = [(mid, tekst) for mid, tekst, _ in MENY]

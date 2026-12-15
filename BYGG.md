@@ -40,7 +40,7 @@ Vanlige sider pakkes inn i `<section class="side"><div class="ramme">…</div></
 
 `data/temaer.json` har fagene (med trinn), områdene og temaene. Et tema hører til ett område og ett eller flere fag. Hver kildefil og hver oppgavetype (`statisk/js/oppgavetyper/*.js`) har `fag` og `tema`, og bygget stopper hvis et fag eller tema ikke finnes, eller hvis et tema ikke finnes i noen av fagene til ressursen. Nye fag og trinn, for eksempel 1P, 2P eller 8.–10. trinn, legges til her.
 
-Menyen har tre valg: Tema, Lag til timen (`kilde/sider/lag.html`) og Opplegg. «Om» og personvern står i bunnteksten.
+Menyen har tre valg: Tema, Til læreren (`kilde/sider/laerer.html`) og Opplegg. «Til læreren» er en samleside for verktøyene, ordnet etter hva læreren skal gjøre: i timen, lag eget materiell, kartlegg og følg opp, planlegg, og korte oppskrifter. «Om» og personvern står i bunnteksten.
 
 - `tema/index.html` (`kilde/tema/index.html`, `{{temaoversikt}}`) viser temaene i områdene, med hvor mye som finnes i hvert.
 - `tema/<id>.html` lages av bygget, én per tema, uten kildefil. Siden har knapper til oppgavegeneratoren og aktivitetssiden (`?tema=<id>`), alle ressursene i temaet etter type og kompetansemålene de er koblet til.
@@ -49,7 +49,7 @@ Menyen har tre valg: Tema, Lag til timen (`kilde/sider/lag.html`) og Opplegg. «
 - Forsiden har «Hva vil du gjøre i dag?» med fire valg, og fagkortene leder til `tema/index.html?fag=…`.
 - Oppgavegeneratoren og aktivitetssiden er bygd likt: temaknapper i steg 1 (lista over oppgavetyper under «Velg oppgavetyper selv»), arket ved siden av innstillingene og en fast knapperad nederst. Begge tar `?tema=`, generatoren også `?type=` og `?visning=` (et ark), aktivitetssiden `?type=` og `?aktivitet=`.
 - Ferdige kortsett og tavleoppgaver med en variant i verktøyene har `<p class="lag-flere">` med lenke til verktøyet.
-- Sider som har flyttet, bruker `skript: videre.js` og `<p data-videre="ny.html">` (for eksempel `laerer.html` → `lag.html`).
+- Sider som har flyttet, bruker `skript: videre.js` og `<p data-videre="ny.html">` (for eksempel `lag.html` → `laerer.html`).
 
 ## Klar for 1T (grunnlaget)
 
@@ -66,6 +66,16 @@ Menyen har tre valg: Tema, Lag til timen (`kilde/sider/lag.html`) og Opplegg. «
 - Alt lagres bare i elevens nettleser.
 - Bygget leser typene i `grunnlag.js` fra `lagType({ id, tittel, tema })`.
 - Rettingen godtar enheter etter tallet (`25 %`, `480 kr`, `10 cm`), og `forkortet: true` i fasiten krever en forkortet brøk.
+
+## Kartlegging i 1T
+
+Læreren velger «Kartlegging» i steg 3 i oppgavegeneratoren. Elevene får `kartlegging.html?h=…` (`statisk/js/kartlegging.js`), og læreren åpner `kartlegging-oversikt.html?h=…` (`statisk/js/kartlegging-oversikt.js`) med lenken «Klasseoversikt».
+
+- Den felles motoren for «Klar for 1T» og kartleggingen er `statisk/js/lop/`: `motor.js` (kartleggingen, fremdriften, mestringen, sjekkpunktene og ordboka for typiske feil) og `side.js` (siden, med de samme id-ene `gr-*` på begge sidene). `klar-for-1t.js` og `kartlegging.js` gir bare innholdet og tekstene.
+- Nivåene står i `lop/nivaer1t.js`: hvilke varianter av hver oppgavetype som hører til nivå 1–3, en kort forklaring til hvert nivå, og forkunnskapen i «Klar for 1T» som typen bygger på. Bare typer med automatisk fasit på alle nivåene er med. `lop/emner.js` gjør hver type i settet til et emne (høyst åtte).
+- Koden er `MLT1:<sett>:<dato>:<kartlagt>:<nå>:<sluttsjekk>:<typiske feil>:<navn>` (`lop/kode1t.js`). sett er fingeravtrykket av lenken, så klasseoversikten bare tar med koder fra den samme kartleggingen.
+- Klasseoversikten viser elevene og emnene, typiske feil som går igjen og grupper per emne med lenker til arbeidsark og øving på riktig nivå.
+- Nivåene bruker bare varianter som rettes automatisk. Varianter uten fasit (for eksempel nullpunktene til en andregradsfunksjon) er ikke med. Typer med `apen: true` kan ikke kartlegges. Trigonometri og derivasjon kommer senere.
 
 ## Klassekamp (Supabase)
 
@@ -217,7 +227,7 @@ Siden `oppgavesett.html?h=…` (kilde i `kilde/sider/`, skript `statisk/js/oppga
 
 ## Sprint på skjermen
 
-Svartypene i `fasit(oppgave)` er `tall`, `uttrykk`, `par` (for eksempel `s = 2, t = -1`) og `vektor` (`[3, -2]`, eller et punkt `(3, -2)` med `punkt: true`). Oppgaver med figur viser figuren også i sprinten. Sprinten er for drill i tempo: sett `sprint` bare på varianter som øver én ferdighet i ett eller to korte steg, med kort tekst og uten en praktisk situasjon. Testene stopper sprintvarianter med for lang tekst.
+Svartypene i `fasit(oppgave)` er `tall`, `uttrykk`, `par` (for eksempel `s = 2, t = -1`) `vektor` (`[3, -2]`, eller et punkt `(3, -2)` med `punkt: true`) og `ulikhet` (`intervaller`, en liste med `{lo, hi, loMed, hiMed}`). En ulikhet kan skrives som `x < 1 eller x > 5`, `-2 <= x <= 3`, med ≤ og ≥, eller som intervaller med ∪. Typiske feil for ulikheter har nøkkelen `intervallNokkel(...)` (`ul:…`). Et `uttrykk` kan kreve en form: `forenklet`, `utvidet`, `faktorisert` eller `enBrok` (én brøk), og `formMelding` gir en egen melding når uttrykket er likt, men står på feil form. Oppgaver med figur viser figuren også i sprinten. Sprinten er for drill i tempo: sett `sprint` bare på varianter som øver én ferdighet i ett eller to korte steg, med kort tekst og uten en praktisk situasjon. Testene stopper sprintvarianter med for lang tekst.
 
 Siden `sprint.html` (kilde i `kilde/sider/`) lar elevene gjøre så mange oppgaver de rekker på 1–5 minutter.
 

@@ -1,0 +1,91 @@
+<!doctype html>
+<!-- Lages av bygg.py fra kilde/sider/kartlegging-oversikt.html. Endre kildefila, ikke denne. -->
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kartlegging – klasseoversikt – mattelab.no</title>
+<meta name="description" content="Lim inn kodene fra kartleggingen, og se hvor hver elev står i hvert emne, hvilke typiske feil som går igjen, og grupper med lenker til arbeidsark og øving på riktig nivå.">
+<link rel="icon" href="statisk/ikon.svg" type="image/svg+xml">
+<script>
+  /* Settes før siden tegnes, så det ikke blinker ved mørk modus. */
+  document.documentElement.classList.add("js");
+  try {
+    var t = localStorage.getItem("mattelab.tema");
+    if (t === "lys" || t === "mork") document.documentElement.dataset.tema = t;
+    if (localStorage.getItem("mattelab.tavle") === "1") document.documentElement.classList.add("tavle");
+  } catch (e) {}
+</script>
+<link rel="stylesheet" href="statisk/lib/katex/katex.min.css">
+<link rel="stylesheet" href="statisk/css/stil.css">
+</head>
+<body data-side="kartlegging-oversikt">
+  <a class="hopp" href="#innhold">Hopp til innholdet</a>
+  <header class="topp">
+    <div class="ramme">
+      <a class="logo" href="index.html">mattelab<span>.no</span></a>
+      <nav aria-label="Hovedmeny"><ul class="meny">
+        <li><a href="tema/index.html">Tema</a></li>
+        <li><a href="laerer.html" aria-current="page">Til læreren</a></li>
+        <li><a href="opplegg/index.html">Opplegg</a></li>
+      </ul></nav>
+      <div class="verktoy">
+        <select id="fagvalg" class="fag-valg" aria-label="Vis innhold for faget" title="Vis innhold for faget" hidden>
+          <option value="">Alle fag</option>
+          <option value="1T">1T</option>
+          <option value="R1">R1</option>
+          <option value="GR">Grunnlag</option>
+        </select>
+        <button id="tavleknapp" class="tema-knapp" type="button" aria-pressed="false" aria-label="Tavlemodus: større tekst" title="Tavlemodus: større tekst" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 20l4-4 4 4M7 9h6M7 12h4"/></svg>
+        </button>
+        <button id="temaknapp" class="tema-knapp" type="button" aria-label="Bytt mellom lys og mørk modus" hidden>
+          <svg class="ikon-sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
+          <svg class="ikon-mane" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="innhold">
+<section class="side">
+<div class="ramme">
+<p class="brodsmuler"><a href="laerer.html">Til læreren</a> / <a href="oppgavegenerator.html" id="ko-tilbake">Oppgavegenerator</a> / Kartlegging</p>
+<h1 id="ko-tittel">Kartlegging: klasseoversikt</h1>
+<p class="ingress">Lim inn kodene fra elevene. Du kan lime inn en hel chat. Koder fra andre kartlegginger blir ikke med. Koder fra samme elev (samme navn) vises sammen, med den nyeste først.</p>
+
+<div class="kl kun-js" id="ko">
+  <div class="boks-info" id="ko-ingen" hidden><p>Lenken inneholder ingen kartlegging. Åpne klasseoversikten fra oppgavegeneratoren, med lenken «Klasseoversikt» når du har valgt «Kartlegging».</p></div>
+  <div id="ko-innhold">
+    <p class="merknad" id="ko-emner"></p>
+    <div class="gen-felt kl-felt"><label for="ko-koder">Koder fra elevene</label><textarea id="ko-koder" rows="4" spellcheck="false" placeholder="MLT1:…"></textarea></div>
+    <p class="knapperad"><button type="button" class="knapp lys liten" id="ko-tom">Fjern kodene</button> <span class="merknad" id="ko-melding" role="status"></span></p>
+    <div id="ko-resultat"></div>
+  </div>
+</div>
+
+<div class="tekst gen-om">
+<h2>Slik leser du oversikten</h2>
+<ul>
+  <li><strong>Tallene</strong> er nivåene eleven har mestret i hvert emne: først fra kartleggingen, så nå etter øvingen. «Ferdig» betyr at sjekkpunktet for emnet er bestått.</li>
+  <li><strong>Kartleggingen gir signaler, ikke en fasit.</strong> Den har bare to oppgaver per nivå. Snakk med eleven før du trekker store konklusjoner.</li>
+  <li><strong>Typiske feil</strong> som flere elever gjør, er gode å ta opp med hele klassen.</li>
+  <li><strong>Gruppene</strong> viser hvem som trenger det samme. Bruk dem til stasjoner, differensierte arbeidsark eller en kort gjennomgang med en gruppe. «Øving» er en lenke du kan sende til elevene i gruppen.</li>
+  <li>Elever på nivå 0 i et emne mangler noe av grunnlaget. De får en lenke til <a href="klar-for-1t.html">Klar for 1T</a> på sin side.</li>
+</ul>
+<p>Kodene lagres bare i denne nettleseren.</p>
+</div>
+</div>
+</section>
+  </main>
+  <footer class="bunn">
+    <div class="ramme">
+      <span>© 2026 mattelab.no</span>
+      <span>Ingen innlogging, informasjonskapsler eller sporing. <a href="om.html#personvern">Personvern</a></span>
+      <span><a href="om.html">Om mattelab.no</a></span>
+      <span>Søsterside: <a href="https://fysikklab.no">fysikklab.no</a></span>
+    </div>
+  </footer>
+  <script type="module" src="statisk/js/felles.js"></script>
+<script type="module" src="statisk/js/kartlegging-oversikt.js"></script>
+</body>
+</html>

@@ -62,6 +62,19 @@ export default {
       losning: o.losning, plass: 2, data: o,
     };
   },
+  /**
+   * Fasit: det forkortede uttrykket (x bare én gang, ellers kan det forkortes mer), eller én brøk.
+   */
+  fasit({ data: o }) {
+    const ledd = (r) => (r === 0 ? "x" : `x ${r < 0 ? "+" : "-"} ${Math.abs(r)}`);
+    if (o.variant === "forkort") {
+      const { r2, kk, mm } = o.fork;
+      const teller = kk === 1 ? `(${ledd(r2)})` : `${kk}(${ledd(r2)})`;
+      return { type: "uttrykk", f: (v) => o.g(v.x), form: "forenklet", formMelding: "Uttrykket er likt, men kan forkortes mer.", tekst: mm === 1 ? teller : `${teller}/${mm}` };
+    }
+    const { p, q } = o.sam;
+    return { type: "uttrykk", f: (v) => o.g(v.x), form: "enBrok", tekst: `(${texPoly(o.tellerP).replace(/[{}]/g, "")})/((${ledd(p)})(${ledd(q)}))` };
+  },
   /** Typiske feil, til flervalg og «finn feilen»: { svar, hva, steg, nokkel }. */
   feil({ data: o }) {
     const ut = [];
@@ -80,7 +93,7 @@ export default {
       if (a + b !== 0) legg(`\\dfrac{${a + b}}{${n}}`, (x) => (a + b) / ((x - p) * (x - q)), "Glemte å utvide tellerne da du fant fellesnevneren.");
       legg(`\\dfrac{${texPoly([a * q + b * p, a + b])}}{${n}}`, (x) => ((a + b) * x + a * q + b * p) / ((x - p) * (x - q)), "Fortegnsfeil da du ganget inn i parentesene.");
     }
-    // Typen har ingen automatisk fasit, så feilsvar som har samme verdi som det riktige, siles bort her
+    // Feilsvar som har samme verdi som det riktige, siles bort her
     const rett = nokkelUttrykk(o.g);
     return ut.filter((f) => f.nokkel !== rett);
   },

@@ -111,6 +111,22 @@ export default {
     }
     return { tekst: oppgavetekst(o), svar, losning, plass: o.niva === 3 ? 3 : 2, data: o };
   },
+  /**
+   * Fasit: (x + p)² + q som uttrykk der x bare står én gang (ellers er kvadratet ikke fullført),
+   * og løsningene av likningen på nivå 3.
+   */
+  fasit({ data: o }) {
+    // Halve og kvarte tall som brøk: 2,5 → 5/2, −1,25 → −5/4
+    const brok = (x) => { for (const n of [1, 2, 4]) if (Number.isInteger(Math.round(x * n * 1e9) / 1e9)) { const t = Math.round(x * n); return n === 1 ? String(t) : `${t}/${n}`; } return String(x); };
+    if (o.niva === 3) {
+      if (o.ingenLosning) return { type: "tall", verdier: [], ingen: true, kanIngen: true, flere: true, tekst: "ingen" };
+      const s = Math.sqrt(-o.q), hel = Number.isInteger(s);
+      const tekst = hel ? `x = ${-o.p - s} og x = ${-o.p + s}` : `x = ${-o.p} - sqrt(${-o.q}) og x = ${-o.p} + sqrt(${-o.q})`;
+      return { type: "tall", verdier: o.losninger, kanIngen: true, flere: true, tekst };
+    }
+    const indre = `(x ${o.p < 0 ? "-" : "+"} ${brok(Math.abs(o.p))})^2`, q = o.q === 0 ? "" : ` ${o.q < 0 ? "-" : "+"} ${brok(Math.abs(o.q))}`;
+    return { type: "uttrykk", f: (v) => o.a * (v.x + o.p) ** 2 + o.q, form: "forenklet", formMelding: `Uttrykket er likt, men skriv det på formen ${o.a === 1 ? "" : "a"}(x + p)^2 + q.`, tekst: `${o.a === 1 ? "" : o.a}${indre}${q}` };
+  },
   /** Typiske feil, til flervalg og «finn feilen»: { svar, hva, steg, nokkel }. */
   feil({ data: o }) {
     const ut = [], a = o.a, p = o.p, c = o.c, uttr = texAndregrad(o.a, o.b, o.c);

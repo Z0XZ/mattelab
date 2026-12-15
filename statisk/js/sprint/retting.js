@@ -7,6 +7,9 @@
 //   { type: "par",     navn: ["x", "y"], verdier: [2, -1] }
 //   { type: "vektor",  verdier: [3, -2], punkt?: true }      en vektor [3, -2] eller et punkt (3, -2)
 //   { type: "egenskap", krav: [{ tekst, sjekk: (g) => bool, melding: (g) => tekst }] }
+//   { type: "ulikhet", intervaller: [{ lo, loMed, hi, hiMed }] }  løsningsmengden til en ulikhet, som ulikheter
+//                        («x < 1 eller x > 5», «-2 <= x <= 3») eller intervaller («⟨←, 1⟩ ∪ [5, →⟩», «(-∞, 1) U (5, ∞)»)
+//   uttrykk kan også ha form: "enBrok" (én brøk, uten brøker i telleren eller nevneren) og formMelding (egen melding)
 //                        mange svar er riktige: elevens uttrykk i x blir funksjonen g, og hvert krav sjekkes
 // og tekst: riktig svar slik en elev kunne skrevet det (brukes av testene).
 //
@@ -39,6 +42,7 @@ export function svarTex(fasit, tekst) {
   if (/ingen/i.test(t)) return "\\text{ingen}";
   try {
     if (fasit.type === "uttrykk" || fasit.type === "egenskap") return tilTex(tolk(utenNavn(t)));
+    if (fasit.type === "ulikhet") return ulikhetIntervaller(t) ? t.replace(/<=|≤/g, " \\leq ").replace(/>=|≥/g, " \\geq ").replace(/\beller\b/g, " \\lor ").replace(/\bog\b/g, " \\land ") : "";
     if (fasit.type === "vektor") {
       const d = vektorDeler(t).map((x) => tilTex(tolk(x)));
       return d.length === 2 ? (fasit.punkt ? `(${d.join(", ")})` : `[${d.join(", ")}]`) : "";
@@ -55,6 +59,7 @@ export function hjelpFor(fasit) {
   if (fasit.type === "par") return `Skriv ${fasit.navn.map((n) => `${n} = …`).join(", ")}`;
   if (fasit.type === "vektor") return fasit.punkt ? "Skriv punktet som (3, -2)." : "Skriv vektoren som [3, -2].";
   if (fasit.type === "uttrykk") return "Skriv for eksempel 3x^2 - 2x + 1 eller (x + 3)(x - 5). Bruk ^ for potens og sqrt( ) for rot.";
+  if (fasit.type === "ulikhet") return "Skriv for eksempel x < 1 eller x > 5, eller -2 <= x <= 3. Bruk <= for ≤ og >= for ≥.";
   if (fasit.type === "egenskap") return "Mange svar er riktige. Skriv funksjonsuttrykket, for eksempel 2(x - 1)^2 + 3, (2x + 1)/(x - 3) eller 5*0.5^x.";
   if (fasit.flere) return "Flere løsninger: skriv «og» mellom, for eksempel x = 2 og x = -3. Ingen løsning: skriv «ingen».";
   if (fasit.kanIngen) return "Skriv tallet, eller «ingen» hvis det ikke finnes.";
@@ -127,6 +132,11 @@ export function sjekk(fasit, svar) {
       const v = deler.map(tallverdi);
       return { riktig: v.every((x, i) => nesten(x, fasit.verdier[i], 1e-9)) };
     }
+    if (fasit.type === "ulikhet") {
+      const l = ulikhetIntervaller(tekst);
+      if (!l) return { riktig: false, melding: "Skriv svaret som ulikheter, for eksempel x < 1 eller x > 5, eller -2 <= x <= 3.", uleselig: true };
+      return { riktig: intervallNokkel(l) === intervallNokkel(fasit.intervaller) };
+    }
     if (fasit.type === "egenskap") {
       // Mange svar er riktige: sjekk egenskapene til elevens funksjon
       const tre = tolk(utenNavn(tekst));
@@ -152,10 +162,102 @@ export function sjekk(fasit, svar) {
     if (!like) return { riktig: false };
     if (fasit.form === "faktorisert" && !erFaktorisert(tre)) return { riktig: false, melding: "Uttrykket er likt, men ikke faktorisert." };
     if (fasit.form === "utvidet" && !erUtvidet(tre)) return { riktig: false, melding: "Uttrykket er likt, men parentesene er ikke ganget ut." };
-    if (fasit.form === "forenklet" && Object.values(telling(tre)).some((n) => n > 1)) return { riktig: false, melding: "Uttrykket er likt, men kan forenkles mer." };
+    if (fasit.form === "forenklet" && Object.values(telling(tre)).some((n) => n > 1)) return { riktig: false, melding: fasit.formMelding || "Uttrykket er likt, men kan forenkles mer." };
+    if (fasit.form === "enBrok" && !erEnBrok(tre)) return { riktig: false, melding: "Uttrykket er likt, men skriv det som én brøk." };
     return { riktig: true };
   } catch (e) {
     if (e instanceof Uttrykksfeil) return { riktig: false, melding: e.message, uleselig: true };
+    throw e;
+  }
+}
+
+// ---------------------------------------------------------------- én brøk og ulikheter
+
+const utenParentes = (n) => (n.t === "parentes" ? utenParentes(n.a) : n);
+const harDeling = (n) => !!n && ((n.t === "op" && n.op === "/") || harDeling(n.a) || harDeling(n.b));
+/** Er uttrykket én brøk: teller / nevner, uten brøker inni? Et minus foran er lov. */
+function erEnBrok(tre) {
+  let n = utenParentes(tre);
+  if (n.t === "neg") n = utenParentes(n.a);
+  return n.t === "op" && n.op === "/" && !harDeling(n.a) && !harDeling(n.b);
+}
+
+const UENDELIG = /^(\+?(∞|inf|uendelig|→))$/i, MINUS_UENDELIG = /^(-(∞|inf|uendelig)|←)$/i;
+function endepunkt(t) {
+  const s = String(t).trim().replace(/−/g, "-");
+  if (UENDELIG.test(s)) return Infinity;
+  if (MINUS_UENDELIG.test(s)) return -Infinity;
+  const v = regn(tolk(s), {});
+  if (!Number.isFinite(v)) throw new Uttrykksfeil("Forstår ikke endepunktet.");
+  return v;
+}
+const rundAv = (x) => (Number.isFinite(x) ? Math.round(x * 1e9) / 1e9 : x);
+
+/** Slå sammen og sorter intervaller, så samme mengde alltid gir samme liste. */
+function ryddIntervaller(liste) {
+  const l = liste.filter((i) => i.lo < i.hi || (i.lo === i.hi && i.loMed && i.hiMed)).map((i) => ({ ...i, lo: rundAv(i.lo), hi: rundAv(i.hi), loMed: i.loMed && Number.isFinite(i.lo), hiMed: i.hiMed && Number.isFinite(i.hi) }))
+    .sort((a, b) => a.lo - b.lo || (b.loMed - a.loMed));
+  const ut = [];
+  for (const i of l) {
+    const s = ut[ut.length - 1];
+    if (s && (i.lo < s.hi || (i.lo === s.hi && (s.hiMed || i.loMed)))) {
+      if (i.hi > s.hi) { s.hi = i.hi; s.hiMed = i.hiMed; } else if (i.hi === s.hi) s.hiMed = s.hiMed || i.hiMed;
+    } else ut.push({ ...i });
+  }
+  return ut;
+}
+/** En fast tekst for en mengde, til sammenligning og til nøkler for typiske feil. */
+export const intervallNokkel = (liste) => "ul:" + ryddIntervaller(liste).map((i) => `${i.loMed ? "[" : "("}${i.lo};${i.hi}${i.hiMed ? "]" : ")"}`).join("u");
+
+/** Én ulikhet med x: «x < 3», «3 > x», «-2 <= x < 5». Gir et intervall. */
+function ulikhetsledd(ledd) {
+  const deler = ledd.split(/(<=|>=|<|>)/).map((d) => d.trim());
+  const xPlass = deler.findIndex((d, i) => i % 2 === 0 && d === "x");
+  if (xPlass < 0 || (deler.length !== 3 && deler.length !== 5)) throw new Uttrykksfeil("Forstår ikke ulikheten.");
+  const i = { lo: -Infinity, loMed: false, hi: Infinity, hiMed: false };
+  // Hvert par «tall op x» eller «x op tall» gir en grense
+  for (let k = 1; k < deler.length; k += 2) {
+    const venstre = deler[k - 1], op = deler[k], hoyre = deler[k + 1];
+    if (venstre !== "x" && hoyre !== "x") throw new Uttrykksfeil("Forstår ikke ulikheten.");
+    const tallet = endepunkt(venstre === "x" ? hoyre : venstre);
+    // Snu til «x op tall»
+    const o = venstre === "x" ? op : { "<": ">", "<=": ">=", ">": "<", ">=": "<=" }[op];
+    if (o === "<" || o === "<=") { i.hi = tallet; i.hiMed = o === "<="; } else { i.lo = tallet; i.loMed = o === ">="; }
+  }
+  return i;
+}
+
+/**
+ * Løsningsmengden i et svar på en ulikhet, som intervaller: [{ lo, loMed, hi, hiMed }], eller null når svaret ikke kan leses.
+ * Godtar ulikheter med «eller» (∨) og «og», og intervaller med ⟨ ⟩, ( ), [ ] og ∪.
+ */
+export function ulikhetIntervaller(tekst) {
+  let s = String(tekst ?? "").split(/,?\s*alts[åa]\s*/i)[0].trim();
+  if (!s) return null;
+  s = s.replace(/\$/g, "").replace(/\\left|\\right/g, "").replace(/\\leq|\\le(?![a-z])|≤|=</g, "<=").replace(/\\geq|\\ge(?![a-z])|≥|=>/g, ">=")
+    .replace(/\\lt/g, "<").replace(/\\gt/g, ">").replace(/\\langle|〈/g, "⟨").replace(/\\rangle|〉/g, "⟩").replace(/\\cup/g, "∪").replace(/\\in(?![a-z])/g, "∈")
+    .replace(/\\infty/g, "∞").replace(/\\leftarrow/g, "←").replace(/\\rightarrow/g, "→").replace(/\\lor|∨|\|\||\s+v\s+/g, " eller ").replace(/\\land|∧|&&/g, " og ")
+    .replace(/[{}]/g, "").replace(/−/g, "-");
+  try {
+    // Intervaller: x ∈ ⟨←, 1⟩ ∪ [5, →⟩
+    if (/[∪]|\bU\b|∈/.test(s) || /^[\[\(⟨\]]/.test(s.replace(/^x\s*/, ""))) {
+      const deler = s.replace(/^x\s*∈\s*/, "").split(/∪|\bU\b/).map((d) => d.trim()).filter(Boolean);
+      const liste = deler.map((d) => {
+        const m = d.match(/^([\[\(⟨<\]])\s*([^,;]+?)\s*[,;]\s*([^,;]+?)\s*([\]\)⟩>\[])$/);
+        if (!m) throw new Uttrykksfeil("Forstår ikke intervallet.");
+        return { lo: endepunkt(m[2]), loMed: m[1] === "[", hi: endepunkt(m[3]), hiMed: m[4] === "]" };
+      });
+      return liste.length ? liste : null;
+    }
+    // Ulikheter: «x < 1 eller x > 5», «-2 <= x <= 3», «x > -2 og x < 3»
+    const liste = s.split(/\s+eller\s+|\s+or\s+|;/i).map((d) => d.trim()).filter(Boolean).map((d) => {
+      const og = d.split(/\s+og\s+|\s+and\s+/i).map(ulikhetsledd);
+      return og.reduce((a, b) => ({ lo: Math.max(a.lo, b.lo), loMed: a.lo > b.lo ? a.loMed : b.lo > a.lo ? b.loMed : a.loMed && b.loMed,
+        hi: Math.min(a.hi, b.hi), hiMed: a.hi < b.hi ? a.hiMed : b.hi < a.hi ? b.hiMed : a.hiMed && b.hiMed }));
+    });
+    return liste.length ? liste : null;
+  } catch (e) {
+    if (e instanceof Uttrykksfeil) return null;
     throw e;
   }
 }

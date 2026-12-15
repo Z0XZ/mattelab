@@ -5,7 +5,7 @@
 // få en målrettet melding, for eksempel «Glemte dobbeltleddet», i stedet for bare «Ikke riktig ennå».
 // Elevsiden og sprinten bruker dette. Ingenting sendes noe sted.
 
-import { delSvar, utenNavn, vektorDeler, sjekk } from "./retting.js";
+import { delSvar, utenNavn, vektorDeler, sjekk, ulikhetIntervaller, intervallNokkel } from "./retting.js";
 import { tolk, regn } from "./uttrykk.js";
 
 const PUNKTER = [-2.3, -0.7, 0.4, 1.3, 2.9];
@@ -29,6 +29,8 @@ export function typiskFeil(typeDef, o, fasit, tekst) {
     const f = liste[indeks], k = String(f.nokkel || "");
     try {
       if (k === "ingen") { if (/ingen/i.test(t)) return { feil: f, indeks }; continue; }
+      // Ulikheter: den samme løsningsmengden, uansett hvordan den er skrevet
+      if (k.startsWith("ul:")) { const l = ulikhetIntervaller(t); if (l && intervallNokkel(l) === k) return { feil: f, indeks }; continue; }
       const skille = k.indexOf(":");
       const art = k.slice(0, skille), maal = k.slice(skille + 1).split(";").map(Number);
       if (maal.some((m) => !Number.isFinite(m)) && art !== "u") continue;

@@ -228,9 +228,11 @@ export default {
   feil({ data: o }) {
     const ut = [];
     // Feilsvarene lages med svar() fra en kopi av oppgaven med feil tall, så de får samme form som det riktige svaret
+    // Asymptotene og a, b, d har tallpar som fasit, så nøkkelen er tallparet. De andre variantene sammenlignes som tekst.
+    const parNokkel = (x) => (o.variant === "asymptoter" ? `par:${x.p};${Math.round((x.a / x.c) * 1e9) / 1e9}` : o.variant === "fraGrafen" ? `par:${x.a};${x.b};${x.d}` : null);
     const legg = (endring, hva, steg) => {
       const svarTekst = svar({ ...o, ...endring });
-      if (svarTekst !== svar(o)) ut.push({ svar: svarTekst, hva, steg: [...steg, svarTekst], nokkel: "s:" + svarTekst.replace(/\s/g, "") });
+      if (svarTekst !== svar(o)) ut.push({ svar: svarTekst, hva, steg: [...steg, svarTekst], nokkel: parNokkel({ ...o, ...endring }) || "s:" + svarTekst.replace(/\s/g, "") });
     };
     const f = `$f(x) = ${o.ftex}$`;
     switch (o.variant) {
@@ -269,4 +271,11 @@ export default {
     return ut;
   },
   kontroller: (oppgave) => kontroller(oppgave.data),
+  /** Fasit for asymptotene (x = p, y = a/c) og for a, b og d. De andre variantene har flere svar i én oppgave. */
+  fasit({ data: o }) {
+    const brok = (t, n) => { const g = ((a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; })(t, n) || 1; const [x, y] = [t / g * Math.sign(n), Math.abs(n) / g]; return y === 1 ? String(x) : `${x}/${y}`; };
+    if (o.variant === "asymptoter") return { type: "par", navn: ["x", "y"], verdier: [o.p, o.a / o.c], tekst: `x = ${o.p}, y = ${brok(o.a, o.c)}` };
+    if (o.variant === "fraGrafen") return { type: "par", navn: ["a", "b", "d"], verdier: [o.a, o.b, o.d], tekst: `a = ${o.a}, b = ${o.b}, d = ${o.d}` };
+    return null;
+  },
 };

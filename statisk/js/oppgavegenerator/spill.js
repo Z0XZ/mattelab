@@ -17,6 +17,7 @@ import { lagUlike, finnType } from "./hefte.js";
 import { tegnFigur } from "./figurer.js";
 import { tilHtml } from "./tekst.js";
 import { lagTilfeldigFra } from "../tilfeldig.js";
+import { intervallNokkel } from "../sprint/retting.js";
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const settNavn = (i, sett) => (sett > 1 ? String.fromCharCode(65 + i) : "");
@@ -69,6 +70,7 @@ export function svarNokler(o, typeDef) {
   if (!f) return nokler;
   if (f.type === "tall") nokler.push(f.ingen ? "ingen" : "t:" + [...new Set(f.verdier.map(avrund))].sort().join(";"));
   else if (f.type === "par" || f.type === "vektor") nokler.push(`${f.type}:${f.verdier.map(avrund).join(";")}`);
+  else if (f.type === "ulikhet") nokler.push(intervallNokkel(f.intervaller));
   else if (f.type === "uttrykk") {
     const vars = f.variabler || ["x"];
     nokler.push("u:" + [-2.3, -0.7, 0.4, 1.3, 2.9].map((p, k) => {

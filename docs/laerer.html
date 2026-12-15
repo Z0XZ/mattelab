@@ -4,8 +4,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>For lærere – mattelab.no</title>
-<meta name="description" content="Lærersiden har flyttet til «Lag til timen».">
+<title>Til læreren – mattelab.no</title>
+<meta name="description" content="Verktøyene på mattelab.no for læreren: til timen, arbeidsark og prøver med nye tall og fasit, aktiviteter, kartlegging, oppfølging og planlegging. Gratis og uten innlogging.">
 <link rel="icon" href="statisk/ikon.svg" type="image/svg+xml">
 <script>
   /* Settes før siden tegnes, så det ikke blinker ved mørk modus. */
@@ -26,7 +26,7 @@
       <a class="logo" href="index.html">mattelab<span>.no</span></a>
       <nav aria-label="Hovedmeny"><ul class="meny">
         <li><a href="tema/index.html">Tema</a></li>
-        <li><a href="lag.html" aria-current="page">Lag til timen</a></li>
+        <li><a href="laerer.html" aria-current="page">Til læreren</a></li>
         <li><a href="opplegg/index.html">Opplegg</a></li>
       </ul></nav>
       <div class="verktoy">
@@ -49,8 +49,92 @@
   <main id="innhold">
 <section class="side">
 <div class="ramme">
-<h1>For lærere</h1>
-<p class="ingress" data-videre="lag.html">Denne siden har flyttet. Verktøyene finner du under <a href="lag.html">Lag til timen</a>, og de ferdige ressursene under <a href="tema/index.html">Tema</a>.</p>
+<h1>Til læreren</h1>
+<p class="ingress">Her finner du verktøyene på mattelab.no, ordnet etter hva du skal gjøre. Alt er gratis, og verken du eller elevene trenger å logge inn. De ferdige utforskerne, kortsettene og tavleoppgavene finner du under <a href="tema/index.html">Tema</a>.</p>
+
+<nav class="laerer-snarveier" aria-label="Hopp til">
+  <a href="#i-timen">I timen</a>
+  <a href="#lag">Lag eget materiell</a>
+  <a href="#kartlegg">Kartlegg og følg opp</a>
+  <a href="#planlegg">Planlegg</a>
+  <a href="#slik">Slik gjør du det</a>
+  <a href="#knappene">Knappene øverst</a>
+</nav>
+
+<div class="tekst">
+  <h2>Slik er siden bygd opp</h2>
+  <ul>
+    <li><strong>Tema</strong> har de ferdige ressursene: utforskere, kortsett, øvinger og tavleoppgaver, ordnet etter tema i 1T og R1.</li>
+    <li><strong>Til læreren</strong> (denne siden) har verktøyene. De lager oppgaver med nye tall og fasit hver gang.</li>
+    <li><strong>Opplegg</strong> har hele økter med tidsplan og lenker til ressursene.</li>
+    <li>Elevene trenger bare en lenke. Det de gjør, lagres i deres egen nettleser. Les mer om <a href="om.html#personvern">personvern</a>.</li>
+  </ul>
+</div>
+
+<div class="tema-blokk" id="i-timen">
+  <h2>I timen</h2>
+  <ul class="sim-kort-liste">
+    <li><a class="sim-kort" href="klassekamp.html"><svg class="sim-ikon" viewBox="0 0 120 72" aria-hidden="true"><rect class="strek-blekk" x="10" y="8" width="100" height="52" rx="3" style="stroke-width:3"/><path class="strek-dempet" d="M40 68h40M60 60v8"/><path class="strek-m1" d="M24 26h46M24 40h30"/><path class="strek-m2" d="M84 22q10 0 10 9t-10 9v6"/><circle class="fyll-m2" cx="84" cy="52" r="2.5"/></svg><span class="sim-kort-tekst"><span class="sim-kort-tittel">Klassekamp</span><span>En quiz for hele klassen. Spørsmålene på tavla, svarene på mobilen, med poeng og toppliste. Etter hvert spørsmål ser dere hvilke feil som går igjen.</span><span class="fag-merker"><span class="fag-merke t1">1T</span><span class="fag-merke r1">R1</span></span></span></a></li>
+    <li><a class="sim-kort" href="sprint.html"><svg class="sim-ikon" viewBox="0 0 120 72" aria-hidden="true"><circle class="strek-blekk" cx="40" cy="40" r="24" style="stroke-width:2.5"/><path class="strek-blekk" d="M34 12h12M40 12v4" style="stroke-width:2.5"/><path class="strek-m2" d="M40 40V24" style="stroke-width:3"/><path class="strek-m1" d="M40 40l11 8" style="stroke-width:3"/><path class="strek-dempet" d="M76 22H108M76 36H104M76 50H108" style="stroke-width:2.5"/><path class="strek-m1" d="M70 64l4 4 7-8" style="stroke-width:2.5"/></svg><span class="sim-kort-tekst"><span class="sim-kort-tittel">Sprint på skjermen</span><span>Elevene gjør så mange korte oppgaver de rekker på for eksempel 2 minutter. Svarene rettes med en gang, og en graf viser fremgangen fra dag til dag.</span><span class="fag-merker"><span class="fag-merke t1">1T</span><span class="fag-merke r1">R1</span></span></span></a></li>
+    <li><a class="sim-kort" href="tema/index.html"><svg class="sim-ikon" viewBox="0 0 120 72" aria-hidden="true"><path class="strek-dempet" d="M6 40H114M60 4V70"/><path class="strek-m1" d="M24 10Q60 106 96 10"/><circle class="fyll-blekk" cx="38" cy="40" r="3.5"/><circle class="fyll-blekk" cx="82" cy="40" r="3.5"/><circle class="fyll-m2" cx="60" cy="58" r="5"/></svg><span class="sim-kort-tekst"><span class="sim-kort-tittel">Utforskere og tavleoppgaver</span><span>Vis en utforsker på storskjermen. La elevene gjette før dere endrer verdiene, og forklare etterpå. Tavleoppgavene er laget for samtale i hele klassen.</span><span class="fag-merker"><span class="fag-merke t1">1T</span><span class="fag-merke r1">R1</span></span></span></a></li>
+  </ul>
+</div>
+
+<div class="tema-blokk" id="lag">
+  <h2>Lag eget materiell</h2>
+  <ul class="sim-kort-liste lag-hoved">
+    <li><a class="sim-kort" href="oppgavegenerator.html"><svg class="sim-ikon" viewBox="0 0 120 72" aria-hidden="true"><rect class="strek-dempet" x="12" y="6" width="56" height="60" rx="3" style="stroke-width:2.5"/><path class="strek-blekk" d="M20 18H58M20 28H52M20 38H56" style="stroke-width:2"/><path class="strek-m1" d="M20 52l4 4 8-9" style="stroke-width:2.5"/><rect class="strek-dempet" x="78" y="14" width="30" height="30" rx="5" style="stroke-width:2.5"/><circle class="fyll-m2" cx="86" cy="22" r="2.6"/><circle class="fyll-m2" cx="93" cy="29" r="2.6"/><circle class="fyll-m2" cx="100" cy="36" r="2.6"/><path class="strek-m2" d="M82 58H104M98 52l6 6-6 6" style="stroke-width:2"/></svg><span class="sim-kort-tekst"><span class="sim-kort-tittel">Arbeidsark og prøver</span><span>Arbeidsark, exit-lapper, sprintark, flervalg og «Finn feilen», med fasit og flere varianter. Vis oppgavene på tavla, eller del en lenke der elevene svarer og får retting med en gang.</span><span class="fag-merker"><span class="fag-merke t1">1T</span><span class="fag-merke r1">R1</span></span></span></a></li>
+    <li><a class="sim-kort" href="aktivitet.html"><svg class="sim-ikon" viewBox="0 0 120 72" aria-hidden="true"><rect class="strek-dempet" x="20" y="16" width="34" height="46" rx="3" transform="rotate(-10 37 39)" style="stroke-width:2.5"/><rect class="strek-m1" x="44" y="12" width="34" height="46" rx="3" style="stroke-width:3"/><rect class="strek-m2" x="70" y="18" width="34" height="46" rx="3" transform="rotate(10 87 41)" style="stroke-width:3"/><path class="strek-m1" d="M53 34h16M61 26v16"/></svg><span class="sim-kort-tekst"><span class="sim-kort-tittel">Aktivitet</span><span>Tarsia, domino, memory, loop-kort, bingo, skattejakt, repetisjonsstart og fire representasjoner. Velg aktiviteten og et tema, og skriv ut.</span><span class="fag-merker"><span class="fag-merke t1">1T</span><span class="fag-merke r1">R1</span></span></span></a></li>
+    <li><a class="sim-kort" href="utforskere/index.html"><svg class="sim-ikon" viewBox="0 0 120 72" aria-hidden="true"><path class="strek-dempet" d="M10 64H70M14 68V8"/><path class="strek-m1" d="M18 14Q38 96 66 14" style="stroke-width:2.5"/><path class="strek-blekk" d="M78 64H112L78 18Z" style="stroke-width:2"/><path class="strek-m2" d="M78 56h8v8" style="stroke-width:2"/></svg><span class="sim-kort-tekst"><span class="sim-kort-tittel">Figurer fra utforskerne</span><span>Still inn en graf eller en trekant i en utforsker, og last den ned som PNG eller SVG til egne oppgaver og presentasjoner.</span><span class="fag-merker"><span class="fag-merke">Verktøy</span></span></span></a></li>
+  </ul>
+</div>
+
+<div class="tema-blokk" id="kartlegg">
+  <h2>Kartlegg og følg opp</h2>
+  <ul class="sim-kort-liste">
+    <li><a class="sim-kort" href="oppgavegenerator.html?fag=1T&amp;visning=kartlegging"><svg class="sim-ikon" viewBox="0 0 120 72" aria-hidden="true"><rect class="strek-dempet" x="24" y="6" width="72" height="60" rx="3" style="stroke-width:2.5"/><path class="strek-m1" d="M33 20l4 4 7-8M33 36l4 4 7-8" style="stroke-width:2.5"/><path class="strek-blekk" d="M52 20H86M52 36H82M52 52H84" style="stroke-width:2"/><rect class="strek-dempet" x="33" y="47" width="10" height="10" rx="1"/></svg><span class="sim-kort-tekst"><span class="sim-kort-tittel">Kartlegging i 1T</span><span>Velg temaene, og del lenken. Hver elev får en kartlegging, og etterpå et løp med forklaringer og oppgaver på riktig nivå. Kodene fra elevene viser hvor klassen står.</span><span class="fag-merker"><span class="fag-merke t1">1T</span></span></span></a></li>
+    <li><a class="sim-kort" href="klar-for-1t.html"><svg class="sim-ikon" viewBox="0 0 120 72" aria-hidden="true"><rect class="strek-dempet" x="14" y="10" width="92" height="54" rx="4" style="stroke-width:2.5"/><path class="strek-blekk" d="M26 26h40M26 46h40" style="stroke-width:2.5"/><path class="strek-m1" d="M76 26l5 5 10-11"/><path class="strek-m2" d="M77 41l12 12M89 41L77 53"/></svg><span class="sim-kort-tekst"><span class="sim-kort-tittel">Klar for 1T</span><span>En kort kartlegging av det 1T bygger på, fra tall og brøk til likninger og Pytagoras. Eleven ser hva som sitter, og øver på riktig nivå med hint og løsning steg for steg.</span><span class="fag-merker"><span class="fag-merke gr">Grunnlag</span></span></span></a></li>
+    <li><a class="sim-kort" href="klar-for-1t-laerer.html"><svg class="sim-ikon" viewBox="0 0 120 72" aria-hidden="true"><rect class="strek-blekk" x="10" y="8" width="100" height="52" rx="3" style="stroke-width:3"/><path class="strek-dempet" d="M40 68h40M60 60v8"/><path class="strek-m1" d="M24 26h46M24 40h30"/><path class="strek-m2" d="M84 22q10 0 10 9t-10 9v6"/><circle class="fyll-m2" cx="84" cy="52" r="2.5"/></svg><span class="sim-kort-tekst"><span class="sim-kort-tittel">Klar for 1T: kodene fra elevene</span><span>Lim inn koden eleven sender deg. Du ser hva eleven kan, hvilke typiske feil som går igjen, hva som er viktigst nå, og får lenker til øving og arbeidsark på riktig steg.</span><span class="fag-merker"><span class="fag-merke gr">Grunnlag</span></span></span></a></li>
+    <li><a class="sim-kort" href="klasseoversikt.html"><svg class="sim-ikon" viewBox="0 0 120 72" aria-hidden="true"><rect class="strek-blekk" x="10" y="8" width="100" height="52" rx="3" style="stroke-width:3"/><path class="strek-dempet" d="M40 68h40M60 60v8"/><path class="strek-m1" d="M24 26h46M24 40h30"/><path class="strek-m2" d="M84 22q10 0 10 9t-10 9v6"/><circle class="fyll-m2" cx="84" cy="52" r="2.5"/></svg><span class="sim-kort-tekst"><span class="sim-kort-tittel">Klasseoversikt</span><span>Lim inn resultatkodene fra et oppgavesett, og se hvilke oppgaver og typiske feil som går igjen. Lag et oppfølgingssett med ett klikk. Åpnes fra oppgavegeneratoren, med settet.</span><span class="fag-merker"><span class="fag-merke">Verktøy</span></span></span></a></li>
+    <li><a class="sim-kort" href="fremgang.html"><svg class="sim-ikon" viewBox="0 0 120 72" aria-hidden="true"><rect class="strek-dempet" x="14" y="10" width="92" height="54" rx="4" style="stroke-width:2.5"/><path class="strek-blekk" d="M26 26h40M26 46h40" style="stroke-width:2.5"/><path class="strek-m1" d="M76 26l5 5 10-11"/><path class="strek-m2" d="M77 41l12 12M89 41L77 53"/></svg><span class="sim-kort-tekst"><span class="sim-kort-tittel">Min fremgang</span><span>Elevenes egen side: oppgavesett, sprinter og det de har bommet på, lagret bare i deres nettleser.</span><span class="fag-merker"><span class="fag-merke">Verktøy</span></span></span></a></li>
+  </ul>
+</div>
+
+<div class="tema-blokk" id="planlegg">
+  <h2>Planlegg</h2>
+  <ul class="sim-kort-liste">
+    <li><a class="sim-kort" href="opplegg/index.html"><svg class="sim-ikon" viewBox="0 0 120 72" aria-hidden="true"><circle class="strek-blekk" cx="36" cy="36" r="26" style="stroke-width:3"/><path class="strek-m1" d="M36 18V36L48 44"/><path class="strek-dempet" d="M72 16H112M72 30H112M72 44H104M72 58H96"/><path class="strek-m2" d="M66 16h0M66 30h0" style="stroke-width:5;stroke-linecap:round"/></svg><span class="sim-kort-tekst"><span class="sim-kort-tittel">Undervisningsopplegg</span><span>Hele økter på 45, 90 eller 135 minutter med tidsplan, plan for læreren, lenker til ressursene, tips og oppgaver.</span><span class="fag-merker"><span class="fag-merke t1">1T</span><span class="fag-merke r1">R1</span></span></span></a></li>
+    <li><a class="sim-kort" href="kompetansemaal.html"><svg class="sim-ikon" viewBox="0 0 120 72" aria-hidden="true"><rect class="strek-dempet" x="24" y="6" width="72" height="60" rx="3" style="stroke-width:2.5"/><path class="strek-m1" d="M33 20l4 4 7-8M33 36l4 4 7-8" style="stroke-width:2.5"/><path class="strek-blekk" d="M52 20H86M52 36H82M52 52H84" style="stroke-width:2"/><rect class="strek-dempet" x="33" y="47" width="10" height="10" rx="1"/></svg><span class="sim-kort-tekst"><span class="sim-kort-tittel">Ressurser etter kompetansemål</span><span>Kompetansemålene i 1T og R1, sitert ordrett, med lenker til ressursene på mattelab.no som passer.</span><span class="fag-merker"><span class="fag-merke t1">1T</span><span class="fag-merke r1">R1</span></span></span></a></li>
+  </ul>
+</div>
+
+<div class="tekst" id="slik">
+  <h2>Slik gjør du det</h2>
+  <dl class="laerer-oppskrifter">
+    <dt>En lekse som rettes av seg selv</dt>
+    <dd>Lag et sett i <a href="oppgavegenerator.html">oppgavegeneratoren</a>, og del lenken under «Del med elevene». Elevene sender deg en kort kode. Lim kodene inn i klasseoversikten, så ser du hva som går igjen.</dd>
+    <dt>Finne ut hvor klassen står</dt>
+    <dd>Velg temaene i <a href="oppgavegenerator.html?fag=1T&amp;visning=kartlegging">oppgavegeneratoren</a>, med «Kartlegging» valgt. Del lenken. Hver elev får et løp på sitt nivå, og klasseoversikten lager grupper per emne.</dd>
+    <dt>En elev som mangler grunnlaget</dt>
+    <dd>Gi eleven lenken til <a href="klar-for-1t.html">Klar for 1T</a>. Eleven sender deg en kode, og du limer den inn på <a href="klar-for-1t-laerer.html">siden for læreren</a>.</dd>
+    <dt>En rask start på timen</dt>
+    <dd>Kjør en <a href="sprint.html">sprint</a> på 2 minutter, eller en <a href="klassekamp.html">klassekamp</a> med 5 spørsmål.</dd>
+    <dt>Repetisjon før en prøve</dt>
+    <dd>Lag en <a href="aktivitet.html">aktivitet</a> som tarsia eller bingo, eller et arbeidsark med flere varianter og fasit.</dd>
+  </dl>
+  <p><a href="veiledning-oppgavegenerator.html">Slik bruker du oppgavegeneratoren</a> – en kort veiledning med bilder.</p>
+</div>
+
+<div class="tekst" id="knappene">
+  <h2>Knappene øverst på siden</h2>
+  <ul class="laerer-knapper">
+    <li><strong>Fagvalget</strong> (Alle fag, 1T eller R1) viser bare innholdet for faget ditt på temasidene, i oppgavegeneratoren og på aktivitetssiden. Valget huskes.</li>
+    <li><svg class="laerer-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18M4.5 4v11h15V4M12 15v3.5M8 21l4-2.5 4 2.5"/><path d="M8 11.5l2.5-3 2 2 3-3.5"/></svg> <strong>Tavlemodus</strong> gjør tekst og tall større på hele nettstedet, så utforskeren kan leses bakerst i rommet. Valget huskes til du slår det av.</li>
+    <li><svg class="laerer-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg> <strong>Lys og mørk modus.</strong> Lys modus er ofte best på projektor.</li>
+    <li><svg class="laerer-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg> <strong>Fullskjerm</strong> finnes under hver utforsker, med figuren til venstre og tall og glidere til høyre.</li>
+    <li><strong>Oppsett i lenken.</strong> Verdiene i en utforsker står i adressefeltet. Still inn et oppsett og trykk «Kopier lenke til oppsettet», så får elevene nøyaktig det samme.</li>
+  </ul>
+</div>
 </div>
 </section>
   </main>
@@ -63,6 +147,6 @@
     </div>
   </footer>
   <script type="module" src="statisk/js/felles.js"></script>
-<script type="module" src="statisk/js/videre.js"></script>
+
 </body>
 </html>

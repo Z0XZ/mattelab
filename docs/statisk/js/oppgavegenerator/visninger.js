@@ -13,6 +13,7 @@ import { tarsia, loop, domino, memory, bingo, skattejakt, start } from "./spill.
 import { flervalg, finnFeilen } from "./diagnose.js";
 import { representasjoner } from "./representasjoner.js";
 import { lagHefte } from "./hefte.js";
+import { kartlegging } from "../lop/visning.js";
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -242,7 +243,7 @@ for (const v of [arbeidsark, lapper, sprint]) v.gruppe = "ark";
  * (aktivitet.html). Begge sidene bruker de samme visningene og det samme lenkeformatet.
  */
 export const GRUPPER = { ark: "Ark og prøver", spill: "Spill og aktiviteter" };
-export const VISNINGER = { arbeidsark, lapper, sprint, start, flervalg, finnfeilen: finnFeilen, tarsia, loop, domino, memory, bingo, skattejakt, representasjoner };
+export const VISNINGER = { arbeidsark, lapper, sprint, start, flervalg, finnfeilen: finnFeilen, kartlegging, tarsia, loop, domino, memory, bingo, skattejakt, representasjoner };
 
 /** Én linje om hver visning, til kortene i steg 3. Den lange beskrivelsen står under det valgte kortet. */
 const KORT = {

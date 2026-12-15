@@ -3,6 +3,7 @@
 // eller med et tall på høyre side. Svaret står både som ulikhet og med intervaller.
 
 import { tex, koef, texPoly, faktor, fraRotter, ulike } from "./hjelp.js";
+import { intervallNokkel } from "../sprint/retting.js";
 
 const VARIANTER = [
   { verdi: "faktorisert", tekst: "Faktorisert form" },
@@ -19,6 +20,13 @@ export function ulikhetSvar(r1, r2, utenfor, streng) {
   return utenfor
     ? `$x ${lt} ${r1} \\lor x ${gt} ${r2}$, altså $x \\in \\langle \\leftarrow, ${r1} ${h} \\cup ${v} ${r2}, \\rightarrow \\rangle$`
     : `$${r1} ${lt} x ${lt} ${r2}$, altså $x \\in ${v} ${r1}, ${r2} ${h}$`;
+}
+
+/** Løsningsmengden som intervaller, til fasiten og nøklene for typiske feil. */
+export function intervaller(r1, r2, utenfor, streng) {
+  return utenfor
+    ? [{ lo: -Infinity, loMed: false, hi: r1, hiMed: !streng }, { lo: r2, loMed: !streng, hi: Infinity, hiMed: false }]
+    : [{ lo: r1, loMed: !streng, hi: r2, hiMed: !streng }];
 }
 
 export function lagOppgave(variant, r) {
@@ -78,10 +86,15 @@ export default {
     const svar = `$${o.svarTex}$, altså $${o.intervall}$`;
     return { instruks: "Løs ulikhetene.", tekst: `Løs ulikheten $${o.ulikhet}$.`, kort: tex(o.ulikhet), svar, losning: [...o.losning, svar], plass: 3, data: o };
   },
+  /** Løsningsmengden, som rettes automatisk (sprint/retting.js, type «ulikhet»). */
+  fasit({ data: o }) {
+    const streng = o.tegn === ">" || o.tegn === "<", [lt, gt] = streng ? ["<", ">"] : ["<=", ">="];
+    return { type: "ulikhet", intervaller: intervaller(o.r1, o.r2, o.utenfor, streng), tekst: o.utenfor ? `x ${lt} ${o.r1} eller x ${gt} ${o.r2}` : `${o.r1} ${lt} x ${lt} ${o.r2}` };
+  },
   /** Typiske feil, til flervalg og «finn feilen»: { svar, hva, steg, nokkel }. */
   feil({ data: o }) {
     const ut = [], streng = o.tegn === ">" || o.tegn === "<";
-    const legg = (r1, r2, utenfor, str, hva, steg) => { const svar = ulikhetSvar(r1, r2, utenfor, str); ut.push({ svar, hva, steg: [tex(o.ulikhet), ...steg, svar], nokkel: "s:" + svar.replace(/\s/g, "") }); };
+    const legg = (r1, r2, utenfor, str, hva, steg) => { const svar = ulikhetSvar(r1, r2, utenfor, str); ut.push({ svar, hva, steg: [tex(o.ulikhet), ...steg, svar], nokkel: intervallNokkel(intervaller(r1, r2, utenfor, str)) }); };
     legg(o.r1, o.r2, !o.utenfor, streng, `Valgte feil område på fortegnslinja. Uttrykket er ${o.a > 0 ? "positivt" : "negativt"} utenfor nullpunktene.`, [`Nullpunktene er $x = ${o.r1}$ og $x = ${o.r2}$.`]);
     legg(o.r1, o.r2, o.utenfor, !streng, streng ? "Tok med nullpunktene. Med $<$ eller $>$ er uttrykket ikke null, så endepunktene er ikke med." : "Glemte nullpunktene. Med $\\leq$ eller $\\geq$ er endepunktene med.", [`Nullpunktene er $x = ${o.r1}$ og $x = ${o.r2}$.`]);
     legg(-o.r2, -o.r1, o.utenfor, streng, "Fortegnsfeil i nullpunktene. Faktoren $(x - r)$ gir $x = r$.", [`Nullpunktene er $x = ${-o.r2}$ og $x = ${-o.r1}$.`]);

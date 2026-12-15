@@ -79,6 +79,15 @@ export default {
     const o = lagOppgave(r.velg(innst.varianter), r);
     return { ...tekster(o), plass: o.variant.startsWith("fra") ? 4 : 3, data: o };
   },
+  /**
+   * Fasit: topp- eller bunnpunktet som punkt, og uttrykket når det skal finnes. Nullpunktene og skjæringen med
+   * y-aksen er to svar i én oppgave, så den varianten har ingen automatisk fasit.
+   */
+  fasit({ data: o }) {
+    if (o.variant === "toppunkt") return { type: "vektor", verdier: [o.h, o.k], punkt: true, tekst: `(${o.h}, ${o.k})` };
+    if (o.variant === "nullpunkter") return null;
+    return { type: "uttrykk", f: (v) => o.f(v.x), tekst: texPoly(o.p).replace(/[{}]/g, "") };
+  },
   /** Typiske feil, til flervalg og «finn feilen»: { svar, hva, steg, nokkel }. */
   feil({ data: o }) {
     const ut = [];
@@ -86,9 +95,10 @@ export default {
     if (o.variant === "toppunkt") {
       const punkt = (h, navn) => `Symmetrilinje $x = ${h}$. ${navn} $(${h}, ${o.f(h)})$.`;
       const b = o.p[1], a2 = 2 * o.a;
+      // Feil punkt: nøkkelen er punktet, så det kjennes igjen når eleven skriver (x, y)
       if (o.h !== 0) {
-        legg(punkt(-o.h, o.navn), "Glemte minustegnet i $x = -\\dfrac{b}{2a}$.", [`$x = \\dfrac{${b}}{${a2}} = ${-o.h}$`, `$f(${-o.h}) = ${o.f(-o.h)}$`]);
-        legg(punkt(2 * o.h, o.navn), "Delte på $a$ i stedet for $2a$.", [`$x = -\\dfrac{${b}}{${o.a}} = ${2 * o.h}$`, `$f(${2 * o.h}) = ${o.f(2 * o.h)}$`]);
+        legg(punkt(-o.h, o.navn), "Glemte minustegnet i $x = -\\dfrac{b}{2a}$.", [`$x = \\dfrac{${b}}{${a2}} = ${-o.h}$`, `$f(${-o.h}) = ${o.f(-o.h)}$`], `vektor:${-o.h};${o.f(-o.h)}`);
+        legg(punkt(2 * o.h, o.navn), "Delte på $a$ i stedet for $2a$.", [`$x = -\\dfrac{${b}}{${o.a}} = ${2 * o.h}$`, `$f(${2 * o.h}) = ${o.f(2 * o.h)}$`], `vektor:${2 * o.h};${o.f(2 * o.h)}`);
       }
       legg(punkt(o.h, o.navn === "Bunnpunkt" ? "Toppunkt" : "Bunnpunkt"), `Valgte feil type punkt. Når $a ${o.a > 0 ? "> 0" : "< 0"}$, har grafen ${o.navn.toLowerCase()}.`, [`$x = ${o.h}$ og $f(${o.h}) = ${o.k}$`, `Siden $a ${o.a > 0 ? "> 0" : "< 0"}$, er det et ${o.navn === "Bunnpunkt" ? "toppunkt" : "bunnpunkt"}.`]);
     } else if (o.variant === "nullpunkter") {
@@ -110,7 +120,7 @@ export default {
       if (d !== 0 && Number.isInteger(y0 / d) && y0 / d !== 0) legg(form(y0 / d, -o.r1, -o.r2), "Fortegnsfeil i faktorene. Nullpunktet $x = r$ gir faktoren $(x - r)$.", [`$f(x) = a${faktor(-o.r1)}${faktor(-o.r2)}$`], nokkelUttrykk((x) => (y0 / d) * (x + o.r1) * (x + o.r2)));
       legg(form(-o.a, o.r1, o.r2), "Fortegnsfeil da du løste for $a$.", [`$a = ${-o.a}$`], nokkelUttrykk((x) => -o.a * (x - o.r1) * (x - o.r2)));
     }
-    // Typen har ingen automatisk fasit, så feilsvar som har samme verdi som det riktige, siles bort her
+    // Feilsvar som har samme verdi som det riktige, siles bort her (nullpunktvarianten har ingen automatisk fasit)
     const rett = nokkelUttrykk(o.f);
     return ut.filter((f) => f.nokkel !== rett);
   },

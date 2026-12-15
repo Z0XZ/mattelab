@@ -344,10 +344,12 @@ if (rot) {
     }
     const p = $("gen-skjulte");
     p.hidden = !skjulte.length;
-    const diagnose = skjulte.length > 0;
+    const diagnose = skjulte.some((t) => t === VISNINGER.flervalg.tittel || t === VISNINGER.finnfeilen.tittel);
+    const kart = skjulte.includes(VISNINGER.kartlegging.tittel);
     p.textContent = skjulte.length
       ? `Ikke vist nå: ${liste(skjulte)}. Settet har for få oppgaver som passer.`
         + (diagnose ? " Flervalg og «Finn feilen» trenger oppgavetyper med typiske feil." : "")
+        + (kart ? " Kartleggingen trenger oppgavetyper som rettes automatisk, for eksempel likninger, faktorisering eller stigningstall." : "")
         + " Legg til flere oppgavetyper, så kommer de tilbake."
       : "";
     if (skjulte.includes(VISNINGER[oppsett.visning].tittel)) {
@@ -404,9 +406,11 @@ if (rot) {
     const kode = await tilKortLenke({ v, tittel, ingress, blokker });
     const varianter = oppsett.visning === "arbeidsark" ? valgFor("arbeidsark").varianter : 1;
     const q = `?h=${kode}${$("gen-elev-losning").checked ? "" : "&l=0"}${varianter > 1 ? `&v=${varianter}` : ""}`;
-    const u = new URL("oppgavesett.html" + q, location.href);
+    // Kartleggingen har sin egen elevside
+    const side = oppsett.visning === "kartlegging" ? "kartlegging.html" : "oppgavesett.html";
+    const u = new URL(side + q, location.href);
     const lokal = u.protocol === "file:" || /^(localhost|127\.)/.test(u.hostname);
-    return { lokal: u.href, del: lokal ? "https://mattelab.no/oppgavesett.html" + q : u.href, q };
+    return { lokal: u.href, del: lokal ? `https://mattelab.no/${side}` + q : u.href, q };
   }
 
   let qrLastet = null;
@@ -496,7 +500,7 @@ if (rot) {
     a.href = l.lokal;
     // Klasseoversikten bruker den samme lenken som elevene, så oppgavene og resultatkodene stemmer
     const k = $("gen-klasse");
-    k.href = k.getAttribute("href").split("?")[0] + l.q;
+    k.href = k.getAttribute("href").split("?")[0].replace(/(klasseoversikt|kartlegging-oversikt)\.html$/, oppsett.visning === "kartlegging" ? "kartlegging-oversikt.html" : "klasseoversikt.html") + l.q;
     k.removeAttribute("aria-disabled");
     a.textContent = l.del.replace(/^https?:\/\//, "");
     sisteElev = l.del;

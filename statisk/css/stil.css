@@ -140,6 +140,12 @@ a.fag-kort:hover h3 { color: var(--farge); }
 /* Lærersiden: knappene øverst forklart med ikonene sine (som på fysikklab.no) */
 .tekst .laerer-knapper { list-style: none; padding-left: 0; }
 .laerer-knapper li { margin-bottom: .6rem; }
+.laerer-snarveier { display: flex; flex-wrap: wrap; gap: .4rem .5rem; margin: 1rem 0 1.5rem; }
+.laerer-snarveier a { padding: .3rem .75rem; border: 1px solid var(--rute-sterk); border-radius: 999px; text-decoration: none; }
+.laerer-snarveier a:hover, .laerer-snarveier a:focus-visible { border-color: currentColor; }
+.laerer-oppskrifter dt { font-weight: 600; margin-top: .8rem; }
+.laerer-oppskrifter dd { margin: .2rem 0 0; }
+#i-timen, #lag, #kartlegg, #planlegg, #slik, #knappene { scroll-margin-top: 1rem; }
 .laerer-ikon { width: 1.35rem; height: 1.35rem; vertical-align: -.3rem; margin-right: .2rem; padding: .1rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; border: 1px solid var(--rute-sterk); border-radius: 4px; }
 .merknad { margin-top: 1rem; font-size: .9375rem; color: var(--dempet); }
 .boks-info, .boks-advarsel { max-width: 46rem; margin-top: 1.25rem; padding: .8rem 1rem; background: var(--flate); border: 1px solid var(--rute); border-left: 3px solid var(--m1); border-radius: 6px; }
@@ -1701,3 +1707,21 @@ body[data-side="polynomdivisjon"] .sim:fullscreen .steg-forklaring { font-size: 
 .kl-lenker { white-space: nowrap; }
 .kl-feil h3 { font-size: 1.05rem; margin: 1rem 0 .3rem; }
 .kl-feil ul { margin: 0; padding-left: 1.2rem; display: grid; gap: .3rem; }
+
+/* Kartleggingen i 1T: planen i generatoren, figurer i oppgavene og klasseoversikten */
+.kp-emner { margin: .5rem 0 0; padding: 0; list-style: none; display: grid; gap: .9rem; }
+.kp-emne h3 { margin: 0 0 .3rem; font-size: 1.05rem; }
+.kp-nivaer { margin: 0; padding-left: 1.3rem; display: grid; gap: .3rem; font-size: .95rem; }
+.gr-figur { margin: .75rem 0; }
+.gr-figur .fig { max-width: min(100%, 28rem); }
+.gr-forkunnskap { margin: .5rem 0 0 !important; font-size: .9375rem; }
+.gr-laer-mer { font-size: .9375rem; }
+.kp-tabell td { font-family: var(--mono); text-align: center; white-space: nowrap; }
+.kp-tabell td.kp-kan { background: color-mix(in srgb, var(--m3) 16%, transparent); }
+.kp-tabell td.kp-start { background: color-mix(in srgb, var(--m2) 14%, transparent); }
+.kp-grupper { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: .75rem; }
+.kp-gruppe { padding: .8rem 1rem; background: var(--flate); border: 1px solid var(--rute-sterk); border-radius: 6px; }
+.kp-gruppe h3 { margin: 0 0 .2rem; font-size: 1.05rem; }
+.kp-gruppe ul { margin: .4rem 0 0; padding-left: 1.1rem; display: grid; gap: .5rem; font-size: .9375rem; }
+#ko-resultat > h2 { margin: 1.75rem 0 .6rem; }
+#ko-resultat .kl-feil h2 { margin: 1.75rem 0 .4rem; }
