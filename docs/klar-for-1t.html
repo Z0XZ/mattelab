@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Klar for 1T – mattelab.no</title>
-<meta name="description" content="Finn ut hva du kan og hva du bør øve på før 1T. En kort kartlegging av tall, brøk, prosent, potenser, algebra, likninger, lineære funksjoner og Pytagoras, med øving tilpasset deg.">
+<meta name="description" content="Finn ut hva du kan og hva du bør øve på før 1T. En kort kartlegging av tall, brøk, prosent, potenser, algebra, likninger, lineære funksjoner og Pytagoras, og et løp med forklaringer, eksempler, hint og øving tilpasset deg.">
 <link rel="icon" href="statisk/ikon.svg" type="image/svg+xml">
 <script>
   /* Settes før siden tegnes, så det ikke blinker ved mørk modus. */
@@ -52,23 +52,31 @@
 <p class="brodsmuler"><a href="tema/index.html">Tema</a> / Klar for 1T</p>
 
 <div class="gr kun-js" id="gr">
+  <!-- Start -->
   <section class="gr-del" id="gr-intro" aria-labelledby="gr-tittel">
     <h1 id="gr-tittel">Klar for 1T</h1>
-    <p class="ingress">Her finner du ut hva du allerede kan, og hva du bør øve på før 1T. Du får oppgaver fra åtte deler av matematikken som 1T bygger på. Oppgavene blir lettere eller vanskeligere etter hvordan det går.</p>
+    <p class="ingress">Her finner du ut hva du allerede kan, og hva du bør øve på før 1T. Etterpå får du et løp med forklaringer, eksempler og oppgaver tilpasset deg, helt til du er klar.</p>
     <ul class="gr-punkter">
-      <li>Det tar omtrent 20 minutter.</li>
+      <li>Kartleggingen tar omtrent 20 minutter.</li>
       <li>Bruk blyant og papir, men ikke kalkulator.</li>
       <li>Trykk «Jeg vet ikke» hvis du ikke vet. Da går du videre, og det er helt greit.</li>
-      <li>Til slutt ser du hva du kan, og hva du skal øve på først.</li>
     </ul>
-    <div class="gr-tidligere" id="gr-tidligere" hidden></div>
-    <p class="knapperad"><button type="button" class="knapp" id="gr-start">Start kartleggingen</button> <button type="button" class="knapp lys" id="gr-fortsett" hidden>Fortsett der du slapp</button></p>
+    <p class="knapperad"><button type="button" class="knapp" id="gr-start">Start kartleggingen</button> <button type="button" class="knapp" id="gr-fortsett" hidden>Fortsett kartleggingen</button> <button type="button" class="knapp" id="gr-til-veien" hidden>Gå til din vei</button></p>
+    <details class="gr-deler">
+      <summary>Har du en kode fra en annen maskin?</summary>
+      <form class="gr-hent" id="gr-hent-skjema">
+        <div class="gen-felt"><label for="gr-hent-kode">Lim inn koden din</label><input id="gr-hent-kode" type="text" autocomplete="off" spellcheck="false" placeholder="MLG2:…"></div>
+        <button type="submit" class="knapp lys liten">Fortsett med koden</button>
+        <p class="kamp-feil" id="gr-hent-feil" role="alert" hidden></p>
+      </form>
+    </details>
     <details class="gr-deler">
       <summary>De åtte delene</summary>
       <ol id="gr-deler-liste"></ol>
     </details>
   </section>
 
+  <!-- Kartleggingen -->
   <section class="gr-del" id="gr-kart" hidden aria-labelledby="gr-del-navn">
     <div class="gr-topp">
       <p class="gr-delnavn" id="gr-del-navn"></p>
@@ -87,34 +95,74 @@
     <p class="merknad gr-avbryt"><button type="button" class="os-lenkeknapp" id="gr-pause">Ta en pause</button>. Svarene dine er lagret, og du kan fortsette senere.</p>
   </section>
 
-  <section class="gr-del" id="gr-resultat" hidden aria-labelledby="gr-res-tittel">
-    <h1 id="gr-res-tittel">Resultatet ditt</h1>
+  <!-- Din vei til 1T -->
+  <section class="gr-del" id="gr-vei" hidden aria-labelledby="gr-vei-tittel">
+    <h1 id="gr-vei-tittel">Din vei til 1T</h1>
     <p class="ingress" id="gr-oppsummering"></p>
+    <div class="gr-anbefalt" id="gr-anbefalt"></div>
     <ol class="gr-kart" id="gr-kartet"></ol>
     <div class="gr-misoppfatninger" id="gr-misoppfatninger" hidden></div>
+    <section class="gr-testboks" aria-labelledby="gr-test-tittel">
+      <h2 id="gr-test-tittel">Klar for 1T-testen</h2>
+      <p id="gr-test-tekst">16 oppgaver fra steg 3 og 4 i alle delene, uten hint. Med 13 riktige er du klar for 1T. Ta den når du er ferdig med delene, eller når du vil se hvor du står.</p>
+      <p class="knapperad"><button type="button" class="knapp lys" id="gr-test-start">Ta testen</button></p>
+    </section>
     <section class="gr-kode" aria-labelledby="gr-kode-tittel">
-      <h2 id="gr-kode-tittel">Del resultatet med læreren</h2>
-      <p>Send koden til læreren din, for eksempel i en chat. Den inneholder bare navnet du skriver og hvor langt du kom i hver del.</p>
+      <h2 id="gr-kode-tittel">Koden din</h2>
+      <p>Send koden til læreren din, for eksempel i en chat. Med koden kan du også fortsette på en annen maskin. Den inneholder bare navnet du skriver, hvor langt du har kommet, og hvilke typiske feil vi så.</p>
       <div class="gen-felt"><label for="gr-navn">Navnet ditt (valgfritt)</label><input id="gr-navn" type="text" maxlength="30" autocomplete="off"></div>
       <p class="gr-kodefelt"><code id="gr-kodetekst"></code> <button type="button" class="knapp liten" id="gr-kopier">Kopier koden</button></p>
       <p class="lenkestatus" id="gr-kopistatus" role="status"></p>
     </section>
-    <p class="knapperad"><button type="button" class="knapp lys" id="gr-skriv">Skriv ut resultatet</button> <button type="button" class="knapp lys" id="gr-igjen">Ta kartleggingen på nytt</button></p>
+    <p class="knapperad"><button type="button" class="knapp lys" id="gr-skriv">Skriv ut</button> <button type="button" class="knapp lys" id="gr-igjen">Ta kartleggingen på nytt</button></p>
+  </section>
+
+  <!-- Øving på ett steg -->
+  <section class="gr-del" id="gr-ov" hidden aria-labelledby="gr-ov-tittel">
+    <p class="gr-tilbake"><button type="button" class="os-lenkeknapp" data-til-vei>← Din vei til 1T</button></p>
+    <h1 id="gr-ov-tittel" class="gr-ov-tittel"></h1>
+    <p class="gr-ov-steg" id="gr-ov-steg"></p>
+    <div class="gr-mestring" id="gr-mestring" aria-live="polite"></div>
+    <details class="gr-forklaring" id="gr-forklaring"><summary>Slik tenker du</summary><div id="gr-forklaring-tekst"></div></details>
+    <div class="gr-eksempel" id="gr-eksempel" hidden></div>
+    <p class="knapperad gr-ov-knapper"><button type="button" class="knapp lys liten" id="gr-se-eksempel">Se et eksempel</button></p>
+    <div class="gr-ovboks" id="gr-ovboks">
+      <p class="gr-merke" id="gr-ov-merke" hidden></p>
+      <div class="gr-oppgave" id="gr-ov-oppgave"></div>
+      <form class="gr-svarskjema" id="gr-ov-skjema" novalidate>
+        <label for="gr-ov-svar">Svaret ditt</label>
+        <input id="gr-ov-svar" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <p class="gr-forhand" id="gr-ov-forhand" aria-live="polite"></p>
+        <p class="merknad" id="gr-ov-hjelp"></p>
+        <p class="knapperad"><button type="submit" class="knapp" id="gr-ov-sjekk">Sjekk</button> <button type="button" class="knapp lys" id="gr-hint">Hint</button> <button type="button" class="knapp lys" id="gr-vis-losning">Vis løsningen</button></p>
+      </form>
+      <div class="gr-tilbakemelding" id="gr-tilbakemelding" role="status"></div>
+      <ol class="gr-hintliste" id="gr-hintliste" hidden></ol>
+      <p class="knapperad"><button type="button" class="knapp" id="gr-neste" hidden>Neste oppgave</button></p>
+    </div>
+  </section>
+
+  <!-- Sjekkpunkt og test -->
+  <section class="gr-del" id="gr-prov" hidden aria-labelledby="gr-prov-tittel">
+    <p class="gr-tilbake"><button type="button" class="os-lenkeknapp" data-til-vei>← Din vei til 1T</button></p>
+    <h1 id="gr-prov-tittel" class="gr-ov-tittel"></h1>
+    <p class="gr-ov-steg" id="gr-prov-info"></p>
+    <div class="gr-fremdrift" aria-hidden="true"><span id="gr-prov-fremdrift"></span></div>
+    <div id="gr-prov-innhold"></div>
   </section>
 </div>
 
 <div class="noscript-melding kun-uten-js">
-  <p><strong>Kartleggingen trenger JavaScript.</strong> Oppgavene lages i nettleseren, og ingenting sendes til noen tjener.</p>
+  <p><strong>Siden trenger JavaScript.</strong> Oppgavene lages i nettleseren, og ingenting sendes til noen tjener.</p>
 </div>
 
 <div class="tekst gen-om">
 <h2>For læreren</h2>
 <ul>
-  <li><strong>Kartleggingen</strong> dekker det 1T bygger mest på: tall og regnerekkefølge, brøk, prosent og forhold, potenser, algebra, likninger, lineære funksjoner, og areal, Pytagoras og formlikhet. Hver del har fire steg, fra omtrent mellomtrinnet til starten av 1T.</li>
-  <li><strong>Tilpasset:</strong> Hver del starter på steg 2. Et riktig svar gir et steg opp, og to feil på samme steg avslutter delen. Eleven får 2–6 oppgaver per del.</li>
-  <li><strong>Typiske feil:</strong> Når et svar passer med en vanlig misoppfatning, for eksempel å legge sammen tellerne og nevnerne, står den i resultatet.</li>
-  <li><strong>Øving:</strong> Fra resultatet går eleven rett til oppgaver på riktig steg, med tilbakemelding, hint, løsning steg for steg og nye oppgaver med nye tall. Oppgavetypene finnes også i <a href="oppgavegenerator.html">oppgavegeneratoren</a> under faget «Grunnlag», så du kan lage arbeidsark og prøver.</li>
-  <li><strong>Personvern:</strong> Svarene lagres bare i elevens nettleser. Resultatkoden inneholder bare navnet eleven skriver og hvor langt eleven kom i hver del.</li>
+  <li><strong>Kartleggingen</strong> dekker det 1T bygger mest på: tall og regnerekkefølge, brøk, prosent og forhold, potenser, algebra, likninger, lineære funksjoner, og areal, Pytagoras og formlikhet. Hver del har fire steg, fra omtrent mellomtrinnet til starten av 1T. Hver del starter på steg 2, og et riktig svar gir et steg opp.</li>
+  <li><strong>Løpet:</strong> Etter kartleggingen får eleven en anbefalt rekkefølge. Hvert steg har en kort forklaring, gjennomgåtte eksempler, oppgaver med nye tall, hint ett steg om gangen og forklaring av typiske feil. Et steg er mestret med 4 riktige av de 5 siste uten hint. Hver del avsluttes med et sjekkpunkt, og til slutt kommer Klar for 1T-testen.</li>
+  <li><strong>Koden:</strong> Eleven sender deg en kode. Lim den inn på <a href="klar-for-1t-laerer.html">lærersiden</a>, så ser du hva eleven kan, hvilke typiske feil som går igjen, og hva som er viktigst å øve på.</li>
+  <li><strong>Personvern:</strong> Alt lagres bare i elevens nettleser. Koden inneholder bare navnet eleven skriver, stegene og de typiske feilene.</li>
 </ul>
 </div>
 </div>

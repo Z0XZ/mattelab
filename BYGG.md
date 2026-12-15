@@ -58,7 +58,12 @@ Menyen har tre valg: Tema, Lag til timen (`kilde/sider/lag.html`) og Opplegg. «
 - Innholdet er åtte oppgavetyper i `statisk/js/oppgavetyper/grunnlag.js` (fag `GR`, «Grunnlag»): tall og regnerekkefølge, brøk, prosent og forhold, potenser, algebra, likninger, lineære funksjoner, og areal, Pytagoras og formlikhet. Hver har fire steg (innstillingen `steg`), og `lagSteg(n, r)` gir en oppgave på et bestemt steg. Typene virker også i generatoren, sprinten og på elevsiden.
 - Kartleggingen (`statisk/js/grunnlag/kartlegging.js`) starter på steg 2 i hver del. Et riktig svar gir et steg opp, og to feil på samme steg avslutter delen eller går ned til steg 1. Det gir 24–32 oppgaver.
 - Resultatet viser hva eleven kan per del, typiske feil fra svarene og lenker til øving på riktig steg (`oppgavesett.html` med én type og ett steg).
-- Resultatkoden er `MLG1:<dato>:<steg per del>:<typiske feil per del>:<navn>`. Alt lagres bare i elevens nettleser.
+- Etter kartleggingen får eleven «Din vei til 1T» med en anbefalt rekkefølge (`grunnlag/fremdrift.js`, `anbefalt`): algebra og likninger først, så potenser, brøk og funksjoner. Mangler grunnlaget i tall eller brøk, kommer det først.
+- Øvingen på et steg har en kort forklaring (`grunnlag/forklaringer.js`), eksempler med løsningen ett steg om gangen, hint (tipset og så løsningen ett steg om gangen) og forklaring av typiske feil. Bare svar på første forsøk uten hint teller mot mestring, og et steg er mestret med 4 riktige av de 5 siste. Hver fjerde oppgave er repetisjon fra et steg eleven har mestret før.
+- Hver del har et sjekkpunkt (5 oppgaver fra steg 2–4, bestått med 4). «Klar for 1T»-testen har steg 3 og 4 fra alle delene (16 oppgaver, bestått med 13).
+- Koden er `MLG2:<dato>:<kartlagt>:<nå (5 = ferdig)>:<test>:<typiske feil>:<navn>`. Typiske feil er `<del><steg><nøkkel>`, der nøkkelen er en hash av forklaringen uten tall (`feilNokkel`). `grunnlag/ordbok.js` finner forklaringen igjen ved å trekke oppgaver fra alle stegene. Den samme koden lar eleven fortsette på en annen maskin. MLG1-koder fra den første versjonen leses fortsatt.
+- Lærersiden `klar-for-1t-laerer.html` leser kodene (også en hel chat), grupperer dem per elev og viser stegene, utviklingen, de typiske feilene i klartekst, hva som er viktigst nå, og lenker til øving (`klar-for-1t.html?ov=<id>&steg=<n>`) og arbeidsark.
+- Alt lagres bare i elevens nettleser.
 - Bygget leser typene i `grunnlag.js` fra `lagType({ id, tittel, tema })`.
 - Rettingen godtar enheter etter tallet (`25 %`, `480 kr`, `10 cm`), og `forkortet: true` i fasiten krever en forkortet brøk.
 

@@ -1640,3 +1640,64 @@ body[data-side="polynomdivisjon"] .sim:fullscreen .steg-forklaring { font-size: 
   .gr-kort { break-inside: avoid; }
 }
 .gr-kort-topp { flex-direction: column; align-items: flex-start; }
+
+/* Klar for 1T: din vei, øving, sjekkpunkt og test */
+.gr-anbefalt { margin: 1rem 0 1.25rem; padding: 1rem 1.2rem; background: var(--flate); border: 1px solid var(--rute-sterk); border-left: 5px solid var(--m3); border-radius: 6px; }
+.gr-anbefalt p { margin: 0 0 .4rem; }
+.gr-anbefalt-etikett { font-size: .8125rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--dempet); }
+.gr-anbefalt-hva { font-size: 1.2rem; }
+.gr-andre { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; font-size: .8125rem; color: var(--dempet); margin-top: .3rem !important; }
+.gr-stegknapp { font: inherit; font-size: .8125rem; width: 2rem; height: 2rem; color: var(--blekk); background: var(--papir); border: 1.5px solid var(--rute-sterk); border-radius: 50%; cursor: pointer; }
+.gr-stegknapp.gr-mestret { border-color: var(--m3); }
+.gr-stegknapp:focus-visible { outline: 2px solid var(--m1); outline-offset: 2px; }
+.gr-testboks { margin: 1.5rem 0; padding: 1rem 1.2rem; background: var(--flate); border: 1px solid var(--rute-sterk); border-radius: 6px; }
+.gr-testboks h2 { margin: 0 0 .4rem; font-size: 1.2rem; }
+.gr-tilbake { margin: 0 0 .5rem; }
+.gr-ov-tittel { margin: 0; font-size: clamp(1.8rem, 4vw, 2.6rem); }
+.gr-ov-steg { margin: .25rem 0 1rem; font-size: 1.05rem; color: var(--dempet); }
+.gr-mestring { margin: 0 0 1rem; font-size: .9375rem; }
+.gr-mestring p { margin: 0 0 .35rem; }
+.gr-ruter { display: flex; gap: .3rem; }
+.gr-rute { width: 1.4rem; height: 1.4rem; border-radius: 4px; border: 2px solid var(--rute-sterk); }
+.gr-rute.gr-ja { background: var(--m3); border-color: var(--m3); }
+.gr-rute.gr-nei { border-color: var(--m2); background: repeating-linear-gradient(45deg, transparent 0 3px, var(--m2) 3px 4px); }
+.gr-mestret-boks, .gr-rad { margin-top: .6rem; padding: .7rem .9rem; background: var(--flate); border: 1px solid var(--rute-sterk); border-left: 4px solid var(--m3); border-radius: 6px; }
+.gr-rad { border-left-color: var(--m1); }
+.gr-forklaring { margin: 0 0 .75rem; padding: .6rem 1rem; background: var(--flate); border: 1px solid var(--rute-sterk); border-radius: 6px; }
+.gr-forklaring > summary { cursor: pointer; font-weight: 700; }
+.gr-forklaring p { margin: .5rem 0; max-width: 44rem; }
+.gr-eksempel { margin: 0 0 1rem; padding: .8rem 1rem; border: 1.5px dashed var(--rute-sterk); border-radius: 6px; }
+.gr-eksempel h2 { margin: 0 0 .4rem; font-size: 1.1rem; }
+.gr-eks-oppgave { font-family: var(--serif); font-size: 1.2rem; margin-bottom: .4rem; }
+.gr-losning { margin: .3rem 0 .5rem; padding-left: 1.4rem; display: grid; gap: .3rem; }
+.gr-ov-knapper { margin: 0 0 1rem; }
+.gr-ovboks { padding-top: .5rem; border-top: 1px solid var(--rute-sterk); }
+.gr-merke { display: inline-block; margin: 0 0 .5rem; font-size: .8125rem; font-weight: 600; padding: .1rem .55rem; color: var(--m1); border: 1px solid var(--m1); border-radius: 999px; }
+.gr-tilbakemelding p { margin: .4rem 0; }
+.gr-riktig { color: var(--m3); }
+.gr-feil { color: var(--blekk); }
+.gr-feil strong { color: var(--m2); }
+.gr-hintliste { margin: .5rem 0; padding: .6rem 1rem .6rem 2rem; background: var(--flate); border-left: 3px solid var(--m1); border-radius: 4px; display: grid; gap: .3rem; }
+.gr-stor { font-family: var(--serif); font-size: 1.8rem; font-weight: 600; margin: .5rem 0; }
+.gr-gjennomgang { padding-left: 1.4rem; display: grid; gap: .8rem; }
+.gr-gjennomgang p { margin: .2rem 0; }
+.gr-hent { display: grid; gap: .5rem; max-width: 28rem; margin-top: .5rem; }
+.gr-hent input { font: inherit; padding: .4rem .55rem; color: var(--blekk); background: var(--papir); border: 1.5px solid var(--rute-sterk); border-radius: 4px; }
+/* Lærersiden */
+.kl-felt textarea { width: 100%; font-family: var(--mono); font-size: .875rem; padding: .5rem; color: var(--blekk); background: var(--papir); border: 1.5px solid var(--rute-sterk); border-radius: 4px; }
+.kl-elev { margin: 1.5rem 0; padding: 1rem 1.2rem; background: var(--flate); border: 1px solid var(--rute-sterk); border-radius: 6px; }
+.kl-elev h2 { margin: 0 0 .3rem; }
+.kl-info, .kl-utvikling { margin: 0 0 .5rem; color: var(--dempet); }
+.kl-viktigst { margin: .5rem 0 1rem; padding: .6rem .9rem; border-left: 4px solid var(--m3); background: var(--papir); border-radius: 4px; }
+.kl-viktigst h3 { margin: 0 0 .3rem; font-size: 1.05rem; }
+.kl-viktigst ol { margin: 0; padding-left: 1.3rem; }
+.kl-tabell-ramme { overflow-x: auto; }
+.kl-tabell { border-collapse: collapse; width: 100%; font-size: .9375rem; }
+.kl-tabell th, .kl-tabell td { padding: .4rem .5rem; text-align: left; border-bottom: 1px solid var(--rute); vertical-align: top; }
+.kl-tabell thead th { font-size: .8125rem; color: var(--dempet); }
+.kl-tall { font-family: var(--mono); white-space: nowrap; }
+.kl-viktig th { box-shadow: inset 4px 0 0 var(--m3); }
+.kl-opp { color: var(--m3); font-family: var(--sans); font-size: .8125rem; }
+.kl-lenker { white-space: nowrap; }
+.kl-feil h3 { font-size: 1.05rem; margin: 1rem 0 .3rem; }
+.kl-feil ul { margin: 0; padding-left: 1.2rem; display: grid; gap: .3rem; }
