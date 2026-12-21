@@ -77,7 +77,7 @@ export function feilNokkel(hva) {
 export function fraKartlegging(f, k) {
   const ny = { ...f, kartlagt: [...k.mestret], naa: f.naa.map((n, i) => Math.max(n, k.mestret[i])), dato: k.slutt || Date.now(), feil: [], feilTekst: { ...f.feilTekst } };
   for (const x of k.feilsvar) {
-    const n = `${x.del}${x.steg}${feilNokkel(x.hva)}`;
+    const n = `${x.del.toString(36)}${x.steg}${feilNokkel(x.hva)}`;
     if (!ny.feil.includes(n)) ny.feil.push(n);
     ny.feilTekst[n] = x.hva;
   }
@@ -139,7 +139,7 @@ export function lagOrdbok(deler, antall = 250) {
         let o;
         try { o = t.lagSteg(steg, lagTilfeldigFra(90001 + 1000 * steg + n)); } catch (e) { continue; }
         for (const f of t.feil(o)) {
-          const k = `${i}${steg}${feilNokkel(f.hva)}`;
+          const k = `${i.toString(36)}${steg}${feilNokkel(f.hva)}`;
           if (!(k in ut)) ut[k] = f.hva;
         }
       }

@@ -10,6 +10,22 @@ const VARIANTER = [
   { verdi: "monotoni", tekst: "Når vokser og avtar funksjonen?" },
 ];
 
+/** Fasit for topp- og bunnpunktet: «toppunkt (1, 3), bunnpunkt (3, -1)». */
+export const punktFasit = (topp, bunn) => ({ type: "deler", hjelp: "Skriv for eksempel: toppunkt (1, 3), bunnpunkt (3, -1).",
+  deler: [{ navn: "Toppunkt", ord: ["topp"], fasit: { type: "vektor", punkt: true, verdier: topp } }, { navn: "Bunnpunkt", ord: ["bunn"], fasit: { type: "vektor", punkt: true, verdier: bunn } }],
+  tekst: `toppunkt (${topp[0]}, ${topp[1]}), bunnpunkt (${bunn[0]}, ${bunn[1]})` });
+
+/** Fasit for hvor f vokser og avtar, når f′(x) = 3a(x − r1)(x − r2) med r1 < r2. */
+export function monotoniFasit(a, r1, r2) {
+  const ytre = [{ lo: -Infinity, loMed: false, hi: r1, hiMed: false }, { lo: r2, loMed: false, hi: Infinity, hiMed: false }];
+  const indre = [{ lo: r1, loMed: false, hi: r2, hiMed: false }];
+  const [v, av] = a > 0 ? [ytre, indre] : [indre, ytre];
+  const t = (l) => (l.length === 2 ? `x < ${r1} eller x > ${r2}` : `${r1} < x < ${r2}`);
+  return { type: "deler", hjelp: "Skriv for eksempel: vokser for x < 1 eller x > 3, avtar for 1 < x < 3.",
+    deler: [{ navn: "Vokser", ord: ["vokser", "øker", "stiger"], fasit: { type: "ulikhet", intervaller: v } }, { navn: "Avtar", ord: ["avtar", "synker", "minker"], fasit: { type: "ulikhet", intervaller: av } }],
+    tekst: `vokser for ${t(v)}, avtar for ${t(av)}` };
+}
+
 export function lagOppgave(variant, r) {
   const o = { variant };
   o.a = r.velg([1, -1]);
@@ -71,7 +87,11 @@ export default {
     return { ...tekster(o), data: o };
   },
   sprint: ["nullpunkter"],
-  fasit: ({ data: o }) => (o.variant === "nullpunkter" ? { type: "tall", verdier: [o.r1, o.r2], flere: true, tekst: `x = ${o.r1} og x = ${o.r2}` } : null),
+  fasit({ data: o }) {
+    if (o.variant === "nullpunkter") return { type: "tall", verdier: [o.r1, o.r2], flere: true, tekst: `x = ${o.r1} og x = ${o.r2}` };
+    if (o.variant === "punkter") return punktFasit(o.topp, o.bunn);
+    return monotoniFasit(o.a, o.r1, o.r2);
+  },
   /** Typiske feil, til flervalg og «finn feilen»: { svar, hva, steg, nokkel }. */
   feil({ data: o }) {
     const ut = [], f = (x) => verdi(o.p, x);
@@ -84,14 +104,22 @@ export default {
       if (D > 0) { const v = [(-B - Math.sqrt(D)) / (2 * A), (-B + Math.sqrt(D)) / (2 * A)].sort((s, t) => s - t), t = (x) => (Number.isInteger(x) ? String(x) : `${texDes(x, 2)}`); legg(`$x ${v.every(Number.isInteger) ? "=" : "\\approx"} ${t(v[0])}$ og $x ${v.every(Number.isInteger) ? "=" : "\\approx"} ${t(v[1])}$`, "Glemte å gange med eksponenten da du deriverte.", [`$f'(x) = ${texPoly([C, B, A])}$`], nokkelTall(v)); }
     } else if (o.variant === "punkter") {
       legg(`Toppunkt $(${o.bunn[0]}, ${o.bunn[1]})$, bunnpunkt $(${o.topp[0]}, ${o.topp[1]})$.`, "Byttet toppunkt og bunnpunkt. Sjekk fortegnet til $f'$ på hver side.", [fd, `$f(${o.r1}) = ${o.y1}$ og $f(${o.r2}) = ${o.y2}$.`]);
+      ut[ut.length - 1].som = punktFasit(o.bunn, o.topp);
       legg(`Toppunkt $(${o.topp[0]}, 0)$, bunnpunkt $(${o.bunn[0]}, 0)$.`, "Brukte $f'(x) = 0$ som $y$-verdi. $y$-verdien er $f(x)$.", [fd, `$f'(${o.r1}) = 0$ og $f'(${o.r2}) = 0$.`]);
+      ut[ut.length - 1].som = punktFasit([o.topp[0], 0], [o.bunn[0], 0]);
       legg(`Toppunkt $(${-o.topp[0]}, ${f(-o.topp[0])})$, bunnpunkt $(${-o.bunn[0]}, ${f(-o.bunn[0])})$.`, "Fortegnsfeil i nullpunktene til $f'$.", [`$f'(x) = ${koef(3 * o.a)}${faktor(-o.r1)}${faktor(-o.r2)}$`]);
+      ut[ut.length - 1].som = punktFasit([-o.topp[0], f(-o.topp[0])], [-o.bunn[0], f(-o.bunn[0])]);
     } else {
       const ytre = `$x < ${o.r1}$ og $x > ${o.r2}$`, indre = `$${o.r1} < x < ${o.r2}$`;
       const [vokser, avtar] = o.a > 0 ? [ytre, indre] : [indre, ytre];
       legg(`Vokser for ${avtar}. Avtar for ${vokser}.`, "Byttet vokser og avtar. $f$ vokser der $f'(x) > 0$.", [fd]);
+      ut[ut.length - 1].som = monotoniFasit(-o.a, o.r1, o.r2);
       const ytre2 = `$x < ${-o.r2}$ og $x > ${-o.r1}$`, indre2 = `$${-o.r2} < x < ${-o.r1}$`;
-      legg(`Vokser for ${o.a > 0 ? ytre2 : indre2}. Avtar for ${o.a > 0 ? indre2 : ytre2}.`, "Fortegnsfeil i nullpunktene til $f'$.", [`$f'(x) = ${koef(3 * o.a)}${faktor(-o.r1)}${faktor(-o.r2)}$`]);
+      // Med symmetriske nullpunkter (−r og r) gir fortegnsfeilen det riktige svaret
+      if (o.r1 + o.r2 !== 0) {
+        legg(`Vokser for ${o.a > 0 ? ytre2 : indre2}. Avtar for ${o.a > 0 ? indre2 : ytre2}.`, "Fortegnsfeil i nullpunktene til $f'$.", [`$f'(x) = ${koef(3 * o.a)}${faktor(-o.r1)}${faktor(-o.r2)}$`]);
+        ut[ut.length - 1].som = monotoniFasit(o.a, -o.r2, -o.r1);
+      }
     }
     return ut;
   },

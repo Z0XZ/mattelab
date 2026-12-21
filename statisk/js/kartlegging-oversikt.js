@@ -10,7 +10,6 @@ import { fraKortLenke, rensOppsett, tilLenke, nyttFro, tomtOppsett } from "./opp
 import { VISNINGER } from "./oppgavegenerator/visninger.js";
 import { settNokkel } from "./oppgavegenerator/elevoppgaver.js";
 import { emnerFra } from "./lop/emner.js";
-import { NIVAER_1T } from "./lop/nivaer1t.js";
 import { antallSteg, lagOrdbok, anbefalt, ferdig } from "./lop/motor.js";
 import { lesKode, fraKode, sluttsjekk } from "./lop/kode1t.js";
 import { rapportHtml, navnHtml, medNavn, kobleTil } from "./lop/rapport.js";
@@ -34,7 +33,7 @@ async function start() {
   const her = location.hostname === "mattelab.no";
   const ovLenke = (i, n) => (her ? new URL("kartlegging.html", location.href).href : "https://mattelab.no/kartlegging.html") + `?h=${h}&ov=${emner[i].id}&steg=${n}`;
   const arkLenke = (i, n) => {
-    const d = NIVAER_1T[emner[i].id];
+    const d = emner[i].def;
     const o = { ...tomtOppsett(), tittel: `${emner[i].tittel}, nivå ${n}`, ingress: "",
       blokker: [{ type: emner[i].id, innst: { ...emner[i].typeDef.innstillinger.reduce((a, x) => ({ ...a, [x.id]: x.standard }), {}), [d.innst]: d.nivaer[n - 1].verdier }, antall: 6, samlet: true, fro: nyttFro() }] };
     return `oppgavegenerator.html?h=${tilLenke(o)}`;
@@ -103,7 +102,7 @@ async function start() {
     const telling = new Map();
     for (const { k } of rader) for (const n of new Set(k.feil)) telling.set(n, (telling.get(n) || 0) + 1);
     const feil = [...telling.entries()].filter(([n]) => ordbok[n]).sort((a, b) => b[1] - a[1]).slice(0, 10);
-    const feilHtml = feil.length ? `<div class="kl-feil"><h2>Typiske feil som går igjen</h2><ul>${feil.map(([n, antall]) => `<li><strong>${antall} ${antall === 1 ? "elev" : "elever"}, ${esc(emner[Number(n[0])].tittel)}, nivå ${n[1]}:</strong> ${tilHtml(ordbok[n])}</li>`).join("")}</ul></div>` : "";
+    const feilHtml = feil.length ? `<div class="kl-feil"><h2>Typiske feil som går igjen</h2><ul>${feil.map(([n, antall]) => `<li><strong>${antall} ${antall === 1 ? "elev" : "elever"}, ${esc(emner[parseInt(n[0], 36)].tittel)}, nivå ${n[1]}:</strong> ${tilHtml(ordbok[n])}</li>`).join("")}</ul></div>` : "";
 
     // Grupper per emne: hvem trenger hvilket nivå
     const grupper = emner.map((e, i) => {

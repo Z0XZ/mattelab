@@ -123,7 +123,7 @@ export default {
   },
   sprint: ["lengde", "skalar", "ortogonal", "parallell", "figur"],
   fasit({ data: o }) {
-    if (o.variant === "mellom") return null;
+    if (o.variant === "mellom") return { type: "vektor", verdier: o.u, tekst: `[${o.u[0]}, ${o.u[1]}]` };
     if (o.variant === "lengde") return { type: "tall", verdier: [o.fasit], desimaler: Number.isInteger(o.fasit) ? null : 1, tekst: Number.isInteger(o.fasit) ? String(o.fasit) : `sqrt(${o.u[0] ** 2 + o.u[1] ** 2})` };
     return { type: "tall", verdier: [o.fasit], tekst: String(o.fasit) };
   },
@@ -140,7 +140,7 @@ export default {
       if (m) tall(Math.sqrt(m), rotTex(m), "Trakk fra i stedet for å legge sammen kvadratene.", [`\\overrightarrow{AB} = [${x}, ${y}]`, `|\\overrightarrow{AB}| = \\sqrt{${Math.max(x * x, y * y)} - ${Math.min(x * x, y * y)}}`]);
     } else if (o.variant === "mellom") {
       const [A, B] = [o.A, o.B];
-      const vek = (x, y, hva, steg) => ut.push({ svar: `$[${x}, ${y}]$`, hva, steg: steg.map((s) => `$${s}$`), nokkel: `v:${x};${y}` });
+      const vek = (x, y, hva, steg) => ut.push({ svar: `$[${x}, ${y}]$`, hva, steg: steg.map((s) => `$${s}$`), nokkel: `vektor:${x};${y}` });
       vek(A[0] - B[0], A[1] - B[1], "Trakk fra i feil rekkefølge. $\\overrightarrow{AB}$ er sluttpunkt minus startpunkt: $B - A$.", [`\\overrightarrow{AB} = [${A[0]} - ${P(B[0])}, ${A[1]} - ${P(B[1])}]`]);
       vek(A[0] + B[0], A[1] + B[1], "La sammen koordinatene. $\\overrightarrow{AB} = [x_B - x_A, y_B - y_A]$.", [`\\overrightarrow{AB} = [${A[0]} + ${P(B[0])}, ${A[1]} + ${P(B[1])}]`]);
       if (B[0] - A[0] !== B[1] - A[1]) vek(B[1] - A[1], B[0] - A[0], "Byttet koordinatene.", [`\\overrightarrow{AB} = [${B[1] - A[1]}, ${B[0] - A[0]}]`]);

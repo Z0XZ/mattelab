@@ -67,13 +67,14 @@ Menyen har tre valg: Tema, Til læreren (`kilde/sider/laerer.html`) og Opplegg. 
 - Bygget leser typene i `grunnlag.js` fra `lagType({ id, tittel, tema })`.
 - Rettingen godtar enheter etter tallet (`25 %`, `480 kr`, `10 cm`), og `forkortet: true` i fasiten krever en forkortet brøk.
 
-## Kartlegging i 1T
+## Kartlegging i 1T og R1
 
 Læreren velger «Kartlegging» i steg 3 i oppgavegeneratoren. Elevene får `kartlegging.html?h=…` (`statisk/js/kartlegging.js`), og læreren åpner `kartlegging-oversikt.html?h=…` (`statisk/js/kartlegging-oversikt.js`) med lenken «Klasseoversikt».
 
 - Den felles motoren for «Klar for 1T» og kartleggingen er `statisk/js/lop/`: `motor.js` (kartleggingen, fremdriften, mestringen, sjekkpunktene og ordboka for typiske feil) og `side.js` (siden, med de samme id-ene `gr-*` på begge sidene). `klar-for-1t.js` og `kartlegging.js` gir bare innholdet og tekstene.
-- Nivåene står i `lop/nivaer1t.js`: hvilke varianter av hver oppgavetype som hører til nivå 1–3, en kort forklaring til hvert nivå, og forkunnskapen i «Klar for 1T» som typen bygger på. Bare typer med automatisk fasit på alle nivåene er med. `lop/emner.js` gjør hver type i settet til et emne (høyst åtte).
-- Koden er `MLT1:<sett>:<dato>:<kartlagt>:<nå>:<sluttsjekk>:<typiske feil>:<navn>` (`lop/kode1t.js`). sett er fingeravtrykket av lenken, så klasseoversikten bare tar med koder fra den samme kartleggingen.
+- Nivåene står i `lop/nivaer1t.js` (1T) og `lop/nivaerr1.js` (R1): hvilke varianter av hver oppgavetype som hører til nivå 1–3, en kort forklaring til hvert nivå, og forkunnskapen. I 1T er forkunnskapen en del i «Klar for 1T» (`{ del, steg }`), i R1 en lenke til et tema fra 1T (`{ href, tekst }`). Bare varianter med automatisk fasit er med. Typer som er i begge fag (for eksempel derivasjonsregler), har egne nivåer i hvert fag.
+- `lop/emner.js` gjør hver type i settet til et emne. Valgene for «Kartlegging» i generatoren er lengden (kort: høyst 8 emner, omtrent et kvarter; lang: høyst 20 emner, opp mot 45 minutter) og faget nivåene hentes fra (standard: R1 når settet har en type som bare er i R1, ellers 1T). Valgene kommer med i elevlenken bare når de ikke er standard, så eldre lenker og koder er de samme.
+- Koden er `MLT1:<sett>:<dato>:<kartlagt>:<nå>:<sluttsjekk>:<typiske feil>:<navn>` (`lop/kode1t.js`). sett er fingeravtrykket av lenken, så klasseoversikten bare tar med koder fra den samme kartleggingen. Kartlagt og nå har ett siffer per emne (opptil 20). I de typiske feilene er emnet ett tegn i base 36 (0–9, så a–j), så koder med høyst ti emner er som før.
 - Klasseoversikten viser elevene og emnene, typiske feil som går igjen og grupper per emne med lenker til arbeidsark og øving på riktig nivå.
 - Nivåene bruker bare varianter som rettes automatisk. Varianter uten fasit (for eksempel nullpunktene til en andregradsfunksjon) er ikke med. Typer med `apen: true` kan ikke kartlegges. Trigonometri og derivasjon kommer senere.
 
@@ -227,7 +228,7 @@ Siden `oppgavesett.html?h=…` (kilde i `kilde/sider/`, skript `statisk/js/oppga
 
 ## Sprint på skjermen
 
-Svartypene i `fasit(oppgave)` er `tall`, `uttrykk`, `par` (for eksempel `s = 2, t = -1`) `vektor` (`[3, -2]`, eller et punkt `(3, -2)` med `punkt: true`) og `ulikhet` (`intervaller`, en liste med `{lo, hi, loMed, hiMed}`). En ulikhet kan skrives som `x < 1 eller x > 5`, `-2 <= x <= 3`, med ≤ og ≥, eller som intervaller med ∪. Typiske feil for ulikheter har nøkkelen `intervallNokkel(...)` (`ul:…`). Et `uttrykk` kan kreve en form: `forenklet`, `utvidet`, `faktorisert` eller `enBrok` (én brøk), og `formMelding` gir en egen melding når uttrykket er likt, men står på feil form. Oppgaver med figur viser figuren også i sprinten. Sprinten er for drill i tempo: sett `sprint` bare på varianter som øver én ferdighet i ett eller to korte steg, med kort tekst og uten en praktisk situasjon. Testene stopper sprintvarianter med for lang tekst.
+Svartypene i `fasit(oppgave)` er `tall`, `uttrykk`, `par` (for eksempel `s = 2, t = -1`) `vektor` (`[3, -2]`, eller et punkt `(3, -2)` med `punkt: true`) `ulikhet` (`intervaller`, en liste med `{lo, hi, loMed, hiMed}`), `deler` (et svar med flere navngitte deler, som «toppunkt (1, 3), bunnpunkt (3, -1)» eller «vokser for …, avtar for …»; delene finnes med ordene i `ord`, eller i rekkefølge) og `linje` (en parameterframstilling: alle framstillinger av den samme linja godtas, som `x = 1 + 2t, y = 3 - t` eller `[x, y] = [1, 3] + t[2, -1]`). Et typisk feilsvar kan ha `som`, en egen fasit for feilsvaret; da kjennes feilen igjen når den fasiten godtar elevens svar. En ulikhet kan skrives som `x < 1 eller x > 5`, `-2 <= x <= 3`, med ≤ og ≥, eller som intervaller med ∪. Typiske feil for ulikheter har nøkkelen `intervallNokkel(...)` (`ul:…`). Et `uttrykk` kan kreve en form: `forenklet`, `utvidet`, `faktorisert` eller `enBrok` (én brøk), og `formMelding` gir en egen melding når uttrykket er likt, men står på feil form. Oppgaver med figur viser figuren også i sprinten. Sprinten er for drill i tempo: sett `sprint` bare på varianter som øver én ferdighet i ett eller to korte steg, med kort tekst og uten en praktisk situasjon. Testene stopper sprintvarianter med for lang tekst.
 
 Siden `sprint.html` (kilde i `kilde/sider/`) lar elevene gjøre så mange oppgaver de rekker på 1–5 minutter.
 

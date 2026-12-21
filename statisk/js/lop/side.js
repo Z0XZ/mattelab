@@ -178,7 +178,7 @@ export function startLop(cfg) {
     }).join("");
     // Typiske feil fra kartleggingen
     const ordbok = f.feil.length ? { ...cfg.ordbok(), ...f.feilTekst } : {};
-    const feil = f.feil.map((n) => ({ del: Number(n[0]), steg: Number(n[1]), hva: ordbok[n] })).filter((x) => x.hva && D[x.del]);
+    const feil = f.feil.map((n) => ({ del: parseInt(n[0], 36), steg: Number(n[1]), hva: ordbok[n] })).filter((x) => x.hva && D[x.del]);
     $("gr-misoppfatninger").hidden = !feil.length;
     $("gr-misoppfatninger").innerHTML = feil.length ? `<h2>Dette så vi i kartleggingen</h2><p>Dette er vanlige feil, og de er lette å rette opp når du vet om dem.</p><ul>`
       + feil.map((x) => `<li><strong>${esc(D[x.del].tittel)}, ${ord} ${x.steg}:</strong> ${tilHtml(x.hva)}</li>`).join("") + `</ul>` : "";

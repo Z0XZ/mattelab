@@ -28,6 +28,8 @@ export function typiskFeil(typeDef, o, fasit, tekst) {
   for (let indeks = 0; indeks < liste.length; indeks++) {
     const f = liste[indeks], k = String(f.nokkel || "");
     try {
+      // Feilsvar med en egen fasit (svar med flere deler): godtar den elevens svar, er det denne feilen
+      if (f.som) { if (sjekk(f.som, t).riktig) return { feil: f, indeks }; continue; }
       if (k === "ingen") { if (/ingen/i.test(t)) return { feil: f, indeks }; continue; }
       // Ulikheter: den samme løsningsmengden, uansett hvordan den er skrevet
       if (k.startsWith("ul:")) { const l = ulikhetIntervaller(t); if (l && intervallNokkel(l) === k) return { feil: f, indeks }; continue; }

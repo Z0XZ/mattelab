@@ -65,6 +65,8 @@ import vektorer from "../oppgavetyper/vektorer.js";
 import derivertgraf from "../oppgavetyper/derivertgraf.js";
 import grensergraf from "../oppgavetyper/grensergraf.js";
 import vektorfigurer from "../oppgavetyper/vektorfigurer.js";
+import parameterframstilling from "../oppgavetyper/parameterframstilling.js";
+import omvendte from "../oppgavetyper/omvendte-funksjoner.js";
 import vekstgraf from "../oppgavetyper/vekstgraf.js";
 import likningergraf from "../oppgavetyper/likningergraf.js";
 import funksjonsgraf from "../oppgavetyper/funksjonsgraf.js";
@@ -81,11 +83,11 @@ export const TYPER = [
   lineaereLikninger, andregradslikninger, likningssett, andregradsulikheter, likningergraf,
   stigningstall, andregradsfunksjoner, rasjonale, grafer, funksjonsgraf, giEtEksempel, passerIkkeInn, alltidNoenAldri,
   grenseverdier, grensergraf,
-  vekstfart, vekstfartgraf, tangentlikning, derivasjonsregler, ekstremalpunkter, derivertgraf,
+  vekstfart, vekstfartgraf, tangentlikning, derivasjonsregler, ekstremalpunkter, derivertgraf, omvendte,
   logaritmer,
   vekstgraf,
   trigonometri, trekantsetninger, trigfigurer,
-  vektorer, vektorfigurer,
+  vektorer, vektorfigurer, parameterframstilling,
   // «Klar for 1T»: grunnlaget fra mellomtrinnet og ungdomsskolen (fag GR), i fire steg per del
   ...GRUNNLAG,
 ];

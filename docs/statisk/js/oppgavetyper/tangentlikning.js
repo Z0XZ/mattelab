@@ -42,6 +42,11 @@ export function lagOppgave(niva, r) {
   return o;
 }
 
+/** Fasit for tangeringspunktet og tangenten: «(1, 2) og y = 3x - 1». */
+export const punktOgLinje = (p, a, b) => ({ type: "deler", hjelp: "Skriv for eksempel: (1, 2) og y = 3x - 1.",
+  deler: [{ navn: "Tangeringspunktet", ord: ["tangeringspunkt"], fasit: { type: "vektor", punkt: true, verdier: p } }, { navn: "Tangenten", ord: ["tangenten"], fasit: { type: "uttrykk", f: (v) => a * v.x + b, form: "utvidet" } }],
+  tekst: `(${p[0]}, ${p[1]}) og ${texLinje(a, b)}` });
+
 /** y = ax + b i TeX. */
 export function texLinje(a, b) {
   const at = a === 0 ? "" : a === 1 ? "x" : a === -1 ? "-x" : `${a}x`;
@@ -99,7 +104,7 @@ export default {
     };
   },
   sprint: [1, 2],
-  fasit: ({ data: o }) => (o.niva === 4 ? null : { type: "uttrykk", f: (v) => o.a * v.x + o.b, form: "utvidet", tekst: texLinje(o.a, o.b) }),
+  fasit: ({ data: o }) => (o.niva === 4 ? punktOgLinje([o.x0, o.y0], o.a, o.b) : { type: "uttrykk", f: (v) => o.a * v.x + o.b, form: "utvidet", tekst: texLinje(o.a, o.b) }),
   /** Typiske feil, til flervalg og «finn feilen»: { svar, hva, steg, nokkel }. */
   feil({ data: o }) {
     const ut = [];
@@ -109,7 +114,7 @@ export default {
     if (o.niva === 4) {
       // Brukte stigningstallet som x-verdi: tangeringspunktet (k, f(k))
       const k = o.k, yk = verdi(o.p, k), ak = verdi(o.dp, k);
-      if (k !== x0) ut.push({ svar: `$(${k}, ${yk})$ og $${texLinje(ak, yk - ak * k)}$`, hva: `Brukte stigningstallet $${k}$ som $x$-verdi. Løs $f'(x) = ${k}$ for å finne $x$.`, steg: [`$x_0 = ${k}$`, `$(${k}, ${yk})$ og $${texLinje(ak, yk - ak * k)}$`], nokkel: "s:" + `(${k},${yk})${ak};${yk - ak * k}` });
+      if (k !== x0) ut.push({ svar: `$(${k}, ${yk})$ og $${texLinje(ak, yk - ak * k)}$`, hva: `Brukte stigningstallet $${k}$ som $x$-verdi. Løs $f'(x) = ${k}$ for å finne $x$.`, steg: [`$x_0 = ${k}$`, `$(${k}, ${yk})$ og $${texLinje(ak, yk - ak * k)}$`], nokkel: "s:" + `(${k},${yk})${ak};${yk - ak * k}`, som: punktOgLinje([k, yk], ak, yk - ak * k) });
     }
     if (y0 !== a && o.niva !== 4) legg(y0, y0 - y0 * x0, `Brukte funksjonsverdien $f(${x0}) = ${y0}$ som stigningstall. Stigningstallet er $f'(${x0})$.`, [`$a = ${y0}$`]);
     if (b !== 0) legg(a, 0, "Glemte konstantleddet. Tangenten går gjennom punktet, så $b$ må regnes ut.", [`$a = ${a}$`]);

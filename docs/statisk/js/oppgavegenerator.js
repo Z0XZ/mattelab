@@ -403,7 +403,10 @@ if (rot) {
    */
   async function elevLenke() {
     const { v, tittel, ingress, blokker } = oppsett;
-    const kode = await tilKortLenke({ v, tittel, ingress, blokker });
+    // Kartleggingen trenger lengden og faget, men bare når de ikke er standard, så eldre lenker (og kodene) er de samme
+    const kv = valgFor("kartlegging"), kvEgne = Object.fromEntries(VISNINGER.kartlegging.innstillinger.filter((d) => kv[d.id] !== d.standard).map((d) => [d.id, kv[d.id]]));
+    const valg = oppsett.visning === "kartlegging" && Object.keys(kvEgne).length ? { valg: { kartlegging: kvEgne } } : {};
+    const kode = await tilKortLenke({ v, tittel, ingress, blokker, ...valg });
     const varianter = oppsett.visning === "arbeidsark" ? valgFor("arbeidsark").varianter : 1;
     const q = `?h=${kode}${$("gen-elev-losning").checked ? "" : "&l=0"}${varianter > 1 ? `&v=${varianter}` : ""}`;
     // Kartleggingen har sin egen elevside

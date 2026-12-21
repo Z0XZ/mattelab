@@ -1,4 +1,4 @@
-// mattelab.no – kartleggingen i 1T (kartlegging.html?h=…), elevsiden.
+// mattelab.no – kartleggingen i 1T og R1 (kartlegging.html?h=…), elevsiden.
 //
 // Læreren lager settet i oppgavegeneratoren og velger «Kartlegging». Hver oppgavetype med nivåer (lop/nivaer1t.js)
 // blir et emne. Siden er den felles siden for kartlegging og løp (lop/side.js), som i «Klar for 1T».
@@ -11,7 +11,7 @@ import { settNokkel } from "./oppgavegenerator/elevoppgaver.js";
 import { tegnFigur } from "./oppgavegenerator/figurer.js";
 import { ressurserForType } from "./oppgavegenerator/katalog.js";
 import { GRUNNLAG } from "./oppgavetyper/grunnlag.js";
-import { emnerFra } from "./lop/emner.js";
+import { emnerFra, minutter } from "./lop/emner.js";
 import { lagOrdbok, anbefalt } from "./lop/motor.js";
 import { lagKode, fraKode, sluttsjekk } from "./lop/kode1t.js";
 import { startLop } from "./lop/side.js";
@@ -30,7 +30,8 @@ async function start() {
 
   const sett = settNokkel(h);
   if (oppsett.tittel && oppsett.tittel !== "Oppgaver") { $("gr-tittel").textContent = `Kartlegging: ${oppsett.tittel}`; document.title = `Kartlegging: ${oppsett.tittel} – mattelab.no`; }
-  $("gr-tid").textContent = `Kartleggingen har ${emner.length} ${emner.length === 1 ? "emne" : "emner"} og tar omtrent ${Math.max(5, emner.length * 2)} minutter.`;
+  $("gr-tid").textContent = `Kartleggingen har ${emner.length} ${emner.length === 1 ? "emne" : "emner"} og tar omtrent ${minutter(emner.length)} minutter.`
+    + (emner.length > 8 ? " Du kan ta en pause og fortsette senere i den samme nettleseren. Det du har gjort, er lagret." : "");
   const slutt = sluttsjekk(emner);
   let ordbok = null;
 
@@ -50,7 +51,9 @@ async function start() {
     fraKode: (t) => { const f = fraKode(t, sett, emner.length); if (f?.test) f.test.antall = slutt.oppgaver.length; return f; },
     ordbok: () => (ordbok ||= lagOrdbok(emner, 120)),
     forkunnskap: (i) => {
-      const k = emner[i].forkunnskap, del = GRUNNLAG.find((d) => d.id === k?.del);
+      const k = emner[i].forkunnskap;
+      if (k?.href) return { href: k.href, tekst: k.tekst };
+      const del = GRUNNLAG.find((d) => d.id === k?.del);
       return del ? { href: `klar-for-1t.html?ov=${del.id}&steg=${k.steg}`, tekst: `Klar for 1T, ${del.tittel.replace(/^./, (c) => c.toLowerCase())}, steg ${k.steg}` } : null;
     },
     laerMer: (i) => {

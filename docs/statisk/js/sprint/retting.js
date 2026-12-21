@@ -9,6 +9,12 @@
 //   { type: "egenskap", krav: [{ tekst, sjekk: (g) => bool, melding: (g) => tekst }] }
 //   { type: "ulikhet", intervaller: [{ lo, loMed, hi, hiMed }] }  løsningsmengden til en ulikhet, som ulikheter
 //                        («x < 1 eller x > 5», «-2 <= x <= 3») eller intervaller («⟨←, 1⟩ ∪ [5, →⟩», «(-∞, 1) U (5, ∞)»)
+//   { type: "deler",   deler: [{ navn: "Toppunkt", ord: ["topp"], fasit: { … } }, …], hjelp? }
+//                        et svar med flere deler, som «toppunkt (1, 3), bunnpunkt (3, -1)» eller «vokser for …, avtar for …».
+//                        Delene finnes med ordene (ord), eller i rekkefølge når svaret ikke har ord: et punkt (x, y) for
+//                        deler som er punkter, og resten av svaret for den siste delen.
+//   { type: "linje",   punkt: [1, 3], retning: [2, -1] }  en parameterframstilling av en linje. Alle framstillinger
+//                        av den samme linja er riktige: «x = 1 + 2t, y = 3 - t», «[x, y] = [5, 1] + s[-4, 2]»
 //   uttrykk kan også ha form: "enBrok" (én brøk, uten brøker i telleren eller nevneren) og formMelding (egen melding)
 //                        mange svar er riktige: elevens uttrykk i x blir funksjonen g, og hvert krav sjekkes
 // og tekst: riktig svar slik en elev kunne skrevet det (brukes av testene).
@@ -47,6 +53,8 @@ export function svarTex(fasit, tekst) {
       const d = vektorDeler(t).map((x) => tilTex(tolk(x)));
       return d.length === 2 ? (fasit.punkt ? `(${d.join(", ")})` : `[${d.join(", ")}]`) : "";
     }
+    if (fasit.type === "deler") { const d = delerAv(fasit, t); return d ? d.map((x, i) => `\\text{${fasit.deler[i].navn}: } ${svarTex(fasit.deler[i].fasit, x) || "?"}`).join(", \\; ") : ""; }
+    if (fasit.type === "linje") { const l = linjeAv(t); return l ? `x = ${tilTex(l.x)}, \\; y = ${tilTex(l.y)}` : ""; }
     if (fasit.type === "par") return delSvar(t).map((d) => { const n = d.match(/^\s*([a-zA-Z])\s*=/); return (n ? n[1] + " = " : "") + tilTex(tolk(utenNavn(d))); }).join(", \\; ");
     return delSvar(t).map((d) => tilTex(tolk(utenNavn(d)))).join(", \\; ");
   } catch (e) {
@@ -57,6 +65,8 @@ export function svarTex(fasit, tekst) {
 /** Kort hjelp til hvordan svaret skal skrives, til svarfeltet. */
 export function hjelpFor(fasit) {
   if (fasit.type === "par") return `Skriv ${fasit.navn.map((n) => `${n} = …`).join(", ")}`;
+  if (fasit.type === "linje") return "Skriv for eksempel x = 1 + 2t, y = 3 - t.";
+  if (fasit.type === "deler") return fasit.hjelp || `Skriv ${fasit.deler.map((d) => `${d.navn.toLowerCase()} …`).join(", ")}.`;
   if (fasit.type === "vektor") return fasit.punkt ? "Skriv punktet som (3, -2)." : "Skriv vektoren som [3, -2].";
   if (fasit.type === "uttrykk") return "Skriv for eksempel 3x^2 - 2x + 1 eller (x + 3)(x - 5). Bruk ^ for potens og sqrt( ) for rot.";
   if (fasit.type === "ulikhet") return "Skriv for eksempel x < 1 eller x > 5, eller -2 <= x <= 3. Bruk <= for ≤ og >= for ≥.";
@@ -132,9 +142,38 @@ export function sjekk(fasit, svar) {
       const v = deler.map(tallverdi);
       return { riktig: v.every((x, i) => nesten(x, fasit.verdier[i], 1e-9)) };
     }
+    if (fasit.type === "linje") {
+      const l = linjeAv(tekst);
+      if (!l) return { riktig: false, melding: "Skriv for eksempel x = 1 + 2t, y = 3 - t.", uleselig: true };
+      const ukjente = [...new Set([...Object.keys(telling(l.x)), ...Object.keys(telling(l.y))])].filter((n) => n !== "e" && n !== "π");
+      if (ukjente.length > 1) return { riktig: false, melding: `Bruk bare én parameter, for eksempel t, ikke ${ukjente.join(" og ")}.` };
+      const p = ukjente[0] || "t";
+      const pkt = (s) => [regn(l.x, { [p]: s }), regn(l.y, { [p]: s })];
+      const [p0, p1, p2, p3] = [0, 1, 2, -1.3].map(pkt), d = [p1[0] - p0[0], p1[1] - p0[1]];
+      const lineaer = [[p2, 2], [p3, -1.3]].every(([q, s]) => nesten(q[0], p0[0] + s * d[0], 1e-9) && nesten(q[1], p0[1] + s * d[1], 1e-9));
+      if (!lineaer || ![...p0, ...d].every(Number.isFinite)) return { riktig: false, melding: `Både x og y skal være på formen tall + tall · ${p}.` };
+      if (Math.abs(d[0]) < 1e-12 && Math.abs(d[1]) < 1e-12) return { riktig: false, melding: "Retningsvektoren kan ikke være [0, 0]." };
+      const [rx, ry] = fasit.retning, kryss = (a, b) => a[0] * b[1] - a[1] * b[0];
+      const skala = Math.hypot(rx, ry) * Math.max(1, Math.hypot(...d), Math.hypot(p0[0] - fasit.punkt[0], p0[1] - fasit.punkt[1]));
+      const parallell = Math.abs(kryss(d, fasit.retning)) <= 1e-9 * skala;
+      const paa = Math.abs(kryss([p0[0] - fasit.punkt[0], p0[1] - fasit.punkt[1]], fasit.retning)) <= 1e-9 * skala;
+      return { riktig: parallell && paa };
+    }
+    if (fasit.type === "deler") {
+      const d = delerAv(fasit, tekst);
+      const hjelp = fasit.hjelp || `Skriv ${fasit.deler.map((x) => `${x.navn.toLowerCase()} …`).join(", ")}.`;
+      if (!d) return { riktig: false, melding: hjelp, uleselig: true };
+      const res = d.map((x, i) => sjekk(fasit.deler[i].fasit, x));
+      if (res.every((r) => r.riktig)) return { riktig: true };
+      const feil = fasit.deler.filter((_, i) => !res[i].riktig).map((x) => x.navn.toLowerCase());
+      if (res.some((r) => r.uleselig)) return { riktig: false, melding: hjelp, uleselig: true };
+      return { riktig: false, melding: feil.length < fasit.deler.length ? `Se på ${feil.join(" og ")} en gang til.` : undefined };
+    }
     if (fasit.type === "ulikhet") {
       const l = ulikhetIntervaller(tekst);
       if (!l) return { riktig: false, melding: "Skriv svaret som ulikheter, for eksempel x < 1 eller x > 5, eller -2 <= x <= 3.", uleselig: true };
+      // «x < 1 og x > 5» betyr ofte «eller» i en oppramsing («vokser for x < 1 og x > 5»)
+      if (!ryddIntervaller(l).length && ryddIntervaller(fasit.intervaller).length && /\bog\b/.test(tekst)) { const m = ulikhetIntervaller(tekst.replace(/\bog\b/g, "eller")); if (m) return { riktig: intervallNokkel(m) === intervallNokkel(fasit.intervaller) }; }
       return { riktig: intervallNokkel(l) === intervallNokkel(fasit.intervaller) };
     }
     if (fasit.type === "egenskap") {
@@ -260,4 +299,64 @@ export function ulikhetIntervaller(tekst) {
     if (e instanceof Uttrykksfeil) return null;
     throw e;
   }
+}
+
+// ---------------------------------------------------------------- svar med flere deler
+
+/** Rydd en del av et svar: ord og tegn som skiller delene, foran og bak. */
+const ryddDel = (t) => t.split(/\.\s/)[0].replace(/^[\s:=,;.]*(punkt(et)?|er|for|i|når|:)?[\s:,;]*/i, "").replace(/[\s,;.]*(og|samt)?[\s,;.]*$/i, "").trim();
+
+/** Del et svar etter delene i fasiten. Gir en tekst per del, eller null. */
+export function delerAv(fasit, tekst) {
+  const t = String(tekst).replace(/\$/g, " ");
+  const liten = t.toLowerCase();
+  // Med ord: finn der hver del starter
+  const start = fasit.deler.map((d) => {
+    const treff = (d.ord || [d.navn]).map((o) => liten.indexOf(o.toLowerCase())).filter((i) => i >= 0);
+    return treff.length ? Math.min(...treff) : -1;
+  });
+  if (start.every((i) => i >= 0) && new Set(start).size === start.length) {
+    const rekke = start.map((s, i) => ({ s, i })).sort((a, b) => a.s - b.s), ut = [];
+    rekke.forEach(({ s, i }, k) => {
+      const slutt = k + 1 < rekke.length ? rekke[k + 1].s : t.length;
+      ut[i] = ryddDel(t.slice(s, slutt).replace(/^[A-Za-zÆØÅæøå'’]+/, ""));
+    });
+    return ut.every(Boolean) ? ut : null;
+  }
+  // Uten ord (eller bare noen av dem): punkter i rekkefølge, og resten til den ene delen som ikke er et punkt
+  const alleOrd = fasit.deler.flatMap((d) => d.ord || [d.navn]).map((o) => o.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  let rest = t.replace(new RegExp(`[A-Za-zÆØÅæøå]*(${alleOrd.join("|")})[A-Za-zÆØÅæøå]*`, "gi"), " ");
+  const ut = fasit.deler.map((d) => {
+    if (d.fasit.type === "vektor" && d.fasit.punkt) {
+      const m = rest.match(/\(([^()]*)\)/);
+      if (!m) return null;
+      rest = rest.slice(0, m.index) + " ; " + rest.slice(m.index + m[0].length);
+      return m[0];
+    }
+    return undefined;
+  });
+  const andre = ut.map((x, i) => (x === undefined ? i : -1)).filter((i) => i >= 0);
+  if (andre.length > 1 || ut.includes(null)) return null;
+  if (andre.length === 1) ut[andre[0]] = ryddDel(rest.replace(/^[\s;,]*(og)?[\s;,]*/i, "").replace(/\s;\s/g, " "));
+  else if (ryddDel(rest.replace(/;/g, " ").replace(/\bog\b/g, " ")).length) return null;
+  return ut.every(Boolean) ? ut : null;
+}
+
+// ---------------------------------------------------------------- parameterframstillinger
+
+/** Les en parameterframstilling: «x = 1 + 2t, y = 3 - t» eller «[x, y] = [1, 3] + t[2, -1]». Gir { x, y } som uttrykkstrær, eller null. */
+export function linjeAv(tekst) {
+  const s = String(tekst).replace(/\$/g, " ").replace(/\\left|\\right/g, "").replace(/\\begin\{cases\}|\\end\{cases\}/g, " ").replace(/\\\\/g, ";").replace(/&/g, " ").trim();
+  // Vektorform: [x, y] = [1, 3] + t[2, -1], (x, y) = (1, 3) + t · (2, -1)
+  const v = s.replace(/^.*?[\[(]\s*x\s*,\s*y\s*[\])]\s*=\s*/i, "").replace(/^\s*[a-zA-Zℓ]\s*:\s*/, "")
+    .match(/^[\[(]([^\[\]()]*)[\])]\s*\+\s*([a-zA-Z])\s*(?:\*|\\cdot|·)?\s*[\[(]([^\[\]()]*)[\])]\s*$/);
+  if (v) {
+    const p = vektorDeler(`[${v[1]}]`), r = vektorDeler(`[${v[3]}]`);
+    if (p.length !== 2 || r.length !== 2) return null;
+    try { return { x: tolk(`(${p[0]}) + (${r[0]})*${v[2]}`), y: tolk(`(${p[1]}) + (${r[1]})*${v[2]}`) }; } catch (e) { return null; }
+  }
+  // Koordinatform: x = …, y = …
+  const m = s.match(/(?:^|[^a-zA-Z])x\s*=\s*(.+?)\s*(?:,|;|\bog\b|\n)\s*y\s*=\s*(.+?)\s*[.;]?\s*$/);
+  if (!m) return null;
+  try { return { x: tolk(m[1]), y: tolk(m[2]) }; } catch (e) { return null; }
 }
