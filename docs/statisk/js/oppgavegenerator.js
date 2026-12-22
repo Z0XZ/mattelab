@@ -1,10 +1,11 @@
 // mattelab.no – siden for oppgavegeneratoren.
 //
-// Tre steg, som på fysikklab.no:
-//   1 Velg oppgaver: alle oppgavetypene for faget, gruppert etter tema, med avkrysning.
-//   2 Settet: én blokk per oppgavetype med antall, innstillinger og oppgavene med fasit under.
-//   3 Bruk settet: tittel, type ark (arbeidsark, exit-lapper, sprintark, flervalg, finn feilen), utskrift
-//     av oppgaver og fasit, og en lenke med QR-kode der elevene svarer og får tilbakemelding (oppgavesett.html).
+// Valgene står til venstre og arket til høyre. På smale skjermer er de to faner (data-vis på #gen).
+//   Velg oppgaver: et tema åpner lista over oppgavetypene, med avkrysning og «Velg alle».
+//   Settet: én kort rad per oppgavetype med antall, nye tall og fjern. Resten ligger under «Tilpass».
+//   Hva vil du lage?: type ark (arbeidsark, exit-lapper, sprintark, flervalg, finn feilen, kartlegging), tittel og valg.
+//   Over arket: utskrift av oppgaver og fasit, og «Del med elevene» med lenke og QR-kode (oppgavesett.html).
+// Oppgavene vises bare på arket. «Vis svarene her» viser svaret under hver oppgave, bare på skjermen.
 //
 // Spill og aktiviteter (tarsia, domino, bingo …) lages på aktivitetssiden (aktivitet.js), der læreren
 // velger aktiviteten først. Gamle lenker hit med en aktivitet sendes videre dit.
@@ -17,7 +18,7 @@
 
 import { annonser, gjeldendeFag, lagre, hent } from "./felles.js";
 import { TYPER, finnType, nyBlokk, rensOppsett, rensInnst, tomtOppsett, lagHefte, tilLenke, fraLenke, tilKortLenke, nyttFro, MAKS_ANTALL, MAKS_BLOKKER } from "./oppgavegenerator/hefte.js";
-import { VISNINGER, GRUPPER, tilHtml, grupper, figurHtml } from "./oppgavegenerator/visninger.js";
+import { VISNINGER, tilHtml } from "./oppgavegenerator/visninger.js";
 import { tegnFigur } from "./oppgavegenerator/figurer.js";
 import { sjekk } from "./sprint/retting.js";
 import { kontroll } from "./oppgavegenerator/skjema.js";
@@ -37,7 +38,6 @@ const FERDIGE = {
   },
 };
 const TYPENAVN = { ovelse: "Øving", utforsker: "Utforsker", opplegg: "Undervisningsopplegg", kortsett: "Kortsett", tavle: "Tavleoppgaver" };
-const BOKSTAVER = "abcdefghijklmnopqrstuvwxyz";
 
 const rot = $("gen");
 if (rot) {
@@ -103,34 +103,39 @@ if (rot) {
   }
 
   // ---------------------------------------------------------------- 1 Velg oppgaver
-  /** Antall varianter i en type (det første flervalget), til «5 varianter» bak navnet. */
-  const antallVarianter = (t) => (t.innstillinger || []).find((d) => d.type === "flervalg")?.valg.length || 1;
+  /** Temaet som er åpent under temaknappene, eller null. Ett om gangen, så lista er kort. */
+  let apentTema = (katalog.temaer || []).find((t) => t.id === new URLSearchParams(location.search).get("tema"))?.id || null;
+  const typerI = (tema) => TYPER.filter((t) => (!fag || t.fag.includes(fag)) && t.tema[0] === tema);
+  const erValgt = (id) => oppsett.blokker.some((b) => b.type === id);
 
+  /** Oppgavetypene per tema, med avkrysning. Bare det åpne temaet vises. */
   function visVelg() {
-    const forFag = TYPER.filter((t) => !fag || t.fag.includes(fag));
-    const valgte = new Set(oppsett.blokker.map((b) => b.type));
-    const temaer = (katalog.temaer || []).filter((tm) => forFag.some((t) => t.tema[0] === tm.id));
-    $("gen-velg").innerHTML = temaer.map((tm) => `<fieldset class="gen-tema"><legend>${esc(tm.navn)}</legend><ul>`
-      + forFag.filter((t) => t.tema[0] === tm.id).map((t) => {
-        const n = antallVarianter(t);
-        return `<li><label class="gen-valg" title="${esc(t.beskrivelse)}"><input type="checkbox" data-type="${esc(t.id)}"${valgte.has(t.id) ? " checked" : ""}>`
+    const temaer = (katalog.temaer || []).filter((tm) => typerI(tm.id).length);
+    if (!temaer.some((tm) => tm.id === apentTema)) apentTema = null;
+    $("gen-velg").innerHTML = temaer.map((tm) => `<fieldset class="gen-tema" data-temaliste="${esc(tm.id)}"${tm.id === apentTema ? "" : " hidden"}><legend>${esc(tm.navn)}</legend>`
+      + `<button type="button" class="gen-alle" data-alle="${esc(tm.id)}"></button><ul>`
+      + typerI(tm.id).map((t) => `<li><label class="gen-valg" title="${esc(t.beskrivelse)}"><input type="checkbox" data-type="${esc(t.id)}">`
           + `<span class="gen-valg-navn">${esc(t.tittel)}</span>`
-          + `<span class="gen-valg-info">${t.figurer ? '<span class="gen-merke-figur" title="Har figurer">figur</span>' : ""}${!fag && t.fag.length === 1 ? `<span class="fag-merke ${{ "1T": "t1", R1: "r1", GR: "gr" }[t.fag[0]] || ""}">${esc(t.fag[0])}</span>` : ""}${n} ${n === 1 ? "variant" : "varianter"}</span></label></li>`;
-      }).join("") + `</ul></fieldset>`).join("")
+          + `<span class="gen-valg-info">${t.figurer ? '<span class="gen-merke-figur">figur</span>' : ""}${!fag && t.fag.length === 1 ? `<span class="fag-merke ${{ "1T": "t1", R1: "r1", GR: "gr" }[t.fag[0]] || ""}">${esc(t.fag[0])}</span>` : ""}</span></label></li>`).join("")
+      + `</ul></fieldset>`).join("")
       || `<p class="merknad">Ingen oppgavetyper for ${esc(fag)} ennå.</p>`;
-    visTemaknapper();
-    visMaal();
+    $("gen-temaer").innerHTML = temaer.map((tm) => `<button type="button" class="akt-temaknapp" data-tema="${esc(tm.id)}" aria-expanded="false" aria-controls="gen-velg">${esc(tm.navn)} <span class="akt-antall"></span></button>`).join("");
+    oppdaterValgte();
   }
 
-  /** Temaknappene, som på aktivitetssiden: ett trykk legger til alle typene i temaet, et nytt trykk fjerner dem. */
-  function visTemaknapper() {
-    const forFag = TYPER.filter((t) => !fag || t.fag.includes(fag));
-    const valgte = new Set(oppsett.blokker.map((b) => b.type));
-    const temaer = (katalog.temaer || []).filter((tm) => forFag.some((t) => t.tema[0] === tm.id));
-    $("gen-temaer").innerHTML = temaer.map((tm) => {
-      const tt = forFag.filter((t) => t.tema[0] === tm.id), med = tt.filter((t) => valgte.has(t.id)).length;
-      return `<button type="button" class="akt-temaknapp" data-tema="${esc(tm.id)}" aria-pressed="${med === tt.length}">${esc(tm.navn)} <span class="akt-antall">${med ? `${med}/` : ""}${tt.length}</span></button>`;
-    }).join("");
+  /** Avkrysningen, tellerne og «Velg alle» følger settet. Knappene tegnes ikke på nytt, så fokus blir stående. */
+  function oppdaterValgte() {
+    for (const k of $("gen-temaer").querySelectorAll("[data-tema]")) {
+      const tt = typerI(k.dataset.tema), med = tt.filter((t) => erValgt(t.id)).length;
+      k.setAttribute("aria-expanded", String(k.dataset.tema === apentTema));
+      k.classList.toggle("gen-har", med > 0);
+      k.querySelector(".akt-antall").textContent = med ? `${med}/${tt.length}` : String(tt.length);
+      const alle = $("gen-velg").querySelector(`[data-alle="${k.dataset.tema}"]`);
+      alle.textContent = med === tt.length ? "Fjern alle" : "Velg alle";
+      alle.dataset.fjern = med === tt.length ? "1" : "";
+    }
+    for (const b of $("gen-velg").querySelectorAll("[data-type]")) b.checked = erValgt(b.dataset.type);
+    visMaal();
   }
 
   /** Kompetansemålene for faget, med oppgavetypene som er koblet til hvert mål. */
@@ -158,33 +163,36 @@ if (rot) {
     const plass = MAKS_BLOKKER - oppsett.blokker.length;
     for (const t of nye.slice(0, plass)) oppsett.blokker.push(nyBlokk(t, fag || f));
     annonser(nye.length > plass ? `La til ${plass} oppgavetyper. Settet kan ha høyst ${MAKS_BLOKKER}.` : `La til ${nye.length} ${nye.length === 1 ? "oppgavetype" : "oppgavetyper"} for ${f}, mål ${nr}.`, 50);
-    visVelg();
+    oppdaterValgte();
     visBlokker();
     oppdater();
   });
 
   document.addEventListener("mattelab:fag", (e) => { fag = e.detail || ""; visVelg(); });
-  // «Velg oppgavetyper selv» huskes åpen eller lukket i denne nettleseren
-  $("gen-selv").open = hent("oppgavegenerator-selv", "") === "1";
-  $("gen-selv").addEventListener("toggle", () => lagre("oppgavegenerator-selv", $("gen-selv").open ? "1" : "0"));
+  // Et tema åpner lista over oppgavetypene. Et nytt trykk lukker den.
   $("gen-temaer").addEventListener("click", (e) => {
     const k = e.target.closest("[data-tema]");
     if (!k) return;
-    const tt = TYPER.filter((t) => (!fag || t.fag.includes(fag)) && t.tema[0] === k.dataset.tema);
-    const navn = temanavn[k.dataset.tema];
-    if (k.getAttribute("aria-pressed") === "true") {
+    apentTema = apentTema === k.dataset.tema ? null : k.dataset.tema;
+    for (const l of $("gen-velg").querySelectorAll("[data-temaliste]")) l.hidden = l.dataset.temaliste !== apentTema;
+    oppdaterValgte();
+  });
+  // «Velg alle» og «Fjern alle» i temaet
+  $("gen-velg").addEventListener("click", (e) => {
+    const k = e.target.closest("[data-alle]");
+    if (!k) return;
+    const tt = typerI(k.dataset.alle), navn = temanavn[k.dataset.alle];
+    if (k.dataset.fjern) {
       const ut = new Set(tt.map((t) => t.id));
       oppsett.blokker = oppsett.blokker.filter((b) => !ut.has(b.type));
       annonser(`Fjernet ${navn} fra settet.`, 50);
     } else {
-      const har = new Set(oppsett.blokker.map((b) => b.type));
-      const nye = tt.filter((t) => !har.has(t.id)).slice(0, MAKS_BLOKKER - oppsett.blokker.length);
+      const mangler = tt.filter((t) => !erValgt(t.id)), nye = mangler.slice(0, MAKS_BLOKKER - oppsett.blokker.length);
       for (const t of nye) oppsett.blokker.push(nyBlokk(t, fag));
-      annonser(`La til ${nye.length} ${nye.length === 1 ? "oppgavetype" : "oppgavetyper"} fra ${navn}.`, 50);
+      annonser(nye.length < mangler.length ? `La til ${nye.length} oppgavetyper. Settet kan ha høyst ${MAKS_BLOKKER}.` : `La til ${nye.length} ${nye.length === 1 ? "oppgavetype" : "oppgavetyper"} fra ${navn}.`, 50);
     }
-    visVelg();
+    oppdaterValgte();
     visBlokker();
-    $("gen-temaer").querySelector(`[data-tema="${k.dataset.tema}"]`)?.focus({ preventScroll: true });
     oppdater();
   });
   $("gen-velg").addEventListener("change", (e) => {
@@ -199,8 +207,7 @@ if (rot) {
       oppsett.blokker = oppsett.blokker.filter((b) => b.type !== type.id);
       annonser(`Fjernet ${type.tittel} fra settet.`, 50);
     }
-    visTemaknapper();
-    visMaal();
+    oppdaterValgte();
     visBlokker();
     oppdater();
   });
@@ -238,16 +245,14 @@ if (rot) {
       const li = document.createElement("li");
       li.className = "gen-blokk";
       li.innerHTML = `<div class="gen-blokk-topp">`
-        + `<h3 class="gen-blokk-navn">${t} <span class="gen-blokk-tema">${esc(temanavn[type.tema[0]] || "")}</span></h3>`
+        + `<h3 class="gen-blokk-navn">${t}</h3>`
         + `<div class="gen-antall" role="group" aria-label="Antall oppgaver i ${t}">`
         + `<button type="button" class="gen-ikon" data-handling="faerre" aria-label="Færre oppgaver i ${t}" title="Færre">−</button>`
         + `<input type="number" min="1" max="${MAKS_ANTALL}" step="1" value="${b.antall}" inputmode="numeric" aria-label="Antall oppgaver i ${t}">`
         + `<button type="button" class="gen-ikon" data-handling="flere" aria-label="Flere oppgaver i ${t}" title="Flere">+</button></div>`
-        + `<div class="gen-ikoner">${ikonknapp("nye", `Nye tall i ${type.tittel}`)}${ikonknapp("opp", `Flytt ${type.tittel} opp`, i === 0)}`
-        + `${ikonknapp("ned", `Flytt ${type.tittel} ned`, i === oppsett.blokker.length - 1)}${ikonknapp("fjern", `Fjern ${type.tittel}`)}</div>`
+        + `<div class="gen-ikoner">${ikonknapp("nye", `Nye tall i ${type.tittel}`)}${ikonknapp("fjern", `Fjern ${type.tittel}`)}</div>`
         + `</div>`
-        + `<details class="gen-tilpass"${apne.has(b) ? " open" : ""}><summary>Tilpass <span class="gen-blokk-sammendrag">${esc(sammendrag(b))}</span></summary><div class="gen-blokk-felt" id="${kropp}"></div></details>`
-        + `<ol class="gen-forhand-liste" aria-label="Oppgavene i ${t}"></ol>`;
+        + `<details class="gen-tilpass"${apne.has(b) ? " open" : ""}><summary>Tilpass <span class="gen-blokk-sammendrag">${esc(sammendrag(b))}</span></summary><div class="gen-blokk-felt" id="${kropp}"></div></details>`;
       const felt = li.querySelector(".gen-blokk-felt");
       const sum = li.querySelector(".gen-blokk-sammendrag");
       const antall = li.querySelector(".gen-antall input");
@@ -265,8 +270,15 @@ if (rot) {
       if (type.felles || type.samles) {
         felt.appendChild(kontroll({ type: "avpaa", tittel: "Som deloppgaver a), b), c) …" }, b.samlet, (v) => { b.samlet = v; endret(); }));
       }
+      if (oppsett.blokker.length > 1) {
+        felt.insertAdjacentHTML("beforeend", `<div class="gen-flytt"><span>Rekkefølge</span>${ikonknapp("opp", `Flytt ${type.tittel} opp`, i === 0)}${ikonknapp("ned", `Flytt ${type.tittel} ned`, i === oppsett.blokker.length - 1)}</div>`);
+      }
       felt.insertAdjacentHTML("beforeend", omType(type));
-      li.querySelector(".gen-blokk-topp").addEventListener("click", (e) => {
+      // Oppgavene som hører til raden, merkes på arket når du peker på raden eller bruker den
+      const pek = (pa) => { for (const o of $("gen-ark").querySelectorAll(`[data-blokk="${oppsett.blokker.indexOf(b)}"]`)) o.classList.toggle("gen-peker", pa); };
+      li.addEventListener("pointerenter", () => pek(true));
+      li.addEventListener("pointerleave", () => pek(false));
+      li.addEventListener("click", (e) => {
         const h = e.target.closest("[data-handling]")?.dataset.handling;
         if (!h) return;
         const n = oppsett.blokker.indexOf(b);
@@ -275,7 +287,7 @@ if (rot) {
         if (h === "fjern") {
           oppsett.blokker.splice(n, 1);
           visBlokker(oppsett.blokker.length ? { blokk: Math.min(n, oppsett.blokker.length - 1), knapp: "fjern" } : "velg");
-          visVelg();
+          oppdaterValgte();
           annonser(`Fjernet ${type.tittel}.`, 50);
         } else {
           const m = h === "opp" ? n - 1 : n + 1;
@@ -297,28 +309,6 @@ if (rot) {
     }
   }
 
-  /** Oppgavene med fasit under, i hver blokk. Numrene er de samme som på arket. */
-  function visOppgaver(hefte) {
-    let nr = 0;
-    const lister = $("gen-blokker").querySelectorAll(".gen-forhand-liste");
-    hefte.blokker.forEach((b, i) => {
-      const ut = [];
-      for (const g of grupper(b)) {
-        nr++;
-        if (g.samlet) {
-          ut.push(`<li class="gen-oppg"><span class="gen-oppg-nr">${nr}</span><div class="gen-oppg-innhold"><p>${tilHtml(g.instruks)}</p><ol class="gen-deler">`
-            + g.oppgaver.map((o, k) => `<li><span class="gen-bokstav">${BOKSTAVER[k]})</span> <span>${tilHtml(o.kort)}</span> <span class="gen-fasit"><span class="visuelt-skjult">Fasit: </span>${tilHtml(o.svar)}</span></li>`).join("")
-            + `</ol></div></li>`);
-        } else {
-          const o = g.oppgaver[0];
-          ut.push(`<li class="gen-oppg${o.figur ? " gen-med-figur" : ""}"><span class="gen-oppg-nr">${nr}</span><div class="gen-oppg-innhold"><div>${tilHtml(o.tekst)}</div>${figurHtml(o, "gen-figur")}`
-            + `<p class="gen-fasit"><span class="gen-fasit-etikett">Fasit:</span> ${tilHtml(o.svar)}</p></div></li>`);
-        }
-      }
-      if (lister[i]) lister[i].innerHTML = ut.join("");
-    });
-  }
-
   $("gen-nye-alle").addEventListener("click", () => {
     for (const b of oppsett.blokker) b.fro = nyttFro();
     oppdater();
@@ -329,7 +319,7 @@ if (rot) {
     const { tittel, ingress, visning, valg } = oppsett;
     oppsett = { ...tomtOppsett(), tittel, ingress, visning, valg };
     visBlokker("velg");
-    visVelg();
+    oppdaterValgte();
     oppdater();
   });
 
@@ -337,8 +327,8 @@ if (rot) {
   /** Kortene med arkene. Tegnes én gang, så fokus blir stående når læreren bytter. */
   const ARK = Object.values(VISNINGER).filter((v) => v.gruppe === "ark");
   function visArkkort() {
-    const kort = (v) => `<label class="gen-arkkort"><input type="radio" name="gen-visning" value="${esc(v.id)}"${v.id === oppsett.visning ? " checked" : ""}>`
-      + `<span class="gen-arkkort-navn">${esc(v.tittel)}</span><span class="gen-arkkort-tekst">${esc(v.kort || "")}</span></label>`;
+    const kort = (v) => `<label class="gen-arkkort" title="${esc(v.kort || "")}"><input type="radio" name="gen-visning" value="${esc(v.id)}"${v.id === oppsett.visning ? " checked" : ""}>`
+      + `<span class="gen-arkkort-navn">${esc(v.tittel)}</span></label>`;
     $("gen-visning").innerHTML = `<div class="gen-arkkortene">${ARK.map(kort).join("")}</div>`;
   }
 
@@ -401,11 +391,33 @@ if (rot) {
     if (e.target.name !== "gen-visning") return;
     oppsett.visning = e.target.value;
     visUtforming();
+    // En kartlegging deles med en lenke, ikke på papir
+    if (oppsett.visning === "kartlegging") visDel(true);
     oppdater();
     annonser(`${VISNINGER[oppsett.visning].tittel} er valgt.`, 50);
   });
   $("gen-elev-losning").checked = hent("oppgavegenerator-losning", "1") !== "0";
   $("gen-elev-losning").addEventListener("change", (e) => { lagre("oppgavegenerator-losning", e.target.checked ? "1" : "0"); oppdater(); });
+
+  // Svarene under hver oppgave, bare på skjermen
+  $("gen-vis-svar").checked = hent("oppgavegenerator-svar", "") === "1";
+  $("gen-vis-svar").addEventListener("change", (e) => { lagre("oppgavegenerator-svar", e.target.checked ? "1" : "0"); oppdater(); });
+  function visDel(apen) {
+    $("gen-del").hidden = !apen;
+    $("gen-delknapp").setAttribute("aria-expanded", String(apen));
+  }
+  $("gen-delknapp").addEventListener("click", () => visDel($("gen-del").hidden));
+  // På smale skjermer vises enten valgene eller arket
+  function visFane(fane) {
+    rot.dataset.vis = fane;
+    for (const k of rot.querySelectorAll("[data-fane]")) k.setAttribute("aria-pressed", String(k.dataset.fane === fane));
+  }
+  rot.querySelector(".gen-faner").addEventListener("click", (e) => {
+    const k = e.target.closest("[data-fane]");
+    if (!k) return;
+    visFane(k.dataset.fane);
+    if (rot.getBoundingClientRect().top < 0) rot.scrollIntoView({ block: "start" });
+  });
 
   // ---------------------------------------------------------------- tegning, lenker og QR-kode
   let ventende = 0;
@@ -465,13 +477,15 @@ if (rot) {
   function tegn() {
     const tom = !oppsett.blokker.length;
     const hefte = tom ? null : lagHefte(oppsett, 0);
-    if (hefte) visOppgaver(hefte);
     $("gen-status").textContent = tom ? "" : `${hefte.antall} ${hefte.antall === 1 ? "oppgave" : "oppgaver"} fra ${oppsett.blokker.length} ${oppsett.blokker.length === 1 ? "oppgavetype" : "oppgavetyper"}`;
+
+    $("gen-fane-antall").textContent = tom ? "" : `(${hefte.antall})`;
 
     visMulige();
     const vis = VISNINGER[oppsett.visning];
     const valg = valgFor(vis.id);
-    $("gen-ark").innerHTML = vis.vis({ oppsett, valg, lag: (variant) => lagHefte(oppsett, variant) });
+    $("gen-ark").innerHTML = vis.vis({ oppsett, valg, lag: (variant) => lagHefte(oppsett, variant), svar: $("gen-vis-svar").checked });
+    $("gen-svar-felt").hidden = tom || vis.id !== "arbeidsark";
     $("gen-ark").classList.toggle("tom", tom);
     const harFasit = !!$("gen-ark").querySelector(".ark-fasit");
     // Uten et ark (for få oppgaver i denne størrelsen) blir utskriften blank. Da kan den ikke skrives ut.
@@ -486,7 +500,7 @@ if (rot) {
 
     const kode = tilLenke(oppsett);
     const p = new URLSearchParams(location.search);
-    p.delete("type"); p.delete("tema"); p.delete("visning");
+    for (const n of ["type", "tema", "visning", "oppsett"]) p.delete(n);
     if (tom) p.delete("h"); else p.set("h", kode);
     const q = p.toString();
     history.replaceState(null, "", location.pathname + (q ? "?" + q : "") + location.hash);
@@ -527,13 +541,9 @@ if (rot) {
     visQR(l.del);
   }
 
-  // Utskrift: bare oppgavene, bare fasiten eller alt. Forhåndsvisningen åpnes så arket kommer med.
+  // Utskrift: bare oppgavene, bare fasiten eller alt
   const sidetittel = document.title;
-  let forhandVarApen = false;
   function skriv(del) {
-    const d = $("gen-forhand");
-    forhandVarApen = d.open;
-    d.open = true;
     document.body.dataset.skriv = del;
     tegn();
     window.print();
@@ -549,7 +559,6 @@ if (rot) {
   addEventListener("afterprint", () => {
     document.title = sidetittel;
     delete document.body.dataset.skriv;
-    $("gen-forhand").open = forhandVarApen;
   });
 
   $("gen-kopier-elev").addEventListener("click", async () => {
@@ -566,6 +575,7 @@ if (rot) {
   visBlokker();
   visArkkort();
   visUtforming();
+  if (oppsett.visning === "kartlegging") visDel(true);
   tegn();
 
   // For testene

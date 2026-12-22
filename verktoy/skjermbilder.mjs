@@ -58,22 +58,24 @@ const g = await kontekst.newPage();
 await g.goto(BASE + "oppgavegenerator.html", { waitUntil: "networkidle" });
 await g.evaluate(() => { try { localStorage.clear(); } catch (e) { /* */ } });
 await g.goto(BASE + "oppgavegenerator.html", { waitUntil: "networkidle" });
-await g.locator("#gen-selv > summary").click();
-for (const t of ["kvadratsetningene", "lineaere-likninger", "potensregler"]) { await g.check(`[data-type="${t}"]`); await g.waitForTimeout(150); }
+await g.selectOption("#fagvalg", "1T");
+for (const [tema, typer] of [["likninger", ["lineaere-likninger"]], ["potenser", ["potensregler"]], ["algebra", ["kvadratsetningene", "faktorisering"]]]) {
+  await g.click(`#gen-temaer [data-tema="${tema}"]`);
+  for (const t of typer) { await g.check(`[data-type="${t}"]`); await g.waitForTimeout(150); }
+}
+await g.fill("#gen-tittel", "Algebra – repetisjon");
 await g.waitForTimeout(400);
-await g.locator("#gen-selv > summary").click(); // lukk lista igjen, så bildet viser temaknappene
-await g.waitForTimeout(150);
-await bilde(g, ".gen > section:nth-of-type(1)", "steg1-velg", { maks: 330, marg: 6 });
-await g.addStyleTag({ content: ".akt-knapper { position: static !important; }" }); // ellers ligger knapperaden over bildene
+await g.screenshot({ path: path.join(TMP, "hele.png"), clip: await g.locator("#gen").evaluate((x) => { const b = x.getBoundingClientRect(); return { x: 0, y: b.top - 8, width: 1000, height: 640 }; }) });
+execFileSync("cwebp", ["-quiet", "-q", "78", "-resize", "900", "0", path.join(TMP, "hele.png"), "-o", path.join(UT, "steg3-kort.webp")]);
+console.log("steg3-kort.webp");
+// Panelet og verktøyraden står fast på siden. Til nærbildene skal de ligge i flyten.
+await g.addStyleTag({ content: ".gen-panel, .gen-verktoy { position: static !important; max-height: none !important; }" });
+await bilde(g, "#gen-panel > section:nth-of-type(1)", "steg1-velg", { maks: 520, marg: 6 });
 await g.locator("#gen-maalvelger > summary").click();
 await g.waitForTimeout(200);
 await bilde(g, "#gen-maalvelger", "steg1-maal", { maks: 460 });
 await g.locator("#gen-maalvelger > summary").click();
-await bilde(g, "#gen-blokker > li", "steg2-blokk", { maks: 560 });
-await g.fill("#gen-tittel", "Algebra – repetisjon");
-await bilde(g, ".gen-oppsett", "steg3-kort", { maks: 560, marg: 6 });
-await g.locator("#gen-forhand > summary").click().catch(() => {});
-await g.waitForTimeout(300);
+await bilde(g, "#gen-steg2", "steg2-blokk", { maks: 400, marg: 6 });
 await bilde(g, "#gen-ark", "forhandsvisning-arbeidsark", { maks: 620 });
 
 // ---------------------------------------------------------------- aktivitetssiden
@@ -89,6 +91,7 @@ await bilde(ak, ".akt-knapper", "aktivitet-knapper", { maks: 200, marg: 4 });
 await ak.close();
 // QR-koden peker til testtjeneren her, så den skjules på bildet
 await g.addStyleTag({ content: ".gen-qr { display: none !important; }" });
+await g.click("#gen-delknapp");
 await bilde(g, ".gen-del-lenke", "del-med-elevene", { maks: 300 });
 const elevHref = await g.getAttribute("#gen-elevlenke", "href");
 const klasseHref = new URL(await g.getAttribute("#gen-klasse", "href"), g.url()).href;

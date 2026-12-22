@@ -6,95 +6,88 @@ skript: oppgavegenerator.js
 ---
 <p class="brodsmuler"><a href="{{rot}}laerer.html">Til læreren</a> / Oppgavegenerator</p>
 <h1>Oppgavegenerator</h1>
-<p class="ingress">Velg oppgavetyper fra ett eller flere tema, og tilpass dem. Skriv ut arbeidsark, exit-lapper, sprintark, flervalg og «Finn feilen». Alt får nye tall og fasit. Eller del en lenke der elevene svarer på nettet og får tilbakemelding med en gang.</p>
-<p class="gen-veiledning">Vil du lage tarsia, domino, bingo eller et annet spill? Bruk <a href="{{rot}}aktivitet.html">Lag en aktivitet</a>.</p>
-<p class="gen-veiledning"><a href="{{rot}}veiledning-oppgavegenerator.html">Slik bruker du oppgavegeneratoren</a> – en kort veiledning med bilder.</p>
+<p class="ingress gen-ingress">Velg oppgaver, og se arket med en gang. Skriv det ut med fasit, eller del en lenke der elevene får retting.</p>
+<p class="gen-veiledning"><a href="{{rot}}veiledning-oppgavegenerator.html">Slik bruker du oppgavegeneratoren</a> · Tarsia, bingo og andre spill: <a href="{{rot}}aktivitet.html">Lag en aktivitet</a></p>
 
 {{katalog}}
 
-<div class="gen kun-js" id="gen">
-  <section class="gen-steg" aria-labelledby="gen-s1">
-    <h2 id="gen-s1" tabindex="-1"><span class="gen-stegnr" aria-hidden="true">1</span> Velg oppgaver</h2>
-    <p class="akt-forklaring">Trykk på ett eller flere tema, eller kryss av for oppgavetypene under. Fagvalget øverst på siden bestemmer hvilke som vises.</p>
-    <div class="akt-tema" id="gen-temaer" role="group" aria-label="Tema"></div>
-    <details class="gen-maalvelger" id="gen-maalvelger">
-      <summary>Velg etter kompetansemål</summary>
-      <p class="merknad">Velg et kompetansemål, så legges oppgavetypene som hører til, inn i settet. Målene er sitert fra læreplanene til Utdanningsdirektoratet. Koblingen mellom mål og oppgavetyper er lærerens egen vurdering.</p>
-      <div id="gen-maalliste"></div>
-    </details>
-    <details class="akt-selv gen-selv" id="gen-selv">
-      <summary>Velg oppgavetyper selv</summary>
+<div class="gen gen-flate kun-js" id="gen" data-vis="velg">
+  <div class="gen-faner" role="group" aria-label="Hva vil du se?">
+    <button type="button" data-fane="velg" aria-pressed="true">Velg</button>
+    <button type="button" data-fane="ark" aria-pressed="false">Arket <span id="gen-fane-antall"></span></button>
+  </div>
+
+  <div class="gen-panel" id="gen-panel">
+    <section class="gen-steg" aria-labelledby="gen-s1">
+      <h2 id="gen-s1" tabindex="-1">Velg oppgaver</h2>
+      <div class="akt-tema" id="gen-temaer" role="group" aria-label="Tema"></div>
       <div class="gen-velg" id="gen-velg"></div>
-    </details>
-  </section>
+      <details class="gen-maalvelger" id="gen-maalvelger">
+        <summary>Velg etter kompetansemål</summary>
+        <p class="merknad">Målene er sitert fra læreplanene til Utdanningsdirektoratet. Koblingen til oppgavetypene er lærerens egen vurdering.</p>
+        <div id="gen-maalliste"></div>
+      </details>
+    </section>
 
-  <section class="gen-steg" aria-labelledby="gen-s2">
-    <div class="gen-steg-hode">
-      <h2 id="gen-s2"><span class="gen-stegnr" aria-hidden="true">2</span> Settet</h2>
-      <p class="gen-status" id="gen-status" role="status"></p>
-    </div>
-    <p class="merknad" id="gen-blokker-tom">Settet er tomt. Kryss av for minst én oppgavetype i steg 1.</p>
-    <div id="gen-sett-innhold">
-      <p class="merknad">Fasiten står under hver oppgave. Endre antall, trekk nye tall eller tilpass hver oppgavetype.</p>
-      <ol class="gen-blokker" id="gen-blokker"></ol>
-      <p class="knapperad">
-        <button type="button" class="knapp lys liten" id="gen-nye-alle">Nye tall i alt</button>
-        <button type="button" class="knapp lys liten" id="gen-tom">Tøm settet</button>
-      </p>
-    </div>
-  </section>
+    <section class="gen-steg" aria-labelledby="gen-s2" id="gen-steg2">
+      <div class="gen-steg-hode"><h2 id="gen-s2">Settet</h2><p class="gen-status" id="gen-status" role="status"></p></div>
+      <p class="merknad" id="gen-blokker-tom">Trykk på et tema, og kryss av for oppgavene du vil ha.</p>
+      <div id="gen-sett-innhold">
+        <ol class="gen-blokker" id="gen-blokker"></ol>
+        <p class="knapperad">
+          <button type="button" class="knapp lys liten" id="gen-nye-alle">Nye tall i alt</button>
+          <button type="button" class="knapp lys liten" id="gen-tom">Tøm settet</button>
+        </p>
+      </div>
+    </section>
 
-  <section class="gen-steg" aria-labelledby="gen-s3" id="gen-steg3">
-    <h2 id="gen-s3"><span class="gen-stegnr" aria-hidden="true">3</span> Skriv ut og del</h2>
-    <div class="akt-oppsett gen-oppsett">
-      <div class="akt-innst">
+    <section class="gen-steg" aria-labelledby="gen-s3" id="gen-steg3">
+      <h2 id="gen-s3">Hva vil du lage?</h2>
+      <div id="gen-visning" class="gen-arkvalg" role="radiogroup" aria-labelledby="gen-s3"></div>
+      <p class="merknad gen-skjulte" id="gen-skjulte" hidden></p>
+      <h3 id="gen-valgt-navn" class="visuelt-skjult">Arbeidsark</h3>
+      <p class="gen-valgt-tekst" id="gen-valgt-tekst"></p>
+      <div class="gen-arkfelt">
         <div class="gen-felt gen-tittelfelt"><label for="gen-tittel">Tittel</label><input id="gen-tittel" type="text" maxlength="120" autocomplete="off"></div>
         <div class="gen-felt gen-tittelfelt"><label for="gen-ingress">Tekst under tittelen</label><input id="gen-ingress" type="text" maxlength="400" autocomplete="off" placeholder="For eksempel: Uten hjelpemidler. 30 minutter."></div>
-        <fieldset class="gen-arktyper">
-          <legend>Hva vil du lage?</legend>
-          <div id="gen-visning" class="gen-arkvalg"></div>
-          <p class="merknad gen-skjulte" id="gen-skjulte" hidden></p>
-        </fieldset>
-        <h3 id="gen-valgt-navn" class="gen-valgt-navn">Arbeidsark</h3>
-        <p class="gen-valgt-tekst" id="gen-valgt-tekst"></p>
         <div class="gen-visning-valg" id="gen-visning-valg"></div>
-        <p class="merknad">Velg «Lagre som PDF» i utskriftsvinduet for å lage en PDF, og slå av «Topptekst og bunntekst».</p>
       </div>
-      <details class="gen-forhand akt-forhand" id="gen-forhand" open>
-        <summary>Slik blir arket</summary>
-        <div class="gen-papir" id="gen-ark"></div>
-      </details>
-    </div>
-    <div class="gen-bruk-del gen-del">
-        <h3>Del med elevene</h3>
+    </section>
+  </div>
+
+  <div class="gen-arkdel" id="gen-arkdel">
+    <div class="gen-verktoy" role="region" aria-label="Skriv ut og del">
+      <div class="gen-verktoyrad">
+        <button type="button" class="knapp liten" id="gen-skriv-oppg">Skriv ut oppgavene</button>
+        <button type="button" class="knapp lys liten" id="gen-skriv-fasit">Skriv ut fasiten</button>
+        <button type="button" class="knapp lys liten" id="gen-skriv-alt">Skriv ut alt</button>
+        <button type="button" class="knapp lys liten gen-delknapp" id="gen-delknapp" aria-expanded="false" aria-controls="gen-del">Del med elevene</button>
+      </div>
+      <div class="gen-verktoyrad gen-verktoy-mer">
+        <label class="gen-chip" id="gen-svar-felt"><input type="checkbox" id="gen-vis-svar"><span>Vis svarene her</span></label>
+        <a id="gen-tavle" href="{{rot}}oppgavetavle.html" target="_blank" rel="noopener" hidden>Vis på tavla</a>
+        <a id="gen-klassekamp" href="{{rot}}klassekamp.html">Klassekamp</a>
+        <a id="gen-sprint" href="{{rot}}sprint.html">Sprint</a>
+        <a id="gen-aktivitet" href="{{rot}}aktivitet.html">Tarsia og andre aktiviteter</a>
+      </div>
+      <div class="gen-del" id="gen-del" hidden>
         <div class="gen-del-lenke">
           <div class="gen-qr" id="gen-qr" aria-hidden="true"></div>
           <div>
             <p class="gen-lenketekst"><a id="gen-elevlenke" href="{{rot}}oppgavesett.html" target="_blank" rel="noopener"></a></p>
             <p class="knapperad">
               <button type="button" class="knapp liten" id="gen-kopier-elev">Kopier lenken</button>
-              <a class="knapp lys liten" id="gen-sprint" href="{{rot}}sprint.html">Sprint på skjerm</a>
               <a class="knapp lys liten" id="gen-klasse" href="{{rot}}klasseoversikt.html" target="_blank" rel="noopener">Klasseoversikt</a>
             </p>
             <label class="gen-chip"><input type="checkbox" id="gen-elev-losning" checked><span>Elevene kan se løsningsforslaget</span></label>
             <p class="lenkestatus" id="gen-lenkestatus" role="status"></p>
+            <p class="merknad">Elevene svarer på nettet og får retting med en gang. De kan sende deg en kode, som du limer inn i «Klasseoversikt».</p>
           </div>
         </div>
-        <p class="merknad">Elevene kan sende deg en resultatkode fra oppgavesettet. Lim kodene inn i «Klasseoversikt», så ser du hvilke oppgaver og typiske feil som går igjen.</p>
-        <p class="merknad">Elevene svarer på nettet og får tilbakemelding med en gang. Med flere varianter får hver elev en tilfeldig variant. Adressen til denne siden lagrer også settet, så du kan bokmerke den.</p>
       </div>
-  </section>
-
-  <div class="akt-knapper gen-knapper" role="region" aria-label="Skriv ut">
-    <p class="akt-melding akt-advarsel" id="gen-arkvarsel" role="status" hidden></p>
-    <p class="knapperad">
-      <button type="button" class="knapp liten" id="gen-skriv-oppg">Skriv ut oppgavene</button>
-      <button type="button" class="knapp lys liten" id="gen-skriv-fasit">Skriv ut fasiten</button>
-      <button type="button" class="knapp lys liten" id="gen-skriv-alt">Skriv ut alt</button>
-      <a class="knapp lys liten" id="gen-tavle" href="{{rot}}oppgavetavle.html" target="_blank" rel="noopener" hidden>Vis på tavla</a>
-      <a class="knapp lys liten" id="gen-klassekamp" href="{{rot}}klassekamp.html">Klassekamp</a>
-      <a class="akt-generator" id="gen-aktivitet" href="{{rot}}aktivitet.html">Lag en aktivitet med de samme oppgavene</a>
-    </p>
+      <p class="akt-melding akt-advarsel" id="gen-arkvarsel" role="status" hidden></p>
+    </div>
+    <div class="gen-papir" id="gen-ark"></div>
   </div>
 </div>
 
@@ -105,6 +98,7 @@ skript: oppgavegenerator.js
 <div class="tekst gen-om">
 <h2>Slik virker det</h2>
 <ul>
+  <li><strong>PDF og lagring.</strong> Velg «Lagre som PDF» i utskriftsvinduet, og slå av «Topptekst og bunntekst». Adressen til siden lagrer hele settet, så du kan bokmerke den.</li>
   <li><strong>Nye tall med fasit.</strong> Hver oppgavetype har sitt eget frø. Samme lenke gir alltid de samme oppgavene, så fasiten passer til det elevene får. Fasiten regnes ut av den samme koden som lager oppgavene, og testene sjekker den med tusenvis av tilfeldige oppgaver.</li>
   <li><strong>Varianter.</strong> Med flere varianter får hver variant sine egne tall i de samme oppgavetypene. To varianter gir A og B til en prøve. Fasiten har alle variantene.</li>
   <li><strong>Figurer.</strong> Noen oppgavetyper har figurer, for eksempel «Les av grafen», trekanter og vektorer. Figurene har en tekst som skjermlesere leser opp.</li>

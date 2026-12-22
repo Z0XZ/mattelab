@@ -69,6 +69,18 @@ Menyen har tre valg: Tema, Til læreren (`kilde/sider/laerer.html`) og Opplegg. 
 
 Hjelpefiler i `statisk/js/oppgavetyper/` som ikke er oppgavetyper, skal ha navn som starter med «hjelp» (`hjelp.js`, `hjelp-fortegn.js`). `bygg.py` hopper over dem når den leser oppgavetypene.
 
+## Oppgavegeneratoren (siden)
+
+- Valgene står til venstre og arket til høyre. Under 900 px er de to faner (`data-vis` på `#gen`). Panelet til venstre rulles for seg, så arket alltid er synlig.
+- Et tema åpner lista over oppgavetypene. Ingenting legges i settet før læreren krysser av eller trykker «Velg alle». `?tema=…` fra temasidene legger fortsatt inn hele temaet.
+- Oppgavene tegnes bare på arket. «Vis svarene her» legger `.ark-svar` under hver oppgave på skjermen, aldri på utskriften. `data-blokk` på oppgavene er plassen til oppgavetypen i settet.
+- Etter en endring i utseendet: `python3 bygg.py && node verktoy/skjermbilder.mjs`, og sjekk høyden på bildene i veiledningen.
+
+## Testene
+
+- `npm test` kjører alt. `node tester/del.mjs` viser delene, og `node tester/del.mjs 16 21` kjører bare dem. Delene kan kjøres samtidig i hvert sitt vindu.
+- `tester/elevsvar.mjs` er en liste med svar slik elever skriver dem. Får en elev galt på et riktig svar, legger du svaret til der først, og retter så `sprint/retting.js`.
+
 ## Kartlegging i 1T og R1
 
 Læreren velger «Kartlegging» i steg 3 i oppgavegeneratoren. Elevene får `kartlegging.html?h=…` (`statisk/js/kartlegging.js`), og læreren åpner `kartlegging-oversikt.html?h=…` (`statisk/js/kartlegging-oversikt.js`) med lenken «Klasseoversikt».

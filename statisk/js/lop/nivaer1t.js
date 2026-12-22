@@ -276,7 +276,7 @@ export const NIVAER_1T = {
   // ---------------------------------------------------------------- likninger, uttrykk og programmering
   polynomlikninger: { innst: "varianter", forkunnskap: { del: "gr-algebra", steg: 4 }, nivaer: [
     { navn: "Tredjegradslikning med ett nullpunkt gitt", verdier: ["likningGitt"],
-      tekst: ["Er $x = a$ en løsning, er $(x - a)$ en faktor. Del polynomet på $(x - a)$, så får du et andregradsuttrykk.", "Løs andregradslikningen med abc-formelen eller ved å faktorisere. Husk å ta med $x = a$ i svaret."],
+      tekst: ["Er $x = a$ en løsning, er $(x - a)$ en faktor. Del polynomet på $(x - a)$, så får du et andregradsuttrykk.", "Løs andregradslikningen med abc-formelen eller ved å faktorisere. Svar med de to løsningene du fant."],
       tips: "Del på $(x - a)$, og løs resten." },
     { navn: "Prøv deg fram, og ulikheter på faktorisert form", verdier: ["likning", "ulikhetFakt"],
       tekst: ["Finn én løsning ved å prøve små tall som går opp i konstantleddet, for eksempel $\\pm 1$ og $\\pm 2$. Del så med faktoren.", "En ulikhet som $(x + 3)(x - 1)(x - 2) < 0$ løser du med fortegnsskjema: uttrykket er positivt helt til høyre og skifter fortegn i hvert nullpunkt. Skriv for eksempel x < -3 eller 1 < x < 2."],

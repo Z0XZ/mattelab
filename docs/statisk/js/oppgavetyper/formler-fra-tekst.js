@@ -11,29 +11,28 @@ const VARIANTER = [
 ];
 
 const LINEAER = [
-  { tekst: (F, p) => `En taxi koster ${F} kr i startpris og ${p} kr per kilometer.`, navn: "P", var: "x", enhet: "kilometer", en: "kilometer", hva: "prisen" },
-  { tekst: (F, p) => `Et mobilabonnement koster ${F} kr i måneden og ${p} kr per GB data.`, navn: "P", var: "x", enhet: "GB", en: "GB", hva: "prisen per måned" },
-  { tekst: (F, p) => `Strøm koster et fastledd på ${F} kr i måneden og ${p} kr per kilowattime.`, navn: "K", var: "x", enhet: "kilowattimer", en: "kilowattime", hva: "kostnaden per måned" },
+  { tekst: (F, p) => `En taxi koster ${F} kr i startpris og ${p} kr per kilometer.`, navn: "P", var: "x", enhet: "kilometer", en: "kilometer", hva: "prisen", F: [49, 59, 69, 99], p: [12, 15, 18, 20], x: [3, 5, 8, 12, 15, 20, 25] },
+  { tekst: (F, p) => `Et mobilabonnement koster ${F} kr i måneden og ${p} kr per GB data.`, navn: "P", var: "x", enhet: "GB", en: "GB", hva: "prisen per måned", F: [99, 149, 199, 249], p: [5, 8, 10, 15, 20], x: [3, 5, 8, 10, 12, 20] },
+  { tekst: (F, p) => `Strøm koster et fastledd på ${F} kr i måneden og ${p} kr per kilowattime.`, navn: "K", var: "x", enhet: "kilowattimer", en: "kilowattime", hva: "kostnaden per måned", F: [39, 49, 59, 99], p: [2, 3], x: [150, 200, 300, 450, 500, 600] },
 ];
 const EKSP = [
-  { tekst: (N, p) => `En by har ${N} innbyggere. Innbyggertallet øker med ${p} % per år.`, navn: "N", hva: "innbyggertallet", opp: true },
-  { tekst: (N, p) => `Et sparebeløp på ${N} kr får ${p} % rente per år.`, navn: "B", hva: "beløpet", opp: true },
-  { tekst: (N, p) => `En bil koster ${N} kr. Verdien synker med ${p} % per år.`, navn: "V", hva: "verdien", opp: false },
+  { tekst: (N, p) => `En by har ${N} innbyggere. Innbyggertallet øker med ${p} % per år.`, navn: "N", hva: "innbyggertallet", opp: true, N: [5000, 10000, 20000, 50000, 200000], p: [2, 3, 4, 5] },
+  { tekst: (N, p) => `Et sparebeløp på ${N} kr får ${p} % rente per år.`, navn: "B", hva: "beløpet", opp: true, N: [1000, 2000, 5000, 10000, 20000, 50000], p: [2, 3, 4, 5] },
+  { tekst: (N, p) => `En bil koster ${N} kr. Verdien synker med ${p} % per år.`, navn: "V", hva: "verdien", opp: false, N: [200000, 250000, 300000, 400000], p: [8, 10, 12, 15, 20] },
 ];
 
 export function lagOppgave(variant, r) {
   const o = { variant };
   if (variant === "lineaer" || variant === "bruk") {
     o.k = r.heltall(0, LINEAER.length - 1);
-    o.F = r.velg([39, 49, 59, 99, 149, 199]);
-    o.p = r.velg([2, 5, 8, 10, 12, 15, 20]);
-    o.x = r.heltall(3, 30);
+    // Hver situasjon har sine egne tall, så prisene er realistiske
+    const s = LINEAER[o.k];
+    o.F = r.velg(s.F); o.p = r.velg(s.p); o.x = r.velg(s.x);
     o.verdi = o.F + o.p * o.x;
     return o;
   }
   o.k = r.heltall(0, EKSP.length - 1);
-  o.N = r.velg([1000, 2000, 5000, 10000, 20000, 50000, 200000]);
-  o.p = r.velg([2, 3, 4, 5, 8, 10, 12, 15, 20]);
+  o.N = r.velg(EKSP[o.k].N); o.p = r.velg(EKSP[o.k].p);
   o.vf = EKSP[o.k].opp ? 1 + o.p / 100 : 1 - o.p / 100;
   return o;
 }

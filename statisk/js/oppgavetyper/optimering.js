@@ -86,7 +86,8 @@ export default {
     } else if (o.variant === "konsentrasjon") {
       t(o.k, `Etter $${String(o.k).replace(".", "{,}")}$ timer.`, `Løste $1 - ${String(o.k).replace(".", "{,}")}t = 0$ feil. Det gir $t = \\dfrac{1}{${String(o.k).replace(".", "{,}")}}$.`, [`t = ${String(o.k).replace(".", "{,}")}`]);
       t(o.a / o.k, `Etter $${texDes(o.a / o.k, 1)}$ timer.`, `Tok med faktoren $${o.a}$. Den påvirker ikke når $C'(t) = 0$.`, [`t = \\dfrac{${o.a}}{${String(o.k).replace(".", "{,}")}}`]);
-      t(2 / o.k, `Etter $${texDes(2 / o.k, 1)}$ timer.`, "Glemte produktregelen. Den deriverte av $t \\cdot e^{-kt}$ har to ledd.", [`C'(t) = ${o.a} \\cdot (-${String(o.k).replace(".", "{,}")})e^{-${String(o.k).replace(".", "{,}")}t}`]);
+const topp = o.a / (o.k * Math.E), tt = texDes(topp, 1);
+      t(topp, `$${tt}$ mg/L`, "Svarte med hvor stor konsentrasjonen er. Spørsmålet er når den er størst.", [`C(${String(o.fasit).replace(".", "{,}")}) \\approx ${tt}`]);
     } else {
       const e = (x, V, hva, steg) => { if (x !== o.x || V !== o.V) ut.push({ svar: `$x = ${x}$ cm, og volumet er $${V}$ cm³.`, hva, steg: steg.map(tex), nokkel: `s:${x};${V}`, som: eskeFasit(x, V) }); };
       e(o.s / 4, (o.s / 4) * (o.s / 2) ** 2, "Gjettet at kvadratene skal være en fjerdedel av siden. Deriver $V(x)$ for å finne $x$.", [`x = \\dfrac{${o.s}}{4}`]);

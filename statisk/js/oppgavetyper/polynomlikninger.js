@@ -35,10 +35,10 @@ export function tekster(o) {
     return {
       tekst: gitt ? `$x = ${o.gitt}$ er en løsning av likningen $${P} = 0$. Finn de andre løsningene.` : `Løs likningen $${P} = 0$. Prøv deg fram for å finne én løsning først.`,
       instruks: gitt ? undefined : "Løs likningen.", kort: gitt ? undefined : tex(`${P} = 0`),
-      svar: `$x = ${o.rotter[0]}$, $x = ${o.rotter[1]}$ og $x = ${o.rotter[2]}$`,
+      svar: gitt ? `$x = ${rest[0]}$ og $x = ${rest[1]}$` : `$x = ${o.rotter[0]}$, $x = ${o.rotter[1]}$ og $x = ${o.rotter[2]}$`,
       losning: [gitt ? `$x = ${o.gitt}$ er en løsning, så $${faktor(o.gitt)}$ er en faktor.` : `Prøv små tall: $P(${o.gitt}) = 0$, så $${faktor(o.gitt)}$ er en faktor.`,
         `Polynomdivisjon: $(${P}) : ${faktor(o.gitt)} = ${kvotient}$.`, `$${kvotient} = ${rest.map((t) => faktor(t)).join("")} = 0$ gir $x = ${rest[0]}$ og $x = ${rest[1]}$.`,
-        `Løsningene er $x = ${o.rotter[0]}$, $x = ${o.rotter[1]}$ og $x = ${o.rotter[2]}$.`], plass: 4,
+        gitt ? `De andre løsningene er $x = ${rest[0]}$ og $x = ${rest[1]}$.` : `Løsningene er $x = ${o.rotter[0]}$, $x = ${o.rotter[1]}$ og $x = ${o.rotter[2]}$.`], plass: 4,
     };
   }
   const fakt = o.rotter.map((t) => faktor(t)).join("");
@@ -70,7 +70,9 @@ export default {
     return { ...t, data: o };
   },
   fasit({ data: o }) {
-    if (o.variant.startsWith("likning")) return { type: "tall", verdier: o.rotter, flere: true, tekst: o.rotter.map((t) => `x = ${t}`).join(", ") };
+    // Spørsmålet er «de andre løsningene». Den som er gitt, kan være med i svaret, men må ikke.
+    if (o.variant === "likningGitt") { const rest = o.rotter.filter((t) => t !== o.gitt); return { type: "tall", verdier: rest, valgfri: [o.gitt], flere: true, tekst: rest.map((t) => `x = ${t}`).join(" og ") }; }
+    if (o.variant === "likning") return { type: "tall", verdier: o.rotter, flere: true, tekst: o.rotter.map((t) => `x = ${t}`).join(", ") };
     return { type: "ulikhet", intervaller: o.losning, tekst: ulikhetTekst(o.losning) };
   },
   /** Typiske feil, til flervalg og «finn feilen»: { svar, hva, steg, nokkel }. */
@@ -79,8 +81,11 @@ export default {
     if (o.variant.startsWith("likning")) {
       const tall = (v, hva, steg) => ut.push({ svar: v.map((t) => `$x = ${t}$`).join(", "), hva, steg: steg.map(tex), nokkel: nokkelTall(v) });
       const rest = o.rotter.filter((t) => t !== o.gitt);
-      tall(rest, `Glemte løsningen $x = ${o.gitt}$. Den er også en løsning av likningen.`, [`${texPoly(fraRotter(1, rest))} = 0`]);
-      if (o.rotter.some((t) => t !== 0)) tall(o.rotter.map((t) => -t).sort((a, b) => a - b), "Fortegnsfeil. Faktoren $(x - r)$ gir løsningen $x = r$.", [o.rotter.map((t) => faktor(-t)).join("") + " = 0"]);
+      const gitt = o.variant === "likningGitt", alle = gitt ? rest : o.rotter, sortert = (l) => [...l].sort((a, b) => a - b), motsatt = sortert(alle.map((t) => -t));
+      if (gitt) tall([rest[1]], `Fant bare én av løsningene. Andregradslikningen har også løsningen $x = ${rest[0]}$.`, [`${texPoly(fraRotter(1, rest))} = 0`, `x = ${rest[1]}`]);
+      else tall(rest, `Glemte løsningen $x = ${o.gitt}$, som du fant ved å prøve deg fram.`, [`${texPoly(fraRotter(1, rest))} = 0`]);
+      // Er løsningene symmetriske (−2 og 2), gir fortegnsfeilen det riktige svaret
+      if (motsatt.join() !== sortert(alle).join()) tall(motsatt, "Fortegnsfeil. Faktoren $(x - r)$ gir løsningen $x = r$.", [alle.map((t) => faktor(-t)).join("") + " = 0"]);
       if (o.p[0] !== 0 && !o.rotter.includes(-o.p[0]) && !o.rotter.includes(o.p[0])) tall([o.p[0]], "Konstantleddet er ikke en løsning. Prøv tall som går opp i konstantleddet.", [`x = ${o.p[0]}`]);
       return ut;
     }

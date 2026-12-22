@@ -61,25 +61,27 @@ function hode(oppsett, navn, tittel = oppsett.tittel, merke = "") {
 const plass = (o, faktor) => (faktor ? `<div class="ark-plass" style="--plass: ${(o.plass || 2) * faktor}" aria-hidden="true"></div>` : "");
 
 /**
- * Oppgavene med fortløpende nummer. Grupper blir én oppgave med deloppgaver.
+ * Oppgavene med fortløpende nummer. Grupper blir én oppgave med deloppgaver. svar: svaret under hver oppgave,
+ * bare på skjermen (skjules ved utskrift). data-blokk er plassen til oppgavetypen i settet.
  * Gir { html, fasit } der fasit er en liste med { nr, deler: [{ bokstav, o }] }.
  */
-function oppgaveliste(hefte, { plass: p = "litt", kolonner = 2, overskrifter = false } = {}) {
+function oppgaveliste(hefte, { plass: p = "litt", kolonner = 2, overskrifter = false, svar = false } = {}) {
   const faktor = PLASS[p] ?? 1;
   const ut = [], fasit = [];
   let nr = 0;
-  for (const b of hefte.blokker) {
+  const vis = (o) => (svar ? `<div class="ark-svar"><span class="visuelt-skjult">Svar: </span>${tilHtml(o.svar)}</div>` : "");
+  for (const [i0, b] of hefte.blokker.entries()) {
     if (overskrifter) ut.push(`<li class="ark-overskrift"><h3>${esc(b.typeDef.tittel)}</h3></li>`);
     for (const g of grupper(b)) {
       nr++;
       if (g.samlet) {
-        const deler = g.oppgaver.map((o, i) => `<li><span class="ark-bokstav">${BOKSTAVER[i]})</span><div class="ark-tekst">${tilHtml(o.kort)}</div>${plass(o, faktor)}</li>`);
-        ut.push(`<li class="ark-oppgave"><span class="ark-nr">${nr}</span><div class="ark-innhold"><p>${tilHtml(g.instruks)}</p>`
+        const deler = g.oppgaver.map((o, i) => `<li><span class="ark-bokstav">${BOKSTAVER[i]})</span><div class="ark-tekst">${tilHtml(o.kort)}</div>${vis(o)}${plass(o, faktor)}</li>`);
+        ut.push(`<li class="ark-oppgave" data-blokk="${i0}"><span class="ark-nr">${nr}</span><div class="ark-innhold"><p>${tilHtml(g.instruks)}</p>`
           + `<ol class="ark-deler" style="--kol: ${kolonner}">${deler.join("")}</ol></div></li>`);
         fasit.push({ nr, deler: g.oppgaver.map((o, i) => ({ bokstav: BOKSTAVER[i], o })) });
       } else {
         const o = g.oppgaver[0];
-        ut.push(`<li class="ark-oppgave${o.figur ? " ark-med-figur" : ""}"><span class="ark-nr">${nr}</span><div class="ark-innhold"><div class="ark-tekst">${tilHtml(o.tekst)}</div>${figurHtml(o)}${plass(o, faktor)}</div></li>`);
+        ut.push(`<li class="ark-oppgave${o.figur ? " ark-med-figur" : ""}" data-blokk="${i0}"><span class="ark-nr">${nr}</span><div class="ark-innhold"><div class="ark-tekst">${tilHtml(o.tekst)}</div>${figurHtml(o)}${vis(o)}${plass(o, faktor)}</div></li>`);
         fasit.push({ nr, deler: [{ bokstav: "", o }] });
       }
     }
@@ -124,13 +126,13 @@ const arbeidsark = {
     { id: "navn", type: "avpaa", tittel: "Linje for navn, klasse og dato", standard: true },
     { id: "overskrifter", type: "avpaa", tittel: "Navnet på oppgavetypen som overskrift", standard: false },
   ],
-  vis({ oppsett, valg, lag }) {
+  vis({ oppsett, valg, lag, svar }) {
     if (!oppsett.blokker.length) return tom;
     // Hver variant har de samme oppgavetypene med andre tall. Fasiten for alle variantene står bak.
     const ark = [], fasiter = [];
     for (let v = 0; v < valg.varianter; v++) {
       const merke = valg.varianter > 1 ? `Variant ${variantNavn(v)}` : "";
-      const { html, fasit } = oppgaveliste(lag(v), valg);
+      const { html, fasit } = oppgaveliste(lag(v), { ...valg, svar });
       ark.push(`<article class="ark ark-arbeidsark">${hode(oppsett, valg.navn, oppsett.tittel, merke)}${html}</article>`);
       if (valg.fasit !== "ingen") {
         fasiter.push(`<article class="ark ark-fasit"><header class="ark-hode"><h2 class="ark-tittel">${valg.fasit === "losning" ? "Løsningsforslag" : "Fasit"}: ${esc(oppsett.tittel || "Oppgaver")}${merke ? ` <span class="lapp-kode">${merke}</span>` : ""}</h2></header>`

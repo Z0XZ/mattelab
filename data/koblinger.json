@@ -1,6 +1,9 @@
 {
   "_merknad": "Kobling mellom kompetansemål (nummer i rekkefølgen fra Udir, se kompetansemaal.json) og ressurser (filnavn uten .html). Koblingene er lærerens egen vurdering.",
   "1T": {
+    "1": [
+      "halveringsmetoden"
+    ],
     "2": [
       "kvadratsetningene",
       "algebrabrikker",
@@ -24,7 +27,8 @@
       "en-likning-tre-metoder",
       "fullfor-kvadratet",
       "andregradsulikheter",
-      "likningssystemer-og-ulikheter"
+      "likningssystemer-og-ulikheter",
+      "halveringsmetoden"
     ],
     "5": [
       "kvadratsetningene",
@@ -84,13 +88,16 @@
       "rasjonale-funksjoner-og-polynomdivisjon"
     ],
     "12": [
-      "trekant"
+      "trekant",
+      "sinussetningen"
     ],
     "13": [
-      "trekant"
+      "trekant",
+      "sinussetningen"
     ],
     "14": [
-      "trekant"
+      "trekant",
+      "sinussetningen"
     ]
   },
   "R1": {
@@ -102,7 +109,8 @@
       "fra-vekstfart-til-den-deriverte"
     ],
     "3": [
-      "rasjonale-funksjoner"
+      "rasjonale-funksjoner",
+      "delte-funksjoner"
     ],
     "4": [
       "sekant-tangent",
@@ -112,7 +120,8 @@
       "kontinuitet-og-deriverbarhet",
       "alltid-noen-ganger-aldri-derivasjon",
       "fra-vekstfart-til-den-deriverte",
-      "nar-finnes-den-deriverte"
+      "nar-finnes-den-deriverte",
+      "delte-funksjoner"
     ],
     "5": [
       "funksjon-og-derivert",
@@ -126,6 +135,9 @@
       "derivasjon-av-eksponential-og-logaritmefunksjoner",
       "produktregelen-og-brokregelen"
     ],
+    "7": [
+      "logaritmer"
+    ],
     "8": [
       "vekst"
     ],
@@ -133,13 +145,15 @@
       "rasjonale-funksjoner",
       "kontinuitet-og-deriverbarhet",
       "alltid-noen-ganger-aldri-derivasjon",
-      "nar-finnes-den-deriverte"
+      "nar-finnes-den-deriverte",
+      "delte-funksjoner"
     ],
     "10": [
       "omvendte-funksjoner",
       "omvendte-funksjoner-og-deriverte",
       "derivasjon-av-eksponential-og-logaritmefunksjoner",
-      "derivasjonsregler"
+      "derivasjonsregler",
+      "logaritmer"
     ],
     "11": [
       "vektorer"

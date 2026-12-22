@@ -9,6 +9,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
+import { ELEVSVAR } from "./elevsvar.mjs";
 
 const ROT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DOCS = path.join(ROT, "docs");
@@ -40,11 +41,17 @@ const SIDER = [];
 // ---------------------------------------------------------------- testrammeverk
 let ok = 0, feil = 0;
 const feilmeldinger = [];
-/** Kryss av (eller fjern) en oppgavetype i oppgavegeneratoren. Lista ligger under «Velg oppgavetyper selv». */
+/** Kryss av (eller fjern) en oppgavetype i oppgavegeneratoren. Temaet åpnes først, hvis det er lukket. */
 async function velgType(side, id, pa = true) {
-  const d = side.locator("#gen-selv");
-  if (await d.count() && !(await d.evaluate((x) => x.open))) await d.locator("summary").click();
-  await (pa ? side.check(`#gen-velg [data-type="${id}"]`) : side.uncheck(`#gen-velg [data-type="${id}"]`));
+  const boks = side.locator(`#gen-velg [data-type="${id}"]`);
+  if (!(await boks.isVisible())) await side.click(`#gen-temaer [data-tema="${await boks.evaluate((x) => x.closest("[data-temaliste]").dataset.temaliste)}"]`);
+  await (pa ? boks.check() : boks.uncheck());
+}
+/** Åpne et tema i oppgavegeneratoren, og trykk «Velg alle» (eller «Fjern alle» når alle er med). */
+async function velgTema(side, tema) {
+  if (!(await side.isVisible(`[data-alle="${tema}"]`))) await side.click(`#gen-temaer [data-tema="${tema}"]`);
+  await side.click(`[data-alle="${tema}"]`);
+  await side.waitForTimeout(150);
 }
 /** Legg til oppgavetyper på aktivitetssiden, under «Velg oppgavetyper selv». */
 async function leggTilTyper(side, ids) {
@@ -353,16 +360,41 @@ console.log("\n5b. Tema, «Til læreren» og menyen");
   sjekk(snarveier.length === 6 && (await Promise.all(snarveier.map((h) => side.locator(h).count()))).every((n) => n === 1), "Til læreren: snarveiene øverst går til hver sin del av siden");
   sjekk(await side.locator('#kartlegg a[href*="visning=kartlegging"]').count() === 1 && await side.locator('#kartlegg a[href$="klar-for-1t-laerer.html"]').count() === 1, "Til læreren: kartleggingen i 1T og Klar for 1T står under «Kartlegg og følg opp»");
   await side.goto(BASE + "oppgavegenerator.html?tema=algebra", { waitUntil: "networkidle" });
-  const blokker = await side.$$eval(".gen-blokk-tema", (l) => l.map((x) => x.textContent));
+  const blokker = await side.$$eval(".gen-blokk-navn", (l) => l.map((x) => x.textContent));
   sjekk(blokker.length >= 3 && (await side.inputValue("#gen-tittel")) === "Algebra" && !side.url().includes("tema="), `generator: ?tema=algebra gir et nytt sett med ${blokker.length} oppgavetyper og tittelen «Algebra»`);
-  // Temaknappene i generatoren, som på aktivitetssiden
-  const pot = side.locator('#gen-temaer [data-tema="potenser"]');
+  // Et tema åpner en liste. Ingenting legges i settet før du krysser av eller trykker «Velg alle»
+  await side.goto(BASE + "oppgavegenerator.html?fag=1T&tema=potenser", { waitUntil: "networkidle" });
+  const pot = side.locator('#gen-temaer [data-tema="likninger"]');
   const forPot = await side.locator(".gen-blokk").count();
-  await pot.click(); await side.waitForTimeout(200);
-  sjekk((await pot.getAttribute("aria-pressed")) === "true" && await side.locator(".gen-blokk").count() > forPot, "generator: temaknappen «Potenser» legger typene i settet");
-  await side.locator('#gen-temaer [data-tema="potenser"]').click(); await side.waitForTimeout(200);
-  sjekk(await side.locator(".gen-blokk").count() === forPot, "generator: et nytt trykk på temaet fjerner typene igjen");
-  sjekk(await side.isVisible(".gen-knapper #gen-skriv-oppg") && await side.isVisible("#gen-ark .ark"), "generator: arket står ved siden av innstillingene, og utskriftsknappene står i knapperaden");
+  await pot.click();
+  sjekk((await pot.getAttribute("aria-expanded")) === "true" && await side.isVisible('[data-temaliste="likninger"]') && await side.isHidden('[data-temaliste="algebra"]') && await side.locator(".gen-blokk").count() === forPot, "generator: et tema åpner lista over oppgavetypene, uten å endre settet");
+  await velgType(side, "lineaere-likninger"); await side.waitForTimeout(100);
+  sjekk(await side.locator(".gen-blokk").count() === forPot + 1 && (await pot.textContent()).includes("1/"), "generator: avkrysning legger én oppgavetype i settet, og temaknappen teller");
+  await velgTema(side, "likninger");
+  const alleLikninger = await side.locator('[data-temaliste="likninger"] [data-type]').count();
+  sjekk(await side.locator(".gen-blokk").count() === forPot + alleLikninger && (await side.textContent('[data-alle="likninger"]')) === "Fjern alle", "generator: «Velg alle» legger til resten av temaet");
+  await velgTema(side, "likninger");
+  sjekk(await side.locator(".gen-blokk").count() === forPot, "generator: «Fjern alle» fjerner bare det temaet");
+  const plass = await side.evaluate(() => { const p = document.querySelector("#gen-panel").getBoundingClientRect(), a = document.querySelector("#gen-ark").getBoundingClientRect(); return { ved: a.left > p.right - 1, topp: Math.round(a.top + scrollY) }; });
+  sjekk(plass.ved && plass.topp < 450 && await side.isVisible(".gen-verktoy #gen-skriv-oppg") && await side.isVisible("#gen-ark .ark"), "generator: arket står ved siden av valgene, øverst på siden", JSON.stringify(plass));
+  await velgTema(side, "likninger"); // et langt ark, så det er noe å rulle
+  await side.evaluate(() => scrollTo(0, 1500)); await side.waitForTimeout(100);
+  sjekk(await side.evaluate(() => { const t = (q) => Math.round(document.querySelector(q).getBoundingClientRect().top); return Math.abs(t("#gen-panel")) < 3 && Math.abs(t(".gen-verktoy")) < 3; }), "generator: valgene og utskriftsknappene blir stående når arket rulles");
+  const kuttet = [];
+  for (const width of [900, 1024, 1280]) {
+    await side.setViewportSize({ width, height: 900 }); await side.waitForTimeout(100);
+    const n = await side.$$eval("#gen-ark .ark-deler .ark-tekst", (l) => l.filter((e) => e.scrollWidth > e.clientWidth + 1).length);
+    if (n) kuttet.push(`${width} px: ${n}`);
+  }
+  sjekk(!kuttet.length, "generator: ingen likninger kuttes når arket er smalt", kuttet.join(", "));
+  await side.setViewportSize({ width: 360, height: 800 });
+  await side.evaluate(() => scrollTo(0, 0));
+  const forst = await side.isVisible("#gen-panel") && await side.isHidden("#gen-ark");
+  const bredde1 = await side.evaluate(() => document.documentElement.scrollWidth);
+  await side.click('[data-fane="ark"]');
+  sjekk(forst && await side.isHidden("#gen-panel") && await side.isVisible("#gen-ark .ark") && bredde1 <= 360 && await side.evaluate(() => document.documentElement.scrollWidth) <= 360, "generator: på mobil er valgene og arket to faner, uten sidelengs rulling", String(bredde1));
+  await side.setViewportSize({ width: 1280, height: 900 });
+  await side.selectOption("#fagvalg", "");
   await side.goto(BASE + "aktivitet.html?tema=algebra", { waitUntil: "networkidle" });
   const typer = await side.evaluate(() => window.mattelabAktivitet.oppsett().blokker.map((b) => b.type));
   sjekk(typer.length >= 3 && await side.evaluate((l) => l.every((t) => window.mattelabAktivitet.passer("tarsia", t)), typer), `aktivitet: ?tema=algebra gir en aktivitet med ${typer.length} typer som passer`);
@@ -1776,7 +1808,7 @@ console.log("\n16. Oppgavegeneratoren: oppgavetyper, fasit, lenker og utskrift")
   }
   // Steg 1: fagfilteret viser temaene som rammer med avkrysning
   await side.selectOption("#fagvalg", "R1");
-  const r1tema = await side.$$eval(".gen-tema legend", (l) => l.map((x) => x.textContent));
+  const r1tema = await side.$$eval("#gen-temaer [data-tema]", (l) => l.map((x) => x.firstChild.textContent.trim()));
   sjekk(r1tema.includes("Vektorer") && r1tema.includes("Grenseverdier og kontinuitet") && !r1tema.includes("Trigonometri"), "oppgavegenerator: R1 viser temaene i R1", r1tema.join(", "));
   await side.selectOption("#fagvalg", "1T");
   sjekk(await side.locator('[data-type="vektorer"]').count() === 0 && await side.locator('[data-type="grafer"]').count() === 1, "oppgavegenerator: 1T skjuler R1-typene");
@@ -1790,8 +1822,16 @@ console.log("\n16. Oppgavegeneratoren: oppgavetyper, fasit, lenker og utskrift")
   await side.waitForTimeout(100);
   // Steg 2: settet med fasit under hver oppgave
   sjekk((await side.textContent("#gen-status")).includes("14 oppgaver") && await side.locator(".gen-blokk").count() === 3, "oppgavegenerator: 6 + 4 + 4 oppgaver i 3 blokker", await side.textContent("#gen-status"));
-  sjekk(await side.locator(".gen-oppg").count() === 9, "oppgavegenerator: settet viser 9 nummererte oppgaver, med derivasjon som deloppgaver");
-  sjekk(await side.locator(".gen-blokk .gen-fasit").count() === 14, "oppgavegenerator: fasit under hver av de 14 oppgavene i settet");
+  await side.waitForTimeout(100);
+  const utenSvar = await side.locator("#gen-ark .ark-svar").count();
+  await side.locator("#gen-vis-svar").check();
+  await side.waitForTimeout(150);
+  sjekk(utenSvar === 0 && await side.locator("#gen-ark .ark-svar").count() === 14, "oppgavegenerator: «Vis svarene her» viser svaret under hver av de 14 oppgavene");
+  await side.emulateMedia({ media: "print" });
+  sjekk(await side.locator("#gen-ark .ark-svar").first().isHidden(), "oppgavegenerator: svarene under oppgavene kommer ikke med på utskriften");
+  await side.emulateMedia({ media: "screen" });
+  await side.locator("#gen-vis-svar").uncheck();
+  await side.waitForTimeout(150);
   sjekk(await side.locator("#gen-ark .ark-arbeidsark > .ark-oppgaver > .ark-oppgave").count() === 9, "oppgavegenerator: arket har de samme 9 oppgavene");
   sjekk(await side.locator("#gen-ark .ark-fasitliste > li").count() === 9, "oppgavegenerator: fasiten har 9 oppgaver");
   sjekk(await side.locator(".katex-error").count() === 0, "oppgavegenerator: ingen feil i formlene");
@@ -1804,7 +1844,7 @@ console.log("\n16. Oppgavegeneratoren: oppgavetyper, fasit, lenker og utskrift")
   sjekk((await side.textContent("#gen-status")).includes("12 oppgaver"), "oppgavegenerator: antall kan endres", await side.textContent("#gen-status"));
   // Lenken gir det samme settet
   const url = side.url(), ark = await side.innerHTML("#gen-ark");
-  sjekk(url.includes("?h="), "oppgavegenerator: oppsettet står i adressen");
+  sjekk(url.includes("h="), "oppgavegenerator: oppsettet står i adressen");
   const { side: s2, kontekst: k2 } = await nySide();
   await s2.goto(url, { waitUntil: "networkidle" });
   sjekk(await s2.innerHTML("#gen-ark") === ark, "oppgavegenerator: samme lenke gir nøyaktig det samme arket i en ny nettleser");
@@ -1813,6 +1853,7 @@ console.log("\n16. Oppgavegeneratoren: oppgavetyper, fasit, lenker og utskrift")
   await side.locator(".gen-blokk").nth(0).getByRole("button", { name: /Nye tall/ }).click();
   await side.waitForTimeout(100);
   sjekk(await side.innerHTML("#gen-ark") !== ark, "oppgavegenerator: «Nye tall» gir nye oppgaver");
+  await side.locator(".gen-blokk").nth(0).locator(".gen-tilpass > summary").click();
   await side.locator(".gen-blokk").nth(0).getByRole("button", { name: /Flytt .* ned/ }).click();
   const rekke = await side.evaluate(() => window.mattelabOppgavegenerator.oppsett().blokker.map((b) => b.type).join(","));
   sjekk(rekke === "tangentlikning,derivasjonsregler,fullfor-kvadratet", "oppgavegenerator: blokker kan flyttes", rekke);
@@ -1855,10 +1896,9 @@ console.log("\n16. Oppgavegeneratoren: oppgavetyper, fasit, lenker og utskrift")
   // Utskrift: bare arket, uten blank første side. Oppgaver og fasit hver for seg.
   await velgArk(side, "Arbeidsark");
   await side.waitForTimeout(100);
-  await side.evaluate(() => { document.getElementById("gen-forhand").open = true; });
   await side.emulateMedia({ media: "print" });
   const synlig = await side.evaluate(() => ({
-    velg: getComputedStyle(document.querySelector(".gen-steg")).display,
+    velg: getComputedStyle(document.querySelector(".gen-panel")).display,
     topp: getComputedStyle(document.querySelector(".topp")).display,
     h1: getComputedStyle(document.querySelector("main h1")).display,
     ark: getComputedStyle(document.querySelector("#gen-ark")).display,
@@ -2260,17 +2300,16 @@ console.log("\n16. Oppgavegeneratoren: oppgavetyper, fasit, lenker og utskrift")
     await f.locator(".gen-blokk").nth(2).getByLabel("Les av vektorer i en figur").check();
     await f.waitForTimeout(150);
     const fig = await f.evaluate(() => ({
-      sett: document.querySelectorAll(".gen-figur svg.fig").length,
       ark: document.querySelectorAll("#gen-ark .ark-figur svg.fig").length,
       utenTekst: [...document.querySelectorAll("svg.fig")].filter((s) => !s.getAttribute("aria-label") || s.getAttribute("aria-label") === "Figur").length,
     }));
-    sjekk(fig.sett >= 8 && fig.ark === fig.sett, "oppgavegenerator: figurene står både i settet og på arket", JSON.stringify(fig));
+    sjekk(fig.ark >= 8, "oppgavegenerator: figurene står på arket", JSON.stringify(fig));
     sjekk(fig.utenTekst === 0, "oppgavegenerator: alle figurene har en tekst til skjermlesere");
     // Figuren kan slås av i trekantsetningene
     await f.locator(".gen-blokk").nth(1).locator(".gen-tilpass > summary").click();
     await f.locator(".gen-blokk").nth(1).getByLabel("Med figur").uncheck();
     await f.waitForTimeout(100);
-    sjekk(await f.locator(".gen-blokk").nth(1).locator(".gen-figur").count() === 0, "oppgavegenerator: figuren kan slås av");
+    sjekk(await f.locator('#gen-ark [data-blokk="1"] .ark-figur').count() === 0, "oppgavegenerator: figuren kan slås av");
     await f.setViewportSize({ width: 360, height: 800 });
     sjekk(await f.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth) <= 0, "oppgavegenerator: ingen sidelengs rulling på 360 px med figurer");
     sjekk(pf.length === 0, "oppgavegenerator: ingen JS-feil med figurer", pf.join(" | "));
@@ -2285,9 +2324,9 @@ console.log("\n16. Oppgavegeneratoren: oppgavetyper, fasit, lenker og utskrift")
     for (const id of ids) await velgType(f, id);
     for (let i = 0; i < ids.length; i++) await f.locator(".gen-blokk").nth(i).locator(".gen-antall input").fill("10");
     await f.waitForTimeout(200);
-    const r1 = await f.evaluate(() => [...document.querySelectorAll(".gen-blokk")].map((b) => ({ oppg: b.querySelectorAll(".gen-oppg").length, fig: b.querySelectorAll(".gen-figur svg.fig").length })));
+    const r1 = await f.evaluate(() => [...document.querySelectorAll(".gen-blokk")].map((_, i) => ({ oppg: document.querySelectorAll(`#gen-ark [data-blokk="${i}"]`).length, fig: document.querySelectorAll(`#gen-ark [data-blokk="${i}"] .ark-figur svg.fig`).length })));
     sjekk(r1.every((x) => x.oppg === 10 && x.fig === 10), "oppgavegenerator: de fire R1-typene med figur har figur i hver oppgave", JSON.stringify(r1));
-    sjekk(await f.locator(".gen-blokk").nth(1).locator(".fig-punkt-apen").count() > 0, "oppgavegenerator: grenser fra graf viser åpne punkter");
+    sjekk(await f.locator('#gen-ark [data-blokk="1"] .fig-punkt-apen').count() > 0, "oppgavegenerator: grenser fra graf viser åpne punkter");
     sjekk(await f.locator(".katex-error").count() === 0, "oppgavegenerator: ingen feil i formlene i R1-typene med figur");
     sjekk(pf.length === 0, "oppgavegenerator: ingen JS-feil i R1-typene med figur", pf.join(" | "));
     await kf.close();
@@ -2301,11 +2340,11 @@ console.log("\n16. Oppgavegeneratoren: oppgavetyper, fasit, lenker og utskrift")
     for (const id of ids) await velgType(f, id);
     for (let i = 0; i < ids.length; i++) await f.locator(".gen-blokk").nth(i).locator(".gen-antall input").fill("10");
     await f.waitForTimeout(200);
-    const t1 = await f.evaluate(() => [...document.querySelectorAll(".gen-blokk")].map((b) => ({ oppg: b.querySelectorAll(".gen-oppg").length, fig: b.querySelectorAll(".gen-figur svg.fig").length })));
+    const t1 = await f.evaluate(() => [...document.querySelectorAll(".gen-blokk")].map((_, i) => ({ oppg: document.querySelectorAll(`#gen-ark [data-blokk="${i}"]`).length, fig: document.querySelectorAll(`#gen-ark [data-blokk="${i}"] .ark-figur svg.fig`).length })));
     sjekk(t1.every((x) => x.oppg === 10 && x.fig === 10), "oppgavegenerator: de seks 1T-typene med figur har figur i hver oppgave", JSON.stringify(t1));
-    const skisse = f.locator(".gen-blokk").nth(3);
+    const skisse = f.locator('#gen-ark [data-blokk="3"]');
     sjekk(await skisse.locator("svg.fig-skisse").count() === 10 && await skisse.locator("svg.fig-skisse .fig-maal").count() >= 30, "oppgavegenerator: trigonometri i sammensatte figurer tegner skisser med mål og vinkler");
-    sjekk(await f.locator(".gen-blokk").nth(2).locator("svg.fig text.fig-navn", { hasText: /^t$/ }).count() === 10, "oppgavegenerator: vekstfart fra graf har t på førsteaksen");
+    sjekk(await f.locator('#gen-ark [data-blokk="2"]').locator("svg.fig text.fig-navn", { hasText: /^t$/ }).count() === 10, "oppgavegenerator: vekstfart fra graf har t på førsteaksen");
     // Med 1T valgt er variantene som bare er for R1, ikke med som standard
     const valgt = await f.evaluate(() => window.mattelabOppgavegenerator.oppsett().blokker.find((b) => b.type === "vekstgraf").innst.varianter);
     sjekk(!valgt.includes("logistisk") && !valgt.includes("bareevne") && valgt.includes("prosent"), "oppgavegenerator: vekstmodeller i 1T har ikke logistisk vekst som standard", JSON.stringify(valgt));
@@ -3112,7 +3151,7 @@ console.log("\n21. Kartlegging i 1T: generatoren, elevene og klasseoversikten");
   });
   sjekk(niva.ut["1T"] === "31/83" && niva.ut.R1 === "16/46" && niva.feil.length === 0, `kartlegging: oppgavetyper/nivåer med forklaringer ${JSON.stringify(niva.ut)}, og fasiten stemmer i ${niva.n} oppgaver`, niva.feil.join(" | "));
   // Læreren velger algebra og likninger og «Kartlegging»
-  for (const t of ["algebra", "likninger"]) { await g.click(`#gen-temaer [data-tema="${t}"]`); await g.waitForTimeout(120); }
+  for (const t of ["algebra", "likninger"]) await velgTema(g, t);
   await velgArk(g, "Kartlegging");
   await g.waitForTimeout(500);
   sjekk(await g.locator("#gen-ark .kp-emne").count() === 8 && (await g.textContent("#gen-ark .ark-varsel")).includes("Hvilken passer ikke inn?"), "kartlegging: planen viser emnene og nivåene, og sier hvilke typer som ikke kan kartlegges ennå");
@@ -3221,7 +3260,7 @@ console.log("\n22. Kartlegging: lang kartlegging, R1 og svar med flere deler");
   sjekk(enhet.galt.length === 0, "retting: svar med flere deler (topp- og bunnpunkt, vokser og avtar) og parameterframstillinger rettes riktig", enhet.galt.join(" | "));
   sjekk(enhet.kode, "kartlegging: koden har plass til 17 emner, og typiske feil i emne 11–20 (base 36) leses riktig");
   // Lang kartlegging i 1T
-  for (const t of ["algebra", "likninger", "funksjoner"]) { await g.click(`#gen-temaer [data-tema="${t}"]`); await g.waitForTimeout(120); }
+  for (const t of ["algebra", "likninger", "funksjoner"]) await velgTema(g, t);
   await velgArk(g, "Kartlegging");
   await g.waitForTimeout(400);
   const kortH = await g.getAttribute("#gen-elevlenke", "href");
@@ -3237,7 +3276,7 @@ console.log("\n22. Kartlegging: lang kartlegging, R1 og svar med flere deler");
   // R1: nivåene for R1 og grunnlaget fra 1T
   await g.selectOption("#fagvalg", "R1"); await g.waitForTimeout(200);
   if (await g.locator(".gen-blokk").count()) { g.once("dialog", (d) => d.accept()); await g.click("#gen-tom"); await g.waitForTimeout(200); }
-  for (const t of ["grenseverdier", "logaritmer", "vektorer"]) { await g.click(`#gen-temaer [data-tema="${t}"]`); await g.waitForTimeout(120); }
+  for (const t of ["grenseverdier", "logaritmer", "vektorer"]) await velgTema(g, t);
   await velgArk(g, "Kartlegging");
   await g.waitForTimeout(400);
   const titler = await g.$$eval("#gen-ark .kp-emne h3", (l) => l.map((x) => x.textContent));
@@ -3256,8 +3295,42 @@ console.log("\n22. Kartlegging: lang kartlegging, R1 og svar med flere deler");
   const r1Emner = await g.locator("#gen-ark .kp-emne").count();
   sjekk(r1Emner === 20 && (await g.textContent("#gen-ark .ark-ingress")).includes("nivåer for 1T, omtrent 40 minutter") && (await g.inputValue("#gen-tittel")) === "Klar for R1", `Klar for R1: «Til læreren» åpner en lang kartlegging med ${r1Emner} emner fra 1T`);
   await e.goto(new URL(await g.getAttribute("#gen-elevlenke", "href"), BASE).href, { waitUntil: "networkidle" });
+  sjekk(await g.isVisible("#gen-del") && !g.url().includes("oppsett="), "Klar for R1: delingen er åpen med en gang, og adressen har settet, ikke oppstillingen");
   sjekk((await e.textContent("#gr-tid")).startsWith("Kartleggingen har 20 emner") && (await e.textContent("#gr-tittel")).includes("Klar for R1"), "Klar for R1: elevene får alle 20 emnene");
   sjekk(pg.length === 0, "kartlegging: ingen JS-feil i lang kartlegging og R1", pg.join(" | "));
+  await kg.close();
+}
+
+// ---------------------------------------------------------------- 23. elevsvar
+console.log("\n23. Elevsvar: rettingen godtar det elever faktisk skriver");
+{
+  const { side: g, kontekst: kg } = await nySide();
+  await g.goto(BASE + "oppgavegenerator.html", { waitUntil: "networkidle" });
+  // Uendelig finnes ikke i JSON, men Playwright sender det riktig
+  const r = await g.evaluate(async (liste) => {
+    const { sjekk, svarTex } = await import("./statisk/js/sprint/retting.js");
+    return liste.map((l) => ({ navn: l.navn, n: l.riktig.length + l.galt.length + (l.uleselig || []).length, feil: [
+      ...l.riktig.filter((s) => !sjekk(l.fasit, s).riktig).map((s) => `«${s}» skulle vært riktig`),
+      ...l.galt.filter((s) => { const x = sjekk(l.fasit, s); return x.riktig || x.uleselig; }).map((s) => `«${s}» skulle vært galt`),
+      ...(l.uleselig || []).filter((s) => !sjekk(l.fasit, s).uleselig).map((s) => `«${s}» skulle vært uleselig`),
+      ...l.riktig.filter((s) => { try { svarTex(l.fasit, s); return false; } catch (e) { return true; } }).map((s) => `«${s}»: forhåndsvisningen krasjer`)] }));
+  }, ELEVSVAR);
+  for (const x of r) sjekk(!x.feil.length, `elevsvar: ${x.navn} (${x.n} svar)`, x.feil.join(" | "));
+  // Svaret som står på arket til læreren, skal passe til spørsmålet: «Finn de andre løsningene» gir ikke den som er oppgitt
+  const p = await g.evaluate(async () => {
+    const { TYPER, standardInnst } = await import("./statisk/js/oppgavegenerator/hefte.js");
+    const { sjekk } = await import("./statisk/js/sprint/retting.js");
+    const { typiskFeil } = await import("./statisk/js/sprint/typiskfeil.js");
+    const { lagTilfeldigFra } = await import("./statisk/js/tilfeldig.js");
+    const t = TYPER.find((x) => x.id === "polynomlikninger"), feil = [];
+    for (let i = 0; i < 300; i++) {
+      const o = t.lag(lagTilfeldigFra(i), { ...standardInnst(t), varianter: ["likningGitt"] }), f = t.fasit(o), rest = o.data.rotter.filter((x) => x !== o.data.gitt).join(" og ");
+      for (const s of [rest, o.data.rotter.join(", ")]) if (!sjekk(f, s).riktig || typiskFeil(t, o, f, s)) feil.push(s);
+      if (o.svar.includes(`x = ${o.data.gitt}$`)) feil.push("svaret på arket: " + o.svar);
+    }
+    return feil.slice(0, 3);
+  });
+  sjekk(!p.length, "polynomlikninger: «de andre løsningene» er riktig med og uten den som er gitt", p.join(" | "));
   await kg.close();
 }
 

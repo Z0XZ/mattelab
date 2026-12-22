@@ -3,6 +3,7 @@
 // En oppgave som kan rettes automatisk, har et fasit-felt:
 //   { type: "tall",    verdier: [2, -3], toleranse?, ingen?: true }   løsninger i vilkårlig rekkefølge
 //                        margin?: 0.5 godtar svar innenfor ±0,5, for svar med mellomregninger som rundes av
+//                        valgfri?: [-3] tall som kan være med i svaret, men ikke må
 //   { type: "uttrykk", f: (v) => tall, variabler: ["x"], punkter?, form?: "faktorisert" | "utvidet" | "forenklet" }
 //   { type: "par",     navn: ["x", "y"], verdier: [2, -1] }
 //   { type: "vektor",  verdier: [3, -2], punkt?: true }      en vektor [3, -2] eller et punkt (3, -2)
@@ -33,11 +34,24 @@ export function delSvar(tekst) {
     .replace(/\\lor|∨|\bv\b|\beller\b|\bog\b|\\text\{[^}]*\}/g, ";")
     // Komma med mellomrom etter skiller svar. Komma mellom sifre er desimalkomma.
     .replace(/,\s+|,(?=\s*[a-zA-Z-])/g, ";")
-    .split(";").map((s) => s.trim()).filter(Boolean);
+    .split(";").map((s) => s.trim()).filter(Boolean).flatMap(plussMinus);
 }
 
-/** Rydd et vektor- eller punktsvar: «D = (3; -2)» → ["3", "-2"]. */
+/** «x = ±2» og «-3 ± sqrt(5)» er to svar. «+-2» regnes som ± bare først i svaret, for 5+-3 er et regnestykke. */
+function plussMinus(del) {
+  const s = del.replace(/\\pm|\+\/-/g, "±").replace(/(^|=)\s*\+\s*-/, "$1±");
+  return s.includes("±") ? [s.replace(/(^|=)\s*±/, "$1").replace(/±/g, "+"), s.replace(/±/g, "-")] : [del];
+}
+
+/** Sier eleven at svaret ikke finnes? «ingen», «finnes ikke», «eksisterer ikke», «ikke definert», «udefinert». */
+export const sierIngen = (tekst) => /ingen|(finnes|eksisterer|fins)\s+(det\s+)?ikke|ikke\s+(er\s+)?(definert|mulig)|udefinert|ikke\s+noen?\s+(løsning|grense)/i.test(String(tekst));
+
+/** Rydd et vektor- eller punktsvar: «D = (3; -2)», «Toppunkt (3, -2)» og «x = 3, y = -2» → ["3", "-2"]. */
 export function vektorDeler(tekst) {
+  const xy = String(tekst).match(/^\s*x\s*=\s*(.+?)\s*(?:,\s|;|\bog\b)\s*y\s*=\s*(.+?)\s*\.?\s*$/i);
+  if (xy) return [xy[1], xy[2]];
+  // Ord foran punktet («Toppunktet er»), men ikke sqrt( og ln( som hører til tallene
+  tekst = String(tekst).replace(/^\s*(?:[A-Za-zÆØÅæøå-]{2,}\s*:?\s+|[A-Za-zÆØÅæøå-]{2,}:\s*)+(?=(?:[A-Z]\s*=?\s*)?[[(])/, "").replace(/([\])])\s*\.\s*$/, "$1");
   const deler = delSvar(utenNavn(tekst).replace(/\\left|\\right/g, "").replace(/^\s*[A-Za-z]\s*(?=[[(])/, "").replace(/^\s*[[(]|[\])]\s*$/g, ""));
   // [3,2] uten mellomrom: kommaet skiller koordinatene, ikke desimaler
   if (deler.length === 1 && /^\s*-?\d+,-?\d+\s*$/.test(deler[0])) deler.splice(0, 1, ...deler[0].split(","));
@@ -48,7 +62,7 @@ export function vektorDeler(tekst) {
 export function svarTex(fasit, tekst) {
   const t = String(tekst ?? "").trim();
   if (!t) return "";
-  if (/ingen/i.test(t)) return "\\text{ingen}";
+  if (sierIngen(t) && fasit.type === "tall") return "\\text{ingen}";
   try {
     if (fasit.type === "uttrykk" || fasit.type === "egenskap") return tilTex(tolk(utenNavn(t)));
     if (fasit.type === "ulikhet") return ulikhetIntervaller(t) ? t.replace(/<=|≤/g, " \\leq ").replace(/>=|≥/g, " \\geq ").replace(/\beller\b/g, " \\lor ").replace(/\bog\b/g, " \\land ") : "";
@@ -59,6 +73,8 @@ export function svarTex(fasit, tekst) {
     if (fasit.type === "deler") { const d = delerAv(fasit, t); return d ? d.map((x, i) => `\\text{${fasit.deler[i].navn}: } ${svarTex(fasit.deler[i].fasit, x) || "?"}`).join(", \\; ") : ""; }
     if (fasit.type === "valg") { const v = valgAv(fasit, t); return v ? `\\text{${v}}` : ""; }
     if (fasit.type === "linje") { const l = linjeAv(t); return l ? `x = ${tilTex(l.x)}, \\; y = ${tilTex(l.y)}` : ""; }
+    const par = fasit.type === "par" && parDeler(fasit, t);
+    if (par) return fasit.navn.map((n) => `${n} = ${tilTex(tolk(par[n]))}`).join(", \\; ");
     if (fasit.type === "par") return delSvar(t).map((d) => { const n = d.match(/^\s*([a-zA-Z])\s*=/); return (n ? n[1] + " = " : "") + tilTex(tolk(utenNavn(d))); }).join(", \\; ");
     return delSvar(t).map((d) => tilTex(tolk(utenNavn(d)))).join(", \\; ");
   } catch (e) {
@@ -99,10 +115,29 @@ const likTall = (fasit) => (u, v) => (fasit.margin != null ? Number.isFinite(u) 
   ? Number.isFinite(u) && Math.abs(u - v) <= 0.5 * 10 ** -fasit.desimaler + 1e-9
   : nesten(u, v, fasit.toleranse ?? 1e-9));
 
-/** Verdien av et tallsvar. Godtar brøk, rot og desimalkomma. */
-/** Fjern en enhet etter et tall: «6,5 cm» → «6,5», «12 cm²» → «12», «44,8°» → «44,8». */
-const utenEnhet = (t) => String(t).replace(/(\d|\))\s*(cm|mm|dm|km|m|m\/s|km\/h|kg|g|s|h|°|grader)\s*(²|³|\^2|\^3)?\s*\.?\s*$/i, "$1");
+const ENHET = "cm|mm|dm|km|m\\/s|km\\/h|km\\/t|mg\\/l|m|kg|g|s|h|t|°c|°|gb|kr|kroner|prosent|%|prosentpoeng|grader|meter|kilometer|centimeter|liter|sek|sekunder?|min|minutter|minutt|timer?|dager|dag|døgn|uker|måneder|år|kilowattimer?|kwh|personer|innbyggere|besøkende|stk|ganger|runder|løsninger";
+const ENHET_BAK = new RegExp(`(\\d|\\))\\s*(?:${ENHET})\\s*(?:²|³|\\^2|\\^3)?(?:\\s*(?:per|pr\\.?|i)\\s+[a-zæøå]+)?\\s*\\.?\\s*$`, "i");
+/** Fjern en enhet etter et tall: «6,5 cm» → «6,5», «12 cm²» → «12», «4 timer» → «4», «-13 m/s» → «-13». */
+const utenEnhet = (t) => String(t).replace(ENHET_BAK, "$1");
 
+/**
+ * Tallene i et svar med navn: «a = 2, b = -1», «K=100 c=1», «Loddrett: x = 1. Vannrett: y = 4.» → { a: "2", b: "-1" }.
+ * null når ikke hvert navn står nøyaktig én gang foran et likhetstegn.
+ */
+export function parDeler(fasit, tekst) {
+  const t = String(tekst).replace(/\\approx|≈/g, "="), treff = [...t.matchAll(/(^|[^A-Za-zÆØÅæøå])([A-Za-z])\s*=/g)];
+  const ut = {};
+  for (const n of fasit.navn) {
+    const mine = treff.map((m, i) => ({ m, i })).filter(({ m }) => m[2] === n);
+    if (mine.length !== 1) return null;
+    const { m, i } = mine[0], fra = m.index + m[0].length, til = i + 1 < treff.length ? treff[i + 1].index + treff[i + 1][1].length : t.length;
+    ut[n] = t.slice(fra, til).split(/,\s|;|\.\s|\s(?:og|så)\s/)[0].replace(/[\s,.]+$/, "").trim();
+    if (!ut[n]) return null;
+  }
+  return ut;
+}
+
+/** Verdien av et tallsvar. Godtar brøk, rot og desimalkomma. */
 function tallverdi(tekst) {
   const tre = tolk(utenEnhet(utenNavn(tekst)));
   const v = regn(tre, {});
@@ -118,10 +153,12 @@ export function sjekk(fasit, svar) {
   if (!tekst) return { riktig: false, melding: "Ingen svar." };
   try {
     if (fasit.type === "tall") {
-      if (/ingen/i.test(tekst)) return { riktig: !!fasit.ingen };
+      if (sierIngen(tekst)) return { riktig: !!fasit.ingen };
       if (fasit.ingen) return { riktig: false };
       const lik = likTall(fasit);
-      const verdier = delSvar(tekst).map(tallverdi);
+      let verdier = delSvar(tekst).map(tallverdi);
+      // valgfri: tall som kan være med, men ikke må («x = -3 er en løsning. Finn de andre»)
+      if (fasit.valgfri) verdier = verdier.filter((v) => !fasit.valgfri.some((f) => lik(v, f)));
       const fasitListe = [...new Set(fasit.verdier.map((x) => Math.round(x * 1e9) / 1e9))];
       const riktig = verdier.length === fasitListe.length && fasitListe.every((f) => verdier.some((v) => lik(v, f)))
         && verdier.every((v) => fasitListe.some((f) => lik(v, f)));
@@ -137,8 +174,10 @@ export function sjekk(fasit, svar) {
       return { riktig };
     }
     if (fasit.type === "par") {
+      const par = parDeler(fasit, tekst);
+      if (par) return { riktig: fasit.navn.every((n, i) => nesten(tallverdi(par[n]), fasit.verdier[i], 1e-9)) };
       const deler = delSvar(tekst);
-      if (deler.length !== fasit.navn.length) return { riktig: false, melding: `Skriv ${fasit.navn.map((n) => `${n} = …`).join(", ")}.` };
+      if (deler.length !== fasit.navn.length) return { riktig: false, melding: `Skriv ${fasit.navn.map((n) => `${n} = …`).join(", ")}.`, uleselig: true };
       const verdier = {};
       deler.forEach((d, i) => { verdier[navnForan(d) || fasit.navn[i]] = tallverdi(d); });
       return { riktig: fasit.navn.every((n, i) => nesten(verdier[n], fasit.verdier[i], 1e-9)) };
@@ -429,9 +468,16 @@ export function linjeAv(tekst) {
 
 // ---------------------------------------------------------------- ett ord blant noen få
 
-/** Hvilket valg svaret nevner: nøyaktig ett av valgene, eller null. */
+/**
+ * Hvilket valg svaret nevner, eller null når det er uklart. Eleven kan begrunne: «Identitet, fordi uttrykkene er like»
+ * er identitet, og «ikke en likning, men en identitet» også. Først ser vi bare på det som står foran begrunnelsen.
+ */
 export function valgAv(fasit, tekst) {
-  const t = String(tekst).toLowerCase();
-  const treff = fasit.valg.filter((v) => (v.ord || [v.verdi]).some((o) => new RegExp(`(^|[^a-zæøå])${o.toLowerCase()}`).test(t)));
-  return treff.length === 1 ? treff[0].verdi : null;
+  const t = String(tekst).toLowerCase().replace(/ikke\s+(?:(?:bare|noen?|noe|en|et|er|det|dette)\s+)*[a-zæøå]+/g, " ");
+  const finn = (s) => fasit.valg.filter((v) => (v.ord || [v.verdi]).some((o) => new RegExp(`(^|[^a-zæøå])${o.toLowerCase()}`).test(s)));
+  for (const del of [...t.split(/[,.;:]|\s(?:fordi|siden|men|da|når|som)\s/), t]) {
+    const treff = finn(del);
+    if (treff.length) return treff.length === 1 ? treff[0].verdi : null;
+  }
+  return null;
 }

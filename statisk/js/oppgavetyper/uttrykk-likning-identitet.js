@@ -20,7 +20,7 @@ const TO = VALG.filter((v) => v.verdi === "likning" || v.verdi === "identitet");
 
 /** Hvorfor det er det det er. */
 const HVORFOR = {
-  uttrykk: "Det er ingen likhetstegn, bare et regnestykke med $x$. Det er et uttrykk.",
+  uttrykk: "Det er ikke noe likhetstegn, bare et regnestykke med $x$. Det er et uttrykk.",
   likning: "Det er et likhetstegn, men det stemmer bare for noen verdier av $x$ (eller ingen). Det er en likning.",
   identitet: "Likhetstegnet stemmer for alle verdier av $x$: gang ut, så blir sidene like. Det er en identitet.",
   funksjon: "Det gir én verdi for hver $x$, og har et navn som $f(x)$ eller $y$. Det er en funksjon.",
@@ -83,12 +83,12 @@ export default {
   feil({ data: o }) {
     const andre = (o.variant === "fire" ? VALG : TO).map((v) => v.verdi).filter((v) => v !== o.svar);
     const hva = {
-      uttrykk: { likning: "Det er ingen likhetstegn, så det kan ikke være en likning. Det er et uttrykk.", identitet: "En identitet har et likhetstegn. Her er det bare et uttrykk.", funksjon: "Et uttrykk blir en funksjon først når det får et navn, som $f(x) = \\ldots$." },
+      uttrykk: { likning: "Det er ikke noe likhetstegn, så det kan ikke være en likning. Det er et uttrykk.", identitet: "En identitet har et likhetstegn. Her er det bare et uttrykk.", funksjon: "Et uttrykk blir en funksjon først når det får et navn, som $f(x) = \\ldots$." },
       likning: { uttrykk: "Det er et likhetstegn, så det er mer enn et uttrykk. Det er en likning.", identitet: "Sjekk om sidene er like for alle $x$. Gang ut: de er ikke like, så det er en likning.", funksjon: "Det er ikke en regel med navn som $f(x)$, men et krav som bare noen $x$ oppfyller. Det er en likning." },
       identitet: { uttrykk: "Det er et likhetstegn, så det er mer enn et uttrykk.", likning: "Gang ut: sidene er like for alle $x$. Da er det en identitet, ikke bare en likning.", funksjon: "Begge sider er like for alle $x$. Det er en identitet." },
       funksjon: { uttrykk: "Når uttrykket får et navn, som $f(x)$ eller $y$, er det en funksjon.", likning: "$f(x) = \\ldots$ er ikke en likning som skal løses, men en regel som gir én verdi for hver $x$.", identitet: "Det er ikke to uttrykk som er like for alle $x$, men en regel med et navn. Det er en funksjon." },
     }[o.svar];
-    return andre.map((v) => ({ svar: v[0].toUpperCase() + v.slice(1), hva: hva[v], steg: [`Det er en ${v}.`], nokkel: "valg:" + v, som: valgFasit(v, o.variant === "fire" ? VALG : TO) }));
+    return andre.map((v) => ({ svar: v[0].toUpperCase() + v.slice(1), hva: hva[v], steg: [`Det er ${v === "uttrykk" ? "et" : "en"} ${v}.`], nokkel: "valg:" + v, som: valgFasit(v, o.variant === "fire" ? VALG : TO) }));
   },
   kontroller({ data: o }) {
     // Sjekk med tall: identiteter stemmer for alle x, likninger ikke
