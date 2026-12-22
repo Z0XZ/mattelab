@@ -98,6 +98,7 @@ Læreren velger «Kartlegging» i steg 3 i oppgavegeneratoren. Elevene får `kar
 
 Klassekamp er en quiz i klassen: læreren styrer fra `klassekamp.html` (`statisk/js/klassekamp.js`), elevene svarer på `kamp.html` (`statisk/js/kamp.js`), og den felles topplisten står på `toppliste.html`. Det er det eneste på mattelab.no som bruker en server.
 
+- Tiden per spørsmål bestemmer hvilke spørsmål som kommer. `statisk/js/klassekamp/tider.js` har en minstetid (10, 20, 30, 60 eller 120 sekunder) for hver variant av hver oppgavetype. Kampen trekker bare varianter elevene rekker. Tallene er anslag og kan endres fritt. En ny oppgavetype eller variant må inn i lista, ellers feiler testen. Et tema har standardkamp når det gir 10 ulike spørsmål på 20 sekunder. Sett fra oppgavegeneratoren filtreres ikke, men siden sier fra når noe trenger mer tid.
 - Serveren er et eget Supabase-prosjekt for mattelab (ikke det samme som fysikklab). Databasen er `supabase/klassekamp.sql`: tabellene `ml_kk_*` og funksjonene som nettsiden kaller. Nettsiden kan ikke lese tabellene direkte.
 - Spørsmålene lages i lærerens nettleser (`statisk/js/klassekamp/sporsmal.js`): flervalg med typiske feil, uten figurer. Serveren får ett spørsmål om gangen uten fasit. Fasiten sendes når læreren viser svaret, og serveren gir poengene: 500 for riktig og opptil 500 for fart.
 - Standardkamper (10 spørsmål, 20 sekunder, fra et tema) kan ha felles toppliste, med navn som `1t-algebra`. Kamper fra generatoren (`?h=…`) har det ikke.

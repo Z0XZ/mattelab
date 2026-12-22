@@ -11,7 +11,7 @@ import { annonser, gjeldendeFag, lagre, hent } from "./felles.js";
 import { fraKortLenke, rensOppsett } from "./oppgavegenerator/hefte.js";
 import { VISNINGER } from "./oppgavegenerator/visninger.js";
 import { tilHtml } from "./oppgavegenerator/tekst.js";
-import { lagKamp, typerITema, temaOppsett, listeNavn, STANDARD } from "./klassekamp/sporsmal.js";
+import { alleITema, anbefaltTid, antallITema, kortesteTid, lagKamp, typerITema, temaOppsett, trengerMerTid, listeNavn, STANDARD } from "./klassekamp/sporsmal.js";
 import { klar, rpc, hentHele } from "./klassekamp/api.js";
 import { BOKSTAV, listeTittel, qrSvg, elevAdresse } from "./klassekamp/felles.js";
 
@@ -31,6 +31,7 @@ if (rot) {
   let kamp = null;             // { kode, hemmelig, sporsmal, liste, tittel, tid, nr }
   let stopp = () => {};        // stopper hentingen som går
   let nedtelling = 0;
+  let vilStandard = true;      // lærerens eget valg, også når temaet ikke har standardkamp
 
   // ---------------------------------------------------------------- visningene
   const DELER = ["kk-oppsett", "kk-lobby", "kk-spm", "kk-slutt"];
@@ -44,9 +45,9 @@ if (rot) {
 
   // ---------------------------------------------------------------- 1 Oppsett
   function visTemaer() {
-    const med = temaer.filter((t) => typerITema(t.id, fag).length);
+    const med = temaer.filter((t) => alleITema(t.id, fag).length), tid = Number($("kk-tid").value);
     if (valgtTema && !med.some((t) => t.id === valgtTema)) valgtTema = "";
-    $("kk-temaer").innerHTML = med.map((t) => `<button type="button" class="akt-temaknapp" data-tema="${esc(t.id)}" aria-pressed="${t.id === valgtTema}">${esc(t.navn)} <span class="akt-antall">${typerITema(t.id, fag).length}</span></button>`).join("")
+    $("kk-temaer").innerHTML = med.map((t) => `<button type="button" class="akt-temaknapp" data-tema="${esc(t.id)}" aria-pressed="${t.id === valgtTema}">${esc(t.navn)} <span class="akt-antall" title="Oppgavetyper som passer til tiden">${typerITema(t.id, fag, tid).length}</span></button>`).join("")
       || `<span class="merknad">Ingen temaer${fag ? ` i ${esc(fag)}` : ""} har oppgaver til klassekamp ennå.</span>`;
   }
   $("kk-temaer").addEventListener("click", (e) => {
@@ -55,23 +56,55 @@ if (rot) {
     valgtTema = k.dataset.tema;
     fraSett = null;
     $("kk-fra-sett").hidden = true;
-    visTemaer();
-    oppdaterStandard();
+    velgTid();
     rot.querySelector(`[data-tema="${valgtTema}"]`)?.focus();
     annonser(`${temaer.find((t) => t.id === valgtTema).navn} er valgt.`, 50);
   });
-  document.addEventListener("mattelab:fag", (e) => { fag = e.detail || ""; visTemaer(); });
+  document.addEventListener("mattelab:fag", (e) => { fag = e.detail || ""; visTemaer(); velgTid(); });
 
-  // Standardkamp: fast antall og tid, bare for et tema (ikke for et eget sett fra generatoren)
+  // Standardkamp: fast antall og tid, bare for et tema med nok korte spørsmål (ikke for et eget sett fra generatoren)
+  const harStandard = () => !fraSett && (!valgtTema || antallITema(valgtTema, fag, STANDARD.tid, STANDARD.antall) >= STANDARD.antall);
   function oppdaterStandard() {
-    const kan = !fraSett;
+    const kan = harStandard(), std = kan && vilStandard;
     $("kk-standard").disabled = !kan;
-    if (!kan) $("kk-standard").checked = false;
-    const std = $("kk-standard").checked;
+    $("kk-standard").checked = std;
     if (std) { $("kk-antall").value = String(STANDARD.antall); $("kk-tid").value = String(STANDARD.tid); }
     $("kk-antall").disabled = $("kk-tid").disabled = std;
+    visTemaer();
+    visUtvalg();
   }
-  $("kk-standard").addEventListener("change", oppdaterStandard);
+  $("kk-standard").addEventListener("change", () => { vilStandard = $("kk-standard").checked; oppdaterStandard(); });
+  for (const id of ["kk-antall", "kk-tid"]) $(id).addEventListener("change", oppdaterStandard);
+
+  // Et nytt tema: gir det for få spørsmål på tiden som er valgt, velges den korteste tiden som gir nok
+  function velgTid() {
+    const antall = Number($("kk-antall").value);
+    if (valgtTema && !fraSett && !(harStandard() && vilStandard)) {
+      const best = anbefaltTid(valgtTema, fag, antall);
+      if (antallITema(valgtTema, fag, Number($("kk-tid").value), antall) < antallITema(valgtTema, fag, best, antall)) $("kk-tid").value = String(best);
+    }
+    oppdaterStandard();
+  }
+
+  // Hva kampen trekker fra, og hva som ikke er med fordi det trenger mer tid
+  const tidTekst = (s) => (s === 120 ? "2 minutter" : `${s} sekunder`);
+  const lenger = (l) => l.map((x) => `${x.type.tittel} (${tidTekst(x.tid)})`).join(" · ");
+  function visUtvalg() {
+    const tid = Number($("kk-tid").value), antall = Number($("kk-antall").value), ut = [];
+    if (fraSett) {
+      const l = trengerMerTid(fraSett, tid);
+      if (l.length) ut.push(`<strong>Noen av oppgavene bør få mer enn ${tidTekst(tid)}:</strong> ${esc(lenger(l))}`);
+    } else if (valgtTema) {
+      const med = typerITema(valgtTema, fag, tid), n = antallITema(valgtTema, fag, tid, antall);
+      const uten = alleITema(valgtTema, fag).filter((t) => !med.includes(t)).map((type) => ({ type, tid: kortesteTid(type, fag) }));
+      if (!harStandard()) ut.push(`Dette temaet har for få spørsmål på ${tidTekst(STANDARD.tid)} til en standardkamp.`);
+      ut.push(med.length ? `<strong>På ${tidTekst(tid)} kommer:</strong> ${esc(med.map((t) => t.tittel).join(" · "))}` : `<strong>Ingen spørsmål i temaet passer til ${tidTekst(tid)}.</strong>`);
+      if (uten.length) ut.push(`<strong>Trenger mer tid:</strong> ${esc(lenger(uten))}`);
+      if (med.length && n < antall) ut.push(`Temaet gir bare rundt ${n} ulike spørsmål på denne tiden.`);
+    }
+    $("kk-utvalg").innerHTML = ut.map((x) => `<span>${x}</span>`).join(" ");
+    $("kk-utvalg").hidden = !ut.length;
+  }
 
   $("kk-lag").addEventListener("click", async () => {
     melding("");
@@ -80,8 +113,14 @@ if (rot) {
     const antall = Number($("kk-antall").value), tid = Number($("kk-tid").value);
     const tema = temaer.find((t) => t.id === valgtTema);
     if (!fraSett && !tema) { melding("Velg et tema først."); return; }
-    const oppsett = fraSett || temaOppsett(tema.id, fag, tema.navn);
-    const { sporsmal } = lagKamp(oppsett, antall);
+    // Et tema med få ulike svar kan komme til kort med uheldige tall. Da prøver vi nye.
+    let sporsmal = [];
+    for (let i = 0; i < 5 && sporsmal.length < antall; i++) {
+      const ny = lagKamp(fraSett || temaOppsett(tema.id, fag, tema.navn, tid), antall).sporsmal;
+      if (ny.length > sporsmal.length) sporsmal = ny;
+      if (fraSett) break;
+    }
+    if (!sporsmal.length && !fraSett) { melding(`Ingen spørsmål i temaet passer til ${tidTekst(tid)}. Velg mer tid.`); return; }
     if (!sporsmal.length) { melding("Fant ingen oppgaver som passer til klassekamp. Velg et annet tema."); return; }
     if (std && sporsmal.length < antall) { melding(`Temaet ga bare ${sporsmal.length} ulike spørsmål, og en standardkamp trenger ${antall}. Slå av standardkamp, eller velg et annet tema.`); return; }
     const tittel = fraSett ? (fraSett.tittel || "Klassekamp") : tema.navn;
@@ -248,7 +287,7 @@ if (rot) {
       }
     }
     visTemaer();
-    oppdaterStandard();
+    velgTid();
     // En kamp som er i gang, fortsetter
     let lagret = null;
     try { lagret = JSON.parse(hent(LAGRING, "") || "null"); } catch (e) { /* */ }

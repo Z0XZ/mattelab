@@ -2856,6 +2856,62 @@ console.log("\n19. Klassekamp: database, lærer, to elever og felles toppliste")
     s.on("pageerror", (e) => pk.push(e.message));
     return { ctx, s };
   };
+  // Tiden bestemmer hvilke spørsmål som kommer
+  {
+    const { ctx, s } = await lag();
+    await s.goto(BASE + "klassekamp.html?tema=algebra", { waitUntil: "networkidle" });
+    const r = await s.evaluate(async () => {
+      const { TYPER, standardInnst } = await import("./statisk/js/oppgavegenerator/hefte.js");
+      const { lagTilfeldigFra } = await import("./statisk/js/tilfeldig.js");
+      const { MINSTETID, TIDER } = await import("./statisk/js/klassekamp/tider.js");
+      const k = await import("./statisk/js/klassekamp/sporsmal.js");
+      const mangler = [], forLang = [], feilTid = [], tomme = [];
+      for (const t of TYPER) {
+        const d = (t.innstillinger || []).find((x) => x.type === "flervalg");
+        for (const v of d ? d.valg.map((x) => x.verdi) : []) {
+          const innst = { ...standardInnst(t), [d.id]: [v] };
+          let gir = false;
+          for (let i = 0; i < 40 && !gir; i++) gir = k.passerKamp(t.lag(lagTilfeldigFra(i), innst), t);
+          if (gir && !MINSTETID[t.id]?.[v]) mangler.push(`${t.id}: ${v}`);
+        }
+        for (const [v, tid] of Object.entries(MINSTETID[t.id] || {})) if (!TIDER.includes(tid)) feilTid.push(`${t.id}: ${v}`);
+      }
+      let n = 0;
+      for (const fag of ["", "1T", "R1", "GR"]) for (const tema of new Set(TYPER.flatMap((t) => t.tema))) {
+        if (!k.alleITema(tema, fag).length) continue;
+        if (!k.antallITema(tema, fag, k.anbefaltTid(tema, fag, 10), 10)) tomme.push(`${fag} ${tema}`);
+        for (const tid of TIDER) for (const b of k.temaOppsett(tema, fag, "", tid).blokker) {
+          n++;
+          const d = TYPER.find((t) => t.id === b.type).innstillinger.find((x) => x.type === "flervalg");
+          for (const v of b.innst[d.id]) if (MINSTETID[b.type][v] > tid) forLang.push(`${tema} ${tid} s: ${b.type} ${v}`);
+        }
+      }
+      return { mangler, forLang, feilTid, tomme, n };
+    });
+    sjekk(!r.mangler.length && !r.feilTid.length, "klassekamp: alle varianter som gir spørsmål, har en minstetid", [...r.mangler, ...r.feilTid].join(" | "));
+    sjekk(!r.forLang.length && r.n > 100, `klassekamp: ingen tema gir spørsmål som trenger mer tid enn valgt (${r.n} oppsett)`, r.forLang.slice(0, 5).join(" | "));
+    sjekk(!r.tomme.length, "klassekamp: alle temaene gir spørsmål på den anbefalte tiden", r.tomme.join(", "));
+    const u1 = await s.textContent("#kk-utvalg");
+    sjekk(u1.includes("På 20 sekunder kommer:") && u1.includes("Kvadratsetningene") && /Trenger mer tid:.*Polynomdivisjon \(60 sekunder\)/.test(u1), "klassekamp: siden viser hva som kommer på 20 sekunder, og hva som trenger mer tid", u1);
+    await s.selectOption("#fagvalg", "1T");
+    await s.click('#kk-temaer [data-tema="vekst"]');
+    sjekk(await s.isDisabled("#kk-standard") && !(await s.isChecked("#kk-standard")) && (await s.inputValue("#kk-tid")) === "30" && await s.isEnabled("#kk-tid"), "klassekamp: et tema med for få korte spørsmål har ikke standardkamp, og får mer tid", await s.inputValue("#kk-tid"));
+    await s.click('#kk-temaer [data-tema="derivasjon"]');
+    sjekk(await s.isChecked("#kk-standard") && (await s.inputValue("#kk-tid")) === "20", "klassekamp: standardkampen kommer tilbake når temaet har nok korte spørsmål");
+    await s.locator("#kk-standard").uncheck({ force: true });
+    await s.selectOption("#kk-tid", "120");
+    sjekk((await s.textContent("#kk-utvalg")).includes("Topp- og bunnpunkter") && !(await s.textContent("#kk-utvalg")).includes("Trenger mer tid"), "klassekamp: med 2 minutter er alle oppgavetypene i temaet med", await s.textContent("#kk-utvalg"));
+    await s.click("#kk-lag");
+    await s.waitForSelector("#kk-lobby:not([hidden])", { timeout: 5000 }).catch(() => {});
+    sjekk(await s.isVisible("#kk-lobby") && (await s.evaluate(() => window.mattelabKlassekamp.kamp())).tid === 120, "klassekamp: serveren godtar 2 minutter per spørsmål");
+    await s.evaluate(() => localStorage.clear());
+    const h = await s.evaluate(async () => { const m = await import("./statisk/js/oppgavegenerator/hefte.js"); const o = m.tomtOppsett(); o.blokker.push(m.nyBlokk(m.TYPER.find((t) => t.id === "polynomlikninger"))); return m.tilKortLenke(o); });
+    await s.goto(BASE + "klassekamp.html?h=" + encodeURIComponent(h), { waitUntil: "networkidle" });
+    sjekk((await s.textContent("#kk-utvalg")).includes("bør få mer enn 20 sekunder"), "klassekamp: et sett fra generatoren filtreres ikke, men siden sier fra om tiden", await s.textContent("#kk-utvalg"));
+    await s.setViewportSize({ width: 360, height: 800 });
+    sjekk(await s.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "klassekamp: lærersiden har ingen sideveis rulling på 360 px");
+    await ctx.close();
+  }
   // Læreren lager en standardkamp i algebra
   const { ctx: lk, s: l } = await lag();
   await l.goto(BASE + "klassekamp.html?tema=algebra", { waitUntil: "networkidle" });

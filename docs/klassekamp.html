@@ -71,9 +71,10 @@
       <label class="gen-chip kk-standard"><input type="checkbox" id="kk-standard" checked><span>Standardkamp med felles toppliste: 10 spørsmål, 20 sekunder</span></label>
       <div class="kk-innst">
         <div class="gen-felt"><label for="kk-antall">Antall spørsmål</label><select id="kk-antall"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></div>
-        <div class="gen-felt"><label for="kk-tid">Tid per spørsmål</label><select id="kk-tid"><option value="10">10 sekunder</option><option value="20" selected>20 sekunder</option><option value="30">30 sekunder</option><option value="60">60 sekunder</option></select></div>
+        <div class="gen-felt"><label for="kk-tid">Tid per spørsmål</label><select id="kk-tid"><option value="10">10 sekunder</option><option value="20" selected>20 sekunder</option><option value="30">30 sekunder</option><option value="60">60 sekunder</option><option value="120">2 minutter</option></select></div>
       </div>
-      <p class="merknad">I en standardkamp kan elevene legge resultatet sitt på en felles toppliste for temaet, med kallenavn. Alle får de samme oppgavetypene og den samme tiden, men nye tall.</p>
+      <p class="kk-utvalg" id="kk-utvalg" role="status" hidden></p>
+      <p class="merknad">I en standardkamp kan elevene legge resultatet sitt på en felles toppliste for temaet, med kallenavn. Alle får de samme oppgavetypene og den samme tiden, men nye tall. Temaer med for få korte spørsmål har ikke standardkamp.</p>
     </div>
 
     <p class="akt-melding akt-advarsel" id="kk-melding" role="status" hidden></p>
@@ -133,9 +134,10 @@
 <h2>Slik virker det</h2>
 <ul>
   <li><strong>Spørsmålene</strong> er flervalg med nye tall. Svaralternativene er det riktige svaret og typiske feil, for eksempel å glemme dobbeltleddet i en kvadratsetning. Oppgaver med figur er ikke med, for spørsmålene vises også på mobilene.</li>
+  <li><strong>Tiden bestemmer spørsmålene:</strong> Du får bare spørsmål elevene bør rekke på tiden du velger. På 20 sekunder kommer for eksempel kvadratsetninger, men ikke tredjegradslikninger. Når alle har svart, går kampen videre uten å vente på klokka. Du kan derfor gjerne velge litt ekstra tid.</li>
   <li><strong>Poeng:</strong> 500 for riktig svar, og opptil 500 til etter hvor fort svaret kom. Det første svaret gjelder.</li>
   <li><strong>Etter hvert spørsmål</strong> ser dere hvor mange som valgte hvert alternativ. Har mange valgt det samme feilsvaret, står forklaringen på tavla. Bruk den til en kort samtale før neste spørsmål.</li>
-  <li><strong>Fra oppgavegeneratoren:</strong> Knappen «Klassekamp» i generatoren lager en kamp av settet ditt. Slike kamper har ingen felles toppliste.</li>
+  <li><strong>Fra oppgavegeneratoren:</strong> Knappen «Klassekamp» i generatoren lager en kamp av settet ditt. Da er alle oppgavetypene i settet med, uansett tid. Siden sier fra hvis noen av dem trenger mer tid. Slike kamper har ingen felles toppliste.</li>
   <li><strong>Personvern:</strong> Elevene bruker bare et kallenavn. Kampen, kallenavnene og svarene lagres på en server i ett døgn og slettes så. På den felles topplisten står bare kallenavn, valgfri skole og poeng, og bare når eleven selv vil. Les mer under <a href="om.html#personvern">personvern</a>.</li>
 </ul>
 </div>

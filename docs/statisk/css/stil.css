@@ -1807,3 +1807,6 @@ body[data-side="oppgavegenerator"] main h1 { font-size: clamp(1.8rem, 4vw, 2.4re
   /* Valgene står i ro og kan rulles for seg, så arket er synlig hele tiden */
   .gen-panel { position: sticky; top: 0; max-height: 100vh; max-height: 100dvh; overflow-y: auto; overscroll-behavior: contain; padding: .6rem .8rem 1.5rem .3rem; margin-left: -.3rem; scrollbar-width: thin; }
 }
+.kk-utvalg { margin: .8rem 0; padding: .6rem .8rem; font-size: .9375rem; background: var(--flate); border-left: 3px solid var(--m1); }
+.kk-utvalg > span { display: block; }
+.kk-utvalg > span + span { margin-top: .3rem; }

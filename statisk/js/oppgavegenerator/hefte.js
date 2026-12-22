@@ -17,7 +17,7 @@ export const MAKS_BLOKKER = 20;
 export const nyttFro = () => 1 + Math.floor(Math.random() * 999999);
 
 /** Valgene i en flervalg-innstilling som passer for et fag. */
-function passerFag(def, fag) {
+export function passerFag(def, fag) {
   return def.valg.filter((v) => !fag || !v.fag || v.fag.includes(fag)).map((v) => v.verdi);
 }
 
