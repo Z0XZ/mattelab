@@ -14,6 +14,12 @@ const VARIANTER = [
   { verdi: "fraNullpunkter", tekst: "Finn uttrykket fra nullpunkter og et punkt" },
 ];
 
+/** Fasit for nullpunktene og skjæringen med y-aksen: «nullpunkter x = 1 og x = 5, skjærer y-aksen i (0, -5)». */
+export const nullFasit = (r1, r2, c, punkt = [0, c]) => ({ type: "deler", hjelp: "Skriv for eksempel: nullpunkter x = 1 og x = 5, skjærer y-aksen i (0, -5).",
+  deler: [{ navn: "Nullpunktene", ord: ["nullpunkt"], fasit: { type: "tall", verdier: [r1, r2], flere: true } },
+    { navn: "Skjæringen med y-aksen", ord: ["y-aksen", "skjær"], fasit: { type: "vektor", punkt: true, verdier: punkt } }],
+  tekst: `nullpunkter x = ${r1} og x = ${r2}, skjærer y-aksen i (${punkt[0]}, ${punkt[1]})` });
+
 export function lagOppgave(variant, r) {
   const o = { variant };
   if (variant === "toppunkt" || variant === "fraToppunkt") {
@@ -85,7 +91,7 @@ export default {
    */
   fasit({ data: o }) {
     if (o.variant === "toppunkt") return { type: "vektor", verdier: [o.h, o.k], punkt: true, tekst: `(${o.h}, ${o.k})` };
-    if (o.variant === "nullpunkter") return null;
+    if (o.variant === "nullpunkter") return nullFasit(o.r1, o.r2, o.p[0]);
     return { type: "uttrykk", f: (v) => o.f(v.x), tekst: texPoly(o.p).replace(/[{}]/g, "") };
   },
   /** Typiske feil, til flervalg og «finn feilen»: { svar, hva, steg, nokkel }. */
@@ -103,9 +109,10 @@ export default {
       legg(punkt(o.h, o.navn === "Bunnpunkt" ? "Toppunkt" : "Bunnpunkt"), `Valgte feil type punkt. Når $a ${o.a > 0 ? "> 0" : "< 0"}$, har grafen ${o.navn.toLowerCase()}.`, [`$x = ${o.h}$ og $f(${o.h}) = ${o.k}$`, `Siden $a ${o.a > 0 ? "> 0" : "< 0"}$, er det et ${o.navn === "Bunnpunkt" ? "toppunkt" : "bunnpunkt"}.`]);
     } else if (o.variant === "nullpunkter") {
       const tekst = (s1, s2, y) => `Nullpunkter $x = ${Math.min(s1, s2)}$ og $x = ${Math.max(s1, s2)}$. Skjærer $y$-aksen i $(0, ${y})$.`;
-      legg(tekst(-o.r1, -o.r2, o.p[0]), "Fortegnsfeil i nullpunktene. Faktoren $(x - r)$ gir $x = r$.", [`$${koef(o.a)}${faktor(-o.r1)}${faktor(-o.r2)} = 0$`]);
-      if (o.a !== 1 && o.p[0] % o.a === 0) legg(tekst(o.r1, o.r2, o.p[0] / o.a), "Delte konstantleddet på $a$. Skjæringen med $y$-aksen er $f(0)$, som er konstantleddet.", [`$f(0) = \\dfrac{${o.p[0]}}{${o.a}}$`]);
-      if (o.p[0] !== 0) legg(`Nullpunkter $x = ${o.r1}$ og $x = ${o.r2}$. Skjærer $y$-aksen i $(${o.p[0]}, 0)$.`, "Byttet koordinatene. Punktet på $y$-aksen har $x = 0$.", [`$f(0) = ${o.p[0]}$`]);
+      // Med symmetriske nullpunkter (−r og r) gir fortegnsfeilen det riktige svaret
+      if (o.r1 + o.r2 !== 0) { legg(tekst(-o.r1, -o.r2, o.p[0]), "Fortegnsfeil i nullpunktene. Faktoren $(x - r)$ gir $x = r$.", [`$${koef(o.a)}${faktor(-o.r1)}${faktor(-o.r2)} = 0$`]); ut[ut.length - 1].som = nullFasit(-o.r2, -o.r1, o.p[0]); }
+      if (o.a !== 1 && o.p[0] !== 0 && o.p[0] % o.a === 0) { legg(tekst(o.r1, o.r2, o.p[0] / o.a), "Delte konstantleddet på $a$. Skjæringen med $y$-aksen er $f(0)$, som er konstantleddet.", [`$f(0) = \\dfrac{${o.p[0]}}{${o.a}}$`]); ut[ut.length - 1].som = nullFasit(o.r1, o.r2, o.p[0] / o.a); }
+      if (o.p[0] !== 0) { legg(`Nullpunkter $x = ${o.r1}$ og $x = ${o.r2}$. Skjærer $y$-aksen i $(${o.p[0]}, 0)$.`, "Byttet koordinatene. Punktet på $y$-aksen har $x = 0$.", [`$f(0) = ${o.p[0]}$`]); ut[ut.length - 1].som = nullFasit(o.r1, o.r2, 0, [o.p[0], 0]); }
     } else if (o.variant === "fraToppunkt") {
       const [x0, y0] = o.punkt, form = (a, h) => `f(x) = ${texPoly([a * h * h + o.k, -2 * a * h, a])}`;
       const legg2 = (a, h, hva, steg) => { if (Number.isInteger(a) && a !== 0) legg(tex(form(a, h)), hva, steg, nokkelUttrykk((x) => a * (x - h) ** 2 + o.k)); };

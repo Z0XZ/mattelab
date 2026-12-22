@@ -1,0 +1,138 @@
+---
+tittel: Halveringsmetoden
+beskrivelse: Finn et nullpunkt ved å halvere et intervall igjen og igjen. Se intervallet krympe, koden i Python, og hvor mange steg som trengs for tre riktige desimaler.
+type: utforsker
+fag: 1T
+tema: likninger, funksjoner
+ikon: halvering
+skript: utforskere/halvering.js
+---
+<p class="ingress">Halveringsmetoden er en algoritme for å løse likningen $f(x) = 0$. Har $f(a)$ og $f(b)$ ulikt fortegn, krysser grafen $x$-aksen mellom $a$ og $b$. Del intervallet i to, og behold halvdelen der fortegnet skifter. Etter hvert steg er intervallet halvparten så langt, og nullpunktet ligger alltid inni.</p>
+
+<figure class="sim sim-bred" id="utforsker" aria-label="Utforsker for halveringsmetoden">
+  <div class="sim-delt">
+    <div class="sim-graf">
+      <svg id="graf" class="kun-js"></svg>
+      <div class="noscript-melding kun-uten-js">
+        <p><strong>Utforskeren trenger JavaScript.</strong> Resten av siden, med forklaring og oppgaver, virker uten.</p>
+        <p>Eksempel: $f(x) = x^2 - 2$ har $f(1) = -1$ og $f(2) = 2$. Midtpunktet $1{,}5$ gir $f(1{,}5) = 0{,}25$, så nullpunktet ligger mellom $1$ og $1{,}5$.</p>
+      </div>
+      <dl class="sim-tall kun-js" id="verdier"></dl>
+    </div>
+    <div class="sim-side-panel kun-js">
+      <div class="sim-styring">
+        <div class="sim-velg">
+          <label for="funksjon">Funksjon</label>
+          <select id="funksjon">
+            <option value="x2">x² − 2</option>
+            <option value="x3">x³ − 2x − 5</option>
+            <option value="eks">2ˣ − 3</option>
+            <option value="x3b">x³ + x − 1</option>
+          </select>
+        </div>
+        <div id="glidere" class="glidere"></div>
+      </div>
+      <div class="sim-blokk">
+        <p class="panel-tittel">Funksjonen</p>
+        <div id="forskrift" class="former"></div>
+        <p class="panel-tittel ny-del">Koden i Python</p>
+        <pre class="kode" id="kode"></pre>
+      </div>
+      <div id="melding" class="sim-blokk melding" hidden></div>
+    </div>
+  </div>
+  {{figurverktoy}}
+  <figcaption class="sim-hint">Startintervallet er stiplet på x-aksen, intervallet etter n steg er heltrukket. Den stiplede loddrette linja går gjennom midtpunktet m. Verdiene står i adressefeltet, så du kan dele oppsettet.</figcaption>
+</figure>
+
+<details class="teori" id="matematikken">
+<summary><span class="teori-tittel">Matematikken bak</span><span class="teori-hint">Algoritmen, hvorfor den virker, og hvor nøyaktig den blir</span></summary>
+<div class="teori-innhold tekst">
+
+<h3>Algoritmen</h3>
+<ol>
+  <li>Start med $a$ og $b$ der $f(a)$ og $f(b)$ har ulikt fortegn.</li>
+  <li>Regn ut midtpunktet $m = \dfrac{a + b}{2}$.</li>
+  <li>Har $f(a)$ og $f(m)$ ulikt fortegn, ligger nullpunktet mellom $a$ og $m$: sett $b = m$. Ellers ligger det mellom $m$ og $b$: sett $a = m$.</li>
+  <li>Gjenta til intervallet er kort nok.</li>
+</ol>
+<p>I koden sjekkes fortegnet med $f(a) \cdot f(m) \leq 0$: produktet av to tall er negativt bare når de har ulikt fortegn.</p>
+
+<h3>Hvorfor den virker</h3>
+<p>Er $f$ kontinuerlig og har ulikt fortegn i endepunktene, må grafen krysse $x$-aksen et sted i intervallet. Hvert steg beholder et intervall med den egenskapen, så nullpunktet slipper aldri unna.</p>
+
+<h3>Hvor nøyaktig</h3>
+<p>Etter $n$ steg er lengden $\dfrac{b - a}{2^n}$. Med et startintervall av lengde $1$ gir $10$ steg lengden $\frac{1}{1024} < 0{,}001$. Midtpunktet er da høyst en halv lengde fra nullpunktet.</p>
+</div>
+</details>
+
+<section class="oppgaver" aria-labelledby="oppgaver-tittel">
+<h2 id="oppgaver-tittel">Oppgaver</h2>
+{{elevark}}
+<p class="del-inngang">Hver oppgave har tre steg. <strong>Gjett</strong> først, uten å bruke utforskeren. <strong>Test</strong> så i utforskeren. <strong>Forklar</strong> til slutt med egne ord hvorfor det blir slik.</p>
+
+<div class="oppgave" id="oppgave-1">
+  <h3><span class="oppgave-nr">1</span>Kvadratroten av 2</h3>
+  <ol class="oppgaveliste">
+  <li><span class="fase gjett">Gjett</span><div><p>$x^2 - 2 = 0$ har løsningen $\sqrt{2}$. Gjør de tre første stegene for hånd med $a = 1$ og $b = 2$. Hvilket intervall får du?</p></div></li>
+  <li><span class="fase test">Test</span><div><p><a class="oppsettlenke" href="?funksjon=x2&amp;a=1&amp;b=2&amp;n=0#utforsker">Velg $x^2 - 2$ med $a = 1$ og $b = 2$</a>, og øk $n$ ett steg om gangen.</p></div></li>
+  <li><span class="fase forklar">Forklar</span><div><p>Hvorfor ble $b = 1{,}5$ etter første steg?</p></div></li>
+  </ol>
+  <details class="fasit"><summary>Løsningsforslag</summary><div class="fasit-innhold">
+    <p>Etter ett steg er intervallet $[1; 1{,}5]$, etter to steg $[1{,}25; 1{,}5]$ og etter tre steg $[1{,}375; 1{,}5]$. Nullpunktet $\sqrt{2} \approx 1{,}414$ ligger hele tiden inni.</p>
+    <p>Midtpunktet er $1{,}5$, og $f(1{,}5) = 0{,}25$ er positiv mens $f(1) = -1$ er negativ. Fortegnet skifter mellom $1$ og $1{,}5$, så den høyre enden flyttes til midtpunktet.</p>
+  </div></details>
+</div>
+
+<div class="oppgave" id="oppgave-2">
+  <h3><span class="oppgave-nr">2</span>Hvor mange steg?</h3>
+  <ol class="oppgaveliste">
+  <li><span class="fase gjett">Gjett</span><div><p>Startintervallet har lengde $1$. Hvor mange steg trengs for at lengden blir mindre enn $0{,}001$?</p></div></li>
+  <li><span class="fase test">Test</span><div><p><a class="oppsettlenke" href="?funksjon=x2&amp;a=1&amp;b=2&amp;n=7#utforsker">Velg $n = 7$</a>, og øk til meldingen sier at intervallet er nøyaktig nok.</p></div></li>
+  <li><span class="fase forklar">Forklar</span><div><p>Omtrent hvor mange steg trengs for hver ny riktig desimal?</p></div></li>
+  </ol>
+  <details class="fasit"><summary>Løsningsforslag</summary><div class="fasit-innhold">
+    <p>Etter 7 steg er lengden omtrent $0{,}0078$. Etter 10 steg er den $\frac{1}{1024} \approx 0{,}000977$, som er mindre enn $0{,}001$. Midtpunktet er da omtrent $1{,}4146$.</p>
+    <p>Hvert steg deler lengden på 2. For å få én desimal til må lengden deles på 10, og det krever litt over tre steg, fordi $2^3 = 8$ og $2^4 = 16$.</p>
+  </div></details>
+</div>
+
+<div class="oppgave" id="oppgave-3">
+  <h3><span class="oppgave-nr">3</span>Samme fortegn</h3>
+  <ol class="oppgaveliste">
+  <li><span class="fase gjett">Gjett</span><div><p>Kan du bruke halveringsmetoden på $x^2 - 2$ med $a = -1$ og $b = 1$?</p></div></li>
+  <li><span class="fase test">Test</span><div><p><a class="oppsettlenke" href="?funksjon=x2&amp;a=-1&amp;b=1&amp;n=3#utforsker">Velg $a = -1$ og $b = 1$</a>.</p></div></li>
+  <li><span class="fase forklar">Forklar</span><div><p>Har $x^2 - 2$ noe nullpunkt mellom $-1$ og $1$? Velg et intervall som virker.</p></div></li>
+  </ol>
+  <details class="fasit"><summary>Løsningsforslag</summary><div class="fasit-innhold">
+    <p>Nei. Både $f(-1)$ og $f(1)$ er $-1$, så fortegnene er like, og utforskeren sier at intervallet ikke kan brukes.</p>
+    <p>Grafen ligger under $x$-aksen hele veien fra $-1$ til $1$, så det finnes ikke noe nullpunkt der. Intervallet fra $1$ til $2$ virker, og det gjør også intervallet fra $-2$ til $-1$, som gir $-\sqrt{2}$.</p>
+  </div></details>
+</div>
+
+<div class="oppgave" id="oppgave-4">
+  <h3><span class="oppgave-nr">4</span>En tredjegradslikning</h3>
+  <ol class="oppgaveliste">
+  <li><span class="fase gjett">Gjett</span><div><p>$x^3 - 2x - 5 = 0$ har en løsning mellom $2$ og $3$. Er den nærmest $2$ eller $3$?</p></div></li>
+  <li><span class="fase test">Test</span><div><p><a class="oppsettlenke" href="?funksjon=x3&amp;a=2&amp;b=3&amp;n=10#utforsker">Velg $x^3 - 2x - 5$ med $a = 2$, $b = 3$ og $n = 10$</a>.</p></div></li>
+  <li><span class="fase forklar">Forklar</span><div><p>Hvor langt fra løsningen kan midtpunktet være?</p></div></li>
+  </ol>
+  <details class="fasit"><summary>Løsningsforslag</summary><div class="fasit-innhold">
+    <p>Løsningen er nærmest $2$. Etter 10 steg ligger den i intervallet fra omtrent $2{,}0938$ til $2{,}0947$, og midtpunktet er omtrent $2{,}0942$.</p>
+    <p>Intervallet er kortere enn $0{,}001$, og løsningen ligger inni det. Da er midtpunktet høyst en halv lengde, altså under $0{,}0005$, fra løsningen. Begge endepunktene starter med $2{,}09$, så de to første desimalene er sikre.</p>
+  </div></details>
+</div>
+
+<div class="oppgave" id="oppgave-5">
+  <h3><span class="oppgave-nr">5</span>En eksponentiallikning</h3>
+  <ol class="oppgaveliste">
+  <li><span class="fase gjett">Gjett</span><div><p>$2^x = 3$ har en løsning mellom $1$ og $2$. Gjett med én desimal.</p></div></li>
+  <li><span class="fase test">Test</span><div><p><a class="oppsettlenke" href="?funksjon=eks&amp;a=1&amp;b=2&amp;n=10#utforsker">Velg $2^x - 3$ med $a = 1$, $b = 2$ og $n = 10$</a>.</p></div></li>
+  <li><span class="fase forklar">Forklar</span><div><p>Endre koden så den skriver ut midtpunktet i stedet for begge endepunktene.</p></div></li>
+  </ol>
+  <details class="fasit"><summary>Løsningsforslag</summary><div class="fasit-innhold">
+    <p>Etter 10 steg ligger løsningen mellom omtrent $1{,}5850$ og $1{,}5859$. Midtpunktet er omtrent $1{,}5854$, og den eksakte løsningen er $\log_2 3 \approx 1{,}5850$.</p>
+    <p>Bytt den siste linja med en linje som skriver ut (a + b) / 2. Da skriver programmet ut midtpunktet av det siste intervallet.</p>
+  </div></details>
+</div>
+</section>

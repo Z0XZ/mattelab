@@ -210,6 +210,39 @@ const VARIANTER = [
   { verdi: "skra", tekst: "Skrå asymptote med polynomdivisjon" },
 ];
 
+/** Brøk som tekst en elev kan skrive: «-2/3», «4». */
+const brokTekst = (t, n) => { const g = ((a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; })(t, n) || 1; const [x, y] = [t / g * Math.sign(n), Math.abs(n) / g]; return y === 1 ? String(x) : `${x}/${y}`; };
+const xer = (l) => l.map((x) => `x = ${x}`).join(" og ");
+const tall = (verdier, ekstra = {}) => (verdier.length ? { type: "tall", verdier, ...(verdier.length > 1 ? { flere: true } : {}), ...ekstra } : { type: "tall", verdier: [], ingen: true, kanIngen: true });
+
+/**
+ * Fasiten. Asymptotene og a, b, d er tallpar. Oppgaver med flere svar er «deler»: delene finnes med ordene
+ * (nullpunkt, y-aksen, loddrett, vannrett, skrå, f(x)). Definisjonsmengden står i svaret, men rettes ikke.
+ */
+export function fasitFor(o) {
+  if (o.variant === "asymptoter") return { type: "par", navn: ["x", "y"], verdier: [o.p, o.a / o.c], tekst: `x = ${o.p}, y = ${brokTekst(o.a, o.c)}` };
+  if (o.variant === "fraGrafen") return { type: "par", navn: ["a", "b", "d"], verdier: [o.a, o.b, o.d], tekst: `a = ${o.a}, b = ${o.b}, d = ${o.d}` };
+  const nullp = (l) => ({ navn: l.length === 1 ? "Nullpunktet" : "Nullpunktene", ord: ["nullpunkt"], fasit: tall(l) });
+  const loddrett = (l) => ({ navn: "Loddrett asymptote", ord: ["loddrett"], fasit: tall(l) });
+  const vannrett = (y) => ({ navn: "Vannrett asymptote", ord: ["vannrett"], fasit: tall([y]) });
+  if (o.variant === "nullpunkt") {
+    if (o.p === 0) return { type: "tall", verdier: [o.n], tekst: `x = ${o.n}` };
+    return { type: "deler", hjelp: "Skriv for eksempel: nullpunkt x = 5, skjærer y-aksen i (0, 5).",
+      deler: [nullp([o.n]), { navn: "Skjæringen med y-aksen", ord: ["y-aksen", "skjær"], fasit: { type: "vektor", punkt: true, verdier: [0, o.b / o.d] } }],
+      tekst: `nullpunkt x = ${o.n}, skjærer y-aksen i (0, ${brokTekst(o.b, o.d)})` };
+  }
+  if (o.variant === "andregrad") return { type: "deler", hjelp: "Skriv for eksempel: nullpunkter x = -5 og x = 0, loddrette asymptoter x = 1 og x = 3, vannrett asymptote y = 2.",
+    deler: [nullp(o.tellerRotter), loddrett(o.nevnerRotter), vannrett(o.vannrett)],
+    tekst: `nullpunkter ${xer(o.tellerRotter)}, loddrette asymptoter ${o.nevnerRotter.length ? xer(o.nevnerRotter) : "ingen"}, vannrett asymptote y = ${o.vannrett}` };
+  if (o.variant === "omskriv") return { type: "deler", hjelp: "Skriv for eksempel: f(x) = 1 - 1/x, loddrett x = 0, vannrett y = 1.",
+    deler: [{ navn: "Uttrykket", ord: ["f(x)"], fasit: { type: "uttrykk", f: (v) => o.a + o.k / (v.x - o.p), form: "kvotientRest" } }, loddrett([o.p]), vannrett(o.a)],
+    tekst: `f(x) = ${o.a} ${o.k < 0 ? "-" : "+"} ${Math.abs(o.k)}/(${o.p === 0 ? "x" : `x ${o.p < 0 ? "+" : "-"} ${Math.abs(o.p)}`}), loddrett x = ${o.p}, vannrett y = ${o.a}` };
+  if (o.variant === "skra") return { type: "deler", hjelp: "Skriv for eksempel: skrå y = x + 1, loddrett x = 0.",
+    deler: [{ navn: "Skrå asymptote", ord: ["skrå", "skra"], fasit: { type: "uttrykk", f: (v) => v.x + o.m, form: "utvidet" } }, loddrett([o.p])],
+    tekst: `skrå y = x${o.m === 0 ? "" : ` ${o.m < 0 ? "-" : "+"} ${Math.abs(o.m)}`}, loddrett x = ${o.p}` };
+  return null;
+}
+
 export default {
   id: "rasjonale-funksjoner",
   tittel: "Rasjonale funksjoner",
@@ -232,7 +265,11 @@ export default {
     const parNokkel = (x) => (o.variant === "asymptoter" ? `par:${x.p};${Math.round((x.a / x.c) * 1e9) / 1e9}` : o.variant === "fraGrafen" ? `par:${x.a};${x.b};${x.d}` : null);
     const legg = (endring, hva, steg) => {
       const svarTekst = svar({ ...o, ...endring });
-      if (svarTekst !== svar(o)) ut.push({ svar: svarTekst, hva, steg: [...steg, svarTekst], nokkel: parNokkel({ ...o, ...endring }) || "s:" + svarTekst.replace(/\s/g, "") });
+      // Svar med flere deler får en egen fasit for feilsvaret, så feilen kjennes igjen når eleven skriver den
+      const ny = parNokkel(o) ? null : fasitFor({ ...o, ...endring });
+      // Gir feilen det samme svaret i delene som rettes (for eksempel bare en annen definisjonsmengde), er den ikke med som egen fasit
+      const som = ny && ny.tekst !== fasitFor(o).tekst ? ny : null;
+      if (svarTekst !== svar(o)) ut.push({ svar: svarTekst, hva, steg: [...steg, svarTekst], nokkel: parNokkel({ ...o, ...endring }) || "s:" + svarTekst.replace(/\s/g, ""), ...(som ? { som } : {}) });
     };
     const f = `$f(x) = ${o.ftex}$`;
     switch (o.variant) {
@@ -272,10 +309,5 @@ export default {
   },
   kontroller: (oppgave) => kontroller(oppgave.data),
   /** Fasit for asymptotene (x = p, y = a/c) og for a, b og d. De andre variantene har flere svar i én oppgave. */
-  fasit({ data: o }) {
-    const brok = (t, n) => { const g = ((a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; })(t, n) || 1; const [x, y] = [t / g * Math.sign(n), Math.abs(n) / g]; return y === 1 ? String(x) : `${x}/${y}`; };
-    if (o.variant === "asymptoter") return { type: "par", navn: ["x", "y"], verdier: [o.p, o.a / o.c], tekst: `x = ${o.p}, y = ${brok(o.a, o.c)}` };
-    if (o.variant === "fraGrafen") return { type: "par", navn: ["a", "b", "d"], verdier: [o.a, o.b, o.d], tekst: `a = ${o.a}, b = ${o.b}, d = ${o.d}` };
-    return null;
-  },
+  fasit: ({ data: o }) => fasitFor(o),
 };

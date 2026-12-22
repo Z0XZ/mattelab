@@ -1,0 +1,129 @@
+---
+tittel: Delte funksjoner, kontinuitet og deriverbarhet
+beskrivelse: En funksjon som er x² til venstre og en rett linje til høyre. Se når delene møtes, når grafen får et hopp eller en knekk, og når funksjonen er deriverbar i skjøten.
+type: utforsker
+fag: R1
+tema: grenseverdier, derivasjon
+ikon: kontinuitet
+skript: utforskere/delt.js
+---
+<p class="ingress">Funksjonen er $x^2$ til venstre for skjøten $x = a$, og den rette linja $mx + q$ fra skjøten og til høyre. Er grenseverdiene fra venstre og høyre like, er funksjonen kontinuerlig i $a$. Har delene i tillegg samme stigningstall der, er den også deriverbar.</p>
+
+<figure class="sim sim-bred" id="utforsker" aria-label="Utforsker for delte funksjoner">
+  <div class="sim-delt">
+    <div class="sim-graf">
+      <svg id="graf" class="kun-js"></svg>
+      <div class="noscript-melding kun-uten-js">
+        <p><strong>Utforskeren trenger JavaScript.</strong> Resten av siden, med forklaring og oppgaver, virker uten.</p>
+        <p>Eksempel: Med $a = 1$, $m = 2$ og $q = -1$ møtes delene i $(1, 1)$, og begge har stigningstall $2$ der. Da er funksjonen deriverbar i $x = 1$.</p>
+      </div>
+      <dl class="sim-tall kun-js" id="verdier"></dl>
+    </div>
+    <div class="sim-side-panel kun-js">
+      <div class="sim-styring">
+        <div id="glidere" class="glidere"></div>
+      </div>
+      <div class="sim-blokk">
+        <p class="panel-tittel">Funksjonen</p>
+        <div id="forskrift" class="former"></div>
+      </div>
+      <div id="melding" class="sim-blokk melding" hidden></div>
+    </div>
+  </div>
+  <fieldset class="sim-valg kun-js" id="visvalg">
+    <legend>Vis i grafen</legend>
+    <label class="avkrysning"><input type="checkbox" name="tangenter" checked> Tangentene fra venstre (plomme) og høyre (stiplet) i skjøten</label>
+  </fieldset>
+  {{figurverktoy}}
+  <figcaption class="sim-hint">Den åpne ringen er der venstre del slutter når delene ikke møtes. Det fylte punktet er funksjonsverdien i skjøten. Verdiene står i adressefeltet, så du kan dele oppsettet.</figcaption>
+</figure>
+
+<details class="teori" id="matematikken">
+<summary><span class="teori-tittel">Matematikken bak</span><span class="teori-hint">Ensidige grenseverdier, kontinuitet og deriverbarhet i en skjøt</span></summary>
+<div class="teori-innhold tekst">
+
+<h3>Kontinuitet</h3>
+<p>$f$ er kontinuerlig i $x = a$ når grenseverdien finnes og er lik funksjonsverdien:</p>
+$$\lim_{x \to a^-} f(x) = \lim_{x \to a^+} f(x) = f(a)$$
+<p>Her er grenseverdien fra venstre $a^2$, og fra høyre $ma + q$. Funksjonen er kontinuerlig når $a^2 = ma + q$.</p>
+
+<h3>Deriverbarhet</h3>
+<p>En funksjon som er deriverbar i $a$, er også kontinuerlig der. I tillegg må de deriverte fra venstre og høyre være like. Fra venstre er $(x^2)' = 2x$, som er $2a$ i skjøten. Fra høyre er stigningstallet $m$. Altså er $f$ deriverbar i $a$ når</p>
+$$m = 2a \qquad \text{og} \qquad q = a^2 - ma = -a^2$$
+<p>Da er linja tangenten til $x^2$ i $x = a$.</p>
+
+<h3>Hopp og knekk</h3>
+<p>Er grenseverdiene ulike, har grafen et hopp, og $f$ er verken kontinuerlig eller deriverbar. Møtes delene, men med ulike stigningstall, har grafen en knekk: $f$ er kontinuerlig, men ikke deriverbar. Et kjent eksempel er $|x|$ i $x = 0$.</p>
+</div>
+</details>
+
+<section class="oppgaver" aria-labelledby="oppgaver-tittel">
+<h2 id="oppgaver-tittel">Oppgaver</h2>
+{{elevark}}
+<p class="del-inngang">Hver oppgave har tre steg. <strong>Gjett</strong> først, uten å bruke utforskeren. <strong>Test</strong> så i utforskeren. <strong>Forklar</strong> til slutt med egne ord hvorfor det blir slik.</p>
+
+<div class="oppgave" id="oppgave-1">
+  <h3><span class="oppgave-nr">1</span>Kontinuerlig, men med knekk</h3>
+  <ol class="oppgaveliste">
+  <li><span class="fase gjett">Gjett</span><div><p>Med $a = 1$ og linja $y = x$: møtes delene i skjøten? Er funksjonen deriverbar der?</p></div></li>
+  <li><span class="fase test">Test</span><div><p><a class="oppsettlenke" href="?a=1&amp;m=1&amp;q=0#utforsker">Velg $a = 1$, $m = 1$ og $q = 0$</a>, og les av tabellen.</p></div></li>
+  <li><span class="fase forklar">Forklar</span><div><p>Hvorfor er funksjonen kontinuerlig, men ikke deriverbar, i $x = 1$?</p></div></li>
+  </ol>
+  <details class="fasit"><summary>Løsningsforslag</summary><div class="fasit-innhold">
+    <p>Begge grenseverdiene er $1$, så delene møtes i $(1, 1)$, og funksjonen er kontinuerlig. Men den deriverte fra venstre er $2$ og fra høyre $1$.</p>
+    <p>Stigningstallene er ulike på hver side av skjøten, så grafen har en knekk. Da finnes det ingen tangent der, og funksjonen er ikke deriverbar.</p>
+  </div></details>
+</div>
+
+<div class="oppgave" id="oppgave-2">
+  <h3><span class="oppgave-nr">2</span>En glatt skjøt</h3>
+  <ol class="oppgaveliste">
+  <li><span class="fase gjett">Gjett</span><div><p>Hvilken verdi av $m$ og $q$ gjør funksjonen deriverbar i $x = 1$?</p></div></li>
+  <li><span class="fase test">Test</span><div><p><a class="oppsettlenke" href="?a=1&amp;m=1&amp;q=0#utforsker">Start med $a = 1$, $m = 1$ og $q = 0$</a>. Endre $m$ og $q$ til begge spørsmålene i tabellen gir «Ja».</p></div></li>
+  <li><span class="fase forklar">Forklar</span><div><p>Hva er forholdet mellom linja og grafen til $x^2$ når skjøten er glatt?</p></div></li>
+  </ol>
+  <details class="fasit"><summary>Løsningsforslag</summary><div class="fasit-innhold">
+    <p>Med $m = 2$ og $q = -1$ er begge grenseverdiene $1$, og begge deriverte er $2$. Da er funksjonen både kontinuerlig og deriverbar i $x = 1$.</p>
+    <p>Linja $y = 2x - 1$ er tangenten til $x^2$ i punktet $(1, 1)$. Grafen fortsetter langs tangenten uten knekk.</p>
+  </div></details>
+</div>
+
+<div class="oppgave" id="oppgave-3">
+  <h3><span class="oppgave-nr">3</span>Et hopp</h3>
+  <ol class="oppgaveliste">
+  <li><span class="fase gjett">Gjett</span><div><p>Med $a = 1$ og linja $y = x + 2$: hva er grenseverdiene fra venstre og høyre?</p></div></li>
+  <li><span class="fase test">Test</span><div><p><a class="oppsettlenke" href="?a=1&amp;m=1&amp;q=2#utforsker">Velg $a = 1$, $m = 1$ og $q = 2$</a>.</p></div></li>
+  <li><span class="fase forklar">Forklar</span><div><p>Kan en funksjon med hopp være deriverbar? Begrunn.</p></div></li>
+  </ol>
+  <details class="fasit"><summary>Løsningsforslag</summary><div class="fasit-innhold">
+    <p>Fra venstre nærmer grafen seg $1$, og fra høyre $3$. Grenseverdien finnes ikke, så funksjonen er ikke kontinuerlig i $x = 1$.</p>
+    <p>En funksjon som ikke er kontinuerlig, kan ikke være deriverbar. Sekanten fra et punkt til venstre til skjøten blir brattere og brattere når punktet kommer nærmere, så den deriverte finnes ikke.</p>
+  </div></details>
+</div>
+
+<div class="oppgave" id="oppgave-4">
+  <h3><span class="oppgave-nr">4</span>Skjøt i x = −1</h3>
+  <ol class="oppgaveliste">
+  <li><span class="fase gjett">Gjett</span><div><p>Finn $m$ og $q$ som gjør funksjonen deriverbar i $x = -1$, uten utforskeren.</p></div></li>
+  <li><span class="fase test">Test</span><div><p><a class="oppsettlenke" href="?a=-1&amp;m=0&amp;q=0#utforsker">Velg $a = -1$</a>, og prøv verdiene dine.</p></div></li>
+  <li><span class="fase forklar">Forklar</span><div><p>Vis at $q = -a^2$ gjelder for alle skjøter når funksjonen er deriverbar.</p></div></li>
+  </ol>
+  <details class="fasit"><summary>Løsningsforslag</summary><div class="fasit-innhold">
+    <p>Den deriverte fra venstre er $2 \cdot (-1) = -2$, så $m = -2$. Kontinuitet gir $(-2) \cdot (-1) + q = 1$, så $q = -1$. Utforskeren viser «Ja» på begge spørsmålene.</p>
+    <p>Deriverbar gir $m = 2a$. Kontinuitet gir $ma + q = a^2$, altså $2a^2 + q = a^2$. Da er $q = -a^2$ for alle skjøter.</p>
+  </div></details>
+</div>
+
+<div class="oppgave" id="oppgave-5">
+  <h3><span class="oppgave-nr">5</span>Skjøt i bunnpunktet</h3>
+  <ol class="oppgaveliste">
+  <li><span class="fase gjett">Gjett</span><div><p>Med skjøten i $x = 0$: hvilken linje gir en glatt skjøt?</p></div></li>
+  <li><span class="fase test">Test</span><div><p><a class="oppsettlenke" href="?a=0&amp;m=0&amp;q=0#utforsker">Velg $a = 0$, $m = 0$ og $q = 0$</a>. <a class="oppsettlenke" href="?a=0&amp;m=0&amp;q=1#utforsker">Prøv så $q = 1$</a>.</p></div></li>
+  <li><span class="fase forklar">Forklar</span><div><p>Hvorfor må linja være vannrett?</p></div></li>
+  </ol>
+  <details class="fasit"><summary>Løsningsforslag</summary><div class="fasit-innhold">
+    <p>Med $m = 0$ og $q = 0$ er skjøten glatt: begge grenseverdiene og begge deriverte er $0$. Med $q = 1$ får grafen et hopp fra $0$ til $1$.</p>
+    <p>Grafen til $x^2$ har bunnpunkt i $x = 0$, der tangenten er vannrett. Den deriverte fra venstre er $0$, så linja må ha stigningstall $0$ for at skjøten skal bli glatt.</p>
+  </div></details>
+</div>
+</section>

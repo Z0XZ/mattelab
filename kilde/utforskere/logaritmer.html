@@ -1,0 +1,138 @@
+---
+tittel: Eksponential- og logaritmefunksjoner
+beskrivelse: Grafen til aˣ og logₐ x er speilbilder om y = x. Se regnereglene for logaritmer i tabellen, og finn ut hvorfor tallet e er spesielt når vi deriverer.
+type: utforsker
+fag: R1
+tema: logaritmer, derivasjon
+ikon: logaritme
+skript: utforskere/logaritme.js
+---
+<p class="ingress">En logaritme er en eksponent: $\log_a x$ er tallet du må opphøye $a$ i for å få $x$. Derfor er $a^x$ og $\log_a x$ omvendte funksjoner, og grafene er speilbilder om linja $y = x$. Velg «Hvorfor e?» for å se hva som er spesielt med grunntallet $e \approx 2{,}718$.</p>
+
+<figure class="sim sim-bred" id="utforsker" aria-label="Utforsker for eksponential- og logaritmefunksjoner">
+  <div class="sim-delt">
+    <div class="sim-graf">
+      <svg id="graf" class="kun-js"></svg>
+      <div class="noscript-melding kun-uten-js">
+        <p><strong>Utforskeren trenger JavaScript.</strong> Resten av siden, med forklaring og oppgaver, virker uten.</p>
+        <p>Eksempel: $2^3 = 8$, så $\log_2 8 = 3$. Punktet $(3, 8)$ ligger på grafen til $2^x$, og $(8, 3)$ på grafen til $\log_2 x$.</p>
+      </div>
+      <dl class="sim-tall kun-js" id="verdier"></dl>
+    </div>
+    <div class="sim-side-panel kun-js">
+      <div class="sim-styring">
+        <div class="sim-velg">
+          <label for="modus">Vis</label>
+          <select id="modus">
+            <option value="speil">aˣ og logₐ x</option>
+            <option value="e">Hvorfor e?</option>
+          </select>
+        </div>
+        <div id="glidere" class="glidere"></div>
+      </div>
+      <div class="sim-blokk">
+        <p class="panel-tittel">Funksjonene</p>
+        <div id="forskrift" class="former"></div>
+      </div>
+      <div id="melding" class="sim-blokk melding" hidden></div>
+    </div>
+  </div>
+  <fieldset class="sim-valg kun-js" id="visvalg">
+    <legend>Vis i grafen</legend>
+    <label class="avkrysning"><input type="checkbox" name="speil" checked> Linja y = x og speilingen (stiplet), eller eˣ til sammenligning</label>
+  </fieldset>
+  {{figurverktoy}}
+  <figcaption class="sim-hint">Grafen til aˣ er blå, grafen til logₐ x er plomme. Under «Hvorfor e?» er tangenten i P plomme, og grafen til eˣ er stiplet. Verdiene står i adressefeltet, så du kan dele oppsettet.</figcaption>
+</figure>
+
+<details class="teori" id="matematikken">
+<summary><span class="teori-tittel">Matematikken bak</span><span class="teori-hint">Logaritmer som eksponenter, regnereglene og den deriverte av aˣ</span></summary>
+<div class="teori-innhold tekst">
+
+<h3>Logaritmen er en eksponent</h3>
+<p>For $a > 0$ og $a \neq 1$ er</p>
+$$\log_a x = y \quad \text{betyr} \quad a^y = x$$
+<p>$\lg x$ er logaritmen med grunntall $10$, og $\ln x$ er logaritmen med grunntall $e$. Siden $a^x$ og $\log_a x$ er omvendte funksjoner, er grafene speilbilder om $y = x$.</p>
+
+<h3>Regnereglene</h3>
+<p>Fordi eksponenter legges sammen når potenser ganges, er</p>
+$$\log_a(xy) = \log_a x + \log_a y, \qquad \log_a \frac{x}{y} = \log_a x - \log_a y, \qquad \log_a x^n = n \log_a x$$
+<p>For eksempel er $\log_a 8 = \log_a (2 \cdot 4) = \log_a 2 + \log_a 4$, og $\log_a 4 = \log_a 2^2 = 2 \log_a 2$, uansett grunntall.</p>
+
+<h3>Hvorfor e?</h3>
+<p>Stigningstallet til $a^x$ er proporsjonalt med funksjonsverdien: $(a^x)' = \ln a \cdot a^x$. Forholdet $\dfrac{(a^x)'}{a^x} = \ln a$ er altså det samme i alle punkter. Det er $1$ bare når $a = e$, og derfor er</p>
+$$(e^x)' = e^x$$
+<p>Med kjerneregelen og $a^x = e^{x \ln a}$ får vi regelen for alle grunntall: $(a^x)' = e^{x \ln a} \cdot \ln a = \ln a \cdot a^x$.</p>
+</div>
+</details>
+
+<section class="oppgaver" aria-labelledby="oppgaver-tittel">
+<h2 id="oppgaver-tittel">Oppgaver</h2>
+{{elevark}}
+<p class="del-inngang">Hver oppgave har tre steg. <strong>Gjett</strong> først, uten å bruke utforskeren. <strong>Test</strong> så i utforskeren. <strong>Forklar</strong> til slutt med egne ord hvorfor det blir slik.</p>
+
+<div class="oppgave" id="oppgave-1">
+  <h3><span class="oppgave-nr">1</span>Logaritmen er en eksponent</h3>
+  <ol class="oppgaveliste">
+  <li><span class="fase gjett">Gjett</span><div><p>Hva er $\log_2 8$? Og hva er $\log_2 \frac{1}{2}$?</p></div></li>
+  <li><span class="fase test">Test</span><div><p><a class="oppsettlenke" href="?modus=speil&amp;a=2&amp;x0=3#utforsker">Velg $a = 2$ og $x_0 = 3$</a>, og se på punktet $Q$. Dra så $x_0$ til $-1$.</p></div></li>
+  <li><span class="fase forklar">Forklar</span><div><p>Hvorfor er førstekoordinaten til $P$ lik andrekoordinaten til $Q$?</p></div></li>
+  </ol>
+  <details class="fasit"><summary>Løsningsforslag</summary><div class="fasit-innhold">
+    <p>$P = (3, 8)$ og $Q = (8, 3)$, så $\log_2 8 = 3$. Med $x_0 = -1$ er $Q = (0{,}5, -1)$, så $\log_2 \frac{1}{2} = -1$.</p>
+    <p>Logaritmen spør etter eksponenten. Når $2^3 = 8$, er svaret på «2 opphøyd i hva gir 8?» lik 3. Å bytte om koordinatene er det samme som å speile om linja $y = x$.</p>
+  </div></details>
+</div>
+
+<div class="oppgave" id="oppgave-2">
+  <h3><span class="oppgave-nr">2</span>Regnereglene</h3>
+  <ol class="oppgaveliste">
+  <li><span class="fase gjett">Gjett</span><div><p>Hvordan henger $\log_a 2$, $\log_a 4$ og $\log_a 8$ sammen? Gjelder det for alle grunntall?</p></div></li>
+  <li><span class="fase test">Test</span><div><p><a class="oppsettlenke" href="?modus=speil&amp;a=2&amp;x0=1#utforsker">Velg $a = 2$</a>, og les av tabellen. <a class="oppsettlenke" href="?modus=speil&amp;a=3&amp;x0=1#utforsker">Velg så $a = 3$</a> og <a class="oppsettlenke" href="?modus=speil&amp;a=10&amp;x0=1#utforsker">$a = 10$</a>.</p></div></li>
+  <li><span class="fase forklar">Forklar</span><div><p>Bruk at $8 = 2 \cdot 4$ og $4 = 2^2$ til å forklare det du ser.</p></div></li>
+  </ol>
+  <details class="fasit"><summary>Løsningsforslag</summary><div class="fasit-innhold">
+    <p>Med $a = 2$ er tallene $1$, $2$ og $3$. Med $a = 3$ er de omtrent $0{,}631$, $1{,}262$ og $1{,}893$, og med $a = 10$ omtrent $0{,}301$, $0{,}602$ og $0{,}903$. Hver gang er det midterste dobbelt så stort som det første, og det siste er summen av de to første.</p>
+    <p>$\log_a 8 = \log_a(2 \cdot 4) = \log_a 2 + \log_a 4$, fordi eksponentene legges sammen når potenser ganges. Og $\log_a 4 = \log_a 2^2 = 2 \log_a 2$. Det gjelder for alle grunntall.</p>
+  </div></details>
+</div>
+
+<div class="oppgave" id="oppgave-3">
+  <h3><span class="oppgave-nr">3</span>Grunntall mellom 0 og 1</h3>
+  <ol class="oppgaveliste">
+  <li><span class="fase gjett">Gjett</span><div><p>Hvordan ser grafen til $0{,}5^x$ ut? Er $\log_{0{,}5} 2$ positiv eller negativ?</p></div></li>
+  <li><span class="fase test">Test</span><div><p><a class="oppsettlenke" href="?modus=speil&amp;a=0.5&amp;x0=1#utforsker">Velg $a = 0{,}5$</a>. Dra så $a$ sakte opp mot $1$.</p></div></li>
+  <li><span class="fase forklar">Forklar</span><div><p>Hvorfor kan ikke grunntallet være $1$?</p></div></li>
+  </ol>
+  <details class="fasit"><summary>Løsningsforslag</summary><div class="fasit-innhold">
+    <p>$0{,}5^x$ avtar, og det gjør $\log_{0{,}5} x$ også. Tabellen viser $\log_{0{,}5} 2 = -1$, fordi $0{,}5^{-1} = 2$. Logaritmen er negativ for alle tall større enn 1.</p>
+    <p>Med grunntall 1 er $1^x = 1$ for alle $x$. Grafen er vannrett, så den har ingen omvendt funksjon, og «1 opphøyd i hva gir 2?» har ikke noe svar.</p>
+  </div></details>
+</div>
+
+<div class="oppgave" id="oppgave-4">
+  <h3><span class="oppgave-nr">4</span>Hvorfor e?</h3>
+  <ol class="oppgaveliste">
+  <li><span class="fase gjett">Gjett</span><div><p>Stigningstallet til $2^x$ delt på funksjonsverdien er det samme i alle punkter. Finnes det et grunntall der dette forholdet er nøyaktig $1$?</p></div></li>
+  <li><span class="fase test">Test</span><div><p><a class="oppsettlenke" href="?modus=e&amp;a=2&amp;x0=1#utforsker">Velg «Hvorfor e?» med $a = 2$</a>, og flytt $x_0$. <a class="oppsettlenke" href="?modus=e&amp;a=3&amp;x0=1#utforsker">Prøv $a = 3$</a>, og finn grunntallet som gir forholdet $1$.</p></div></li>
+  <li><span class="fase forklar">Forklar</span><div><p>Hvorfor heter forholdet $\ln a$?</p></div></li>
+  </ol>
+  <details class="fasit"><summary>Løsningsforslag</summary><div class="fasit-innhold">
+    <p>Med $a = 2$ er forholdet omtrent $0{,}693$ i alle punkter, og med $a = 3$ omtrent $1{,}099$. Forholdet er $1$ når $a \approx 2{,}72$. Det er tallet $e \approx 2{,}718$.</p>
+    <p>Forholdet er $\ln a$, fordi $(a^x)' = \ln a \cdot a^x$. Det er lik $1$ akkurat når $\ln a = 1$, altså når $a = e$.</p>
+  </div></details>
+</div>
+
+<div class="oppgave" id="oppgave-5">
+  <h3><span class="oppgave-nr">5</span>Den deriverte av $e^x$</h3>
+  <ol class="oppgaveliste">
+  <li><span class="fase gjett">Gjett</span><div><p>Hva er stigningstallet til $e^x$ i $x = 1$?</p></div></li>
+  <li><span class="fase test">Test</span><div><p><a class="oppsettlenke" href="?modus=e&amp;a=2.72&amp;x0=1#utforsker">Velg $a = 2{,}72$ og $x_0 = 1$</a>. Sammenlign $f'(x_0)$ med $f(x_0)$, og flytt $x_0$.</p></div></li>
+  <li><span class="fase forklar">Forklar</span><div><p>Bruk resultatet til å forklare at $(e^x)' = e^x$.</p></div></li>
+  </ol>
+  <details class="fasit"><summary>Løsningsforslag</summary><div class="fasit-innhold">
+    <p>Med $a = 2{,}72$ er $f(1) = 2{,}72$ og $f'(1) \approx 2{,}722$. De er nesten like i alle punkter, og med $a = e$ er de helt like.</p>
+    <p>Når forholdet mellom stigningstall og funksjonsverdi er 1 overalt, er den deriverte lik funksjonen selv. Det skjer bare for grunntallet $e$, så $(e^x)' = e^x$.</p>
+  </div></details>
+</div>
+</section>

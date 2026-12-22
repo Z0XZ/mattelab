@@ -67,6 +67,14 @@ import grensergraf from "../oppgavetyper/grensergraf.js";
 import vektorfigurer from "../oppgavetyper/vektorfigurer.js";
 import parameterframstilling from "../oppgavetyper/parameterframstilling.js";
 import omvendte from "../oppgavetyper/omvendte-funksjoner.js";
+import deriverbarhet from "../oppgavetyper/deriverbarhet.js";
+import polynomlikninger from "../oppgavetyper/polynomlikninger.js";
+import rasjonaleLikninger from "../oppgavetyper/rasjonale-likninger.js";
+import uttrykkLikning from "../oppgavetyper/uttrykk-likning-identitet.js";
+import formler from "../oppgavetyper/formler-fra-tekst.js";
+import lesKoden from "../oppgavetyper/les-koden.js";
+import drofting from "../oppgavetyper/drofting.js";
+import optimering from "../oppgavetyper/optimering.js";
 import vekstgraf from "../oppgavetyper/vekstgraf.js";
 import likningergraf from "../oppgavetyper/likningergraf.js";
 import funksjonsgraf from "../oppgavetyper/funksjonsgraf.js";
@@ -79,11 +87,11 @@ import { GRUNNLAG } from "../oppgavetyper/grunnlag.js";
 
 /** Alle oppgavetypene, omtrent i den rekkefølgen temaene kommer i 1T. I generatoren grupperes de etter første tema. */
 export const TYPER = [
-  kvadratsetningene, faktorisering, potensregler, rasjonaleUttrykk, polynomdivisjon, fullforKvadratet,
-  lineaereLikninger, andregradslikninger, likningssett, andregradsulikheter, likningergraf,
-  stigningstall, andregradsfunksjoner, rasjonale, grafer, funksjonsgraf, giEtEksempel, passerIkkeInn, alltidNoenAldri,
+  kvadratsetningene, faktorisering, potensregler, rasjonaleUttrykk, polynomdivisjon, fullforKvadratet, uttrykkLikning, lesKoden,
+  lineaereLikninger, andregradslikninger, likningssett, andregradsulikheter, polynomlikninger, rasjonaleLikninger, likningergraf,
+  stigningstall, andregradsfunksjoner, rasjonale, grafer, funksjonsgraf, formler, giEtEksempel, passerIkkeInn, alltidNoenAldri,
   grenseverdier, grensergraf,
-  vekstfart, vekstfartgraf, tangentlikning, derivasjonsregler, ekstremalpunkter, derivertgraf, omvendte,
+  vekstfart, vekstfartgraf, tangentlikning, derivasjonsregler, ekstremalpunkter, derivertgraf, deriverbarhet, drofting, optimering, omvendte,
   logaritmer,
   vekstgraf,
   trigonometri, trekantsetninger, trigfigurer,

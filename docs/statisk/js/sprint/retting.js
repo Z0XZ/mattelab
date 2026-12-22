@@ -13,8 +13,11 @@
 //                        et svar med flere deler, som «toppunkt (1, 3), bunnpunkt (3, -1)» eller «vokser for …, avtar for …».
 //                        Delene finnes med ordene (ord), eller i rekkefølge når svaret ikke har ord: et punkt (x, y) for
 //                        deler som er punkter, og resten av svaret for den siste delen.
+//   { type: "valg",    valg: [{ verdi: "identitet", ord: ["identitet"] }, …], riktig: "identitet" }  ett ord blant noen få
 //   { type: "linje",   punkt: [1, 3], retning: [2, -1] }  en parameterframstilling av en linje. Alle framstillinger
 //                        av den samme linja er riktige: «x = 1 + 2t, y = 3 - t», «[x, y] = [5, 1] + s[-4, 2]»
+//   uttrykk kan også ha form: "kvotientRest" (polynom + rest/divisor, uten x i noen teller) og "lineaer" (faktorisert helt,
+//                        bare lineære faktorer: x(x - 1)(x - 4)). Tall kan ha en enhet etter seg: «6,5 cm», «20 m/s».
 //   uttrykk kan også ha form: "enBrok" (én brøk, uten brøker i telleren eller nevneren) og formMelding (egen melding)
 //                        mange svar er riktige: elevens uttrykk i x blir funksjonen g, og hvert krav sjekkes
 // og tekst: riktig svar slik en elev kunne skrevet det (brukes av testene).
@@ -54,6 +57,7 @@ export function svarTex(fasit, tekst) {
       return d.length === 2 ? (fasit.punkt ? `(${d.join(", ")})` : `[${d.join(", ")}]`) : "";
     }
     if (fasit.type === "deler") { const d = delerAv(fasit, t); return d ? d.map((x, i) => `\\text{${fasit.deler[i].navn}: } ${svarTex(fasit.deler[i].fasit, x) || "?"}`).join(", \\; ") : ""; }
+    if (fasit.type === "valg") { const v = valgAv(fasit, t); return v ? `\\text{${v}}` : ""; }
     if (fasit.type === "linje") { const l = linjeAv(t); return l ? `x = ${tilTex(l.x)}, \\; y = ${tilTex(l.y)}` : ""; }
     if (fasit.type === "par") return delSvar(t).map((d) => { const n = d.match(/^\s*([a-zA-Z])\s*=/); return (n ? n[1] + " = " : "") + tilTex(tolk(utenNavn(d))); }).join(", \\; ");
     return delSvar(t).map((d) => tilTex(tolk(utenNavn(d)))).join(", \\; ");
@@ -66,6 +70,7 @@ export function svarTex(fasit, tekst) {
 export function hjelpFor(fasit) {
   if (fasit.type === "par") return `Skriv ${fasit.navn.map((n) => `${n} = …`).join(", ")}`;
   if (fasit.type === "linje") return "Skriv for eksempel x = 1 + 2t, y = 3 - t.";
+  if (fasit.type === "valg") return `Skriv ${fasit.valg.map((v) => v.verdi).join(", ").replace(/, ([^,]*)$/, " eller $1")}.`;
   if (fasit.type === "deler") return fasit.hjelp || `Skriv ${fasit.deler.map((d) => `${d.navn.toLowerCase()} …`).join(", ")}.`;
   if (fasit.type === "vektor") return fasit.punkt ? "Skriv punktet som (3, -2)." : "Skriv vektoren som [3, -2].";
   if (fasit.type === "uttrykk") return "Skriv for eksempel 3x^2 - 2x + 1 eller (x + 3)(x - 5). Bruk ^ for potens og sqrt( ) for rot.";
@@ -95,8 +100,11 @@ const likTall = (fasit) => (u, v) => (fasit.margin != null ? Number.isFinite(u) 
   : nesten(u, v, fasit.toleranse ?? 1e-9));
 
 /** Verdien av et tallsvar. Godtar brøk, rot og desimalkomma. */
+/** Fjern en enhet etter et tall: «6,5 cm» → «6,5», «12 cm²» → «12», «44,8°» → «44,8». */
+const utenEnhet = (t) => String(t).replace(/(\d|\))\s*(cm|mm|dm|km|m|m\/s|km\/h|kg|g|s|h|°|grader)\s*(²|³|\^2|\^3)?\s*\.?\s*$/i, "$1");
+
 function tallverdi(tekst) {
-  const tre = tolk(utenNavn(tekst));
+  const tre = tolk(utenEnhet(utenNavn(tekst)));
   const v = regn(tre, {});
   if (!Number.isFinite(v)) throw new Uttrykksfeil("Svaret skal være et tall.");
   return v;
@@ -141,6 +149,11 @@ export function sjekk(fasit, svar) {
       if (deler.length !== 2) return { riktig: false, melding: fasit.punkt ? "Skriv punktet som (x, y)." : "Skriv vektoren som [x, y].", uleselig: true };
       const v = deler.map(tallverdi);
       return { riktig: v.every((x, i) => nesten(x, fasit.verdier[i], 1e-9)) };
+    }
+    if (fasit.type === "valg") {
+      const v = valgAv(fasit, tekst);
+      if (!v) return { riktig: false, melding: hjelpFor(fasit), uleselig: true };
+      return { riktig: v === fasit.riktig };
     }
     if (fasit.type === "linje") {
       const l = linjeAv(tekst);
@@ -203,6 +216,8 @@ export function sjekk(fasit, svar) {
     if (fasit.form === "utvidet" && !erUtvidet(tre)) return { riktig: false, melding: "Uttrykket er likt, men parentesene er ikke ganget ut." };
     if (fasit.form === "forenklet" && Object.values(telling(tre)).some((n) => n > 1)) return { riktig: false, melding: fasit.formMelding || "Uttrykket er likt, men kan forenkles mer." };
     if (fasit.form === "enBrok" && !erEnBrok(tre)) return { riktig: false, melding: "Uttrykket er likt, men skriv det som én brøk." };
+    if (fasit.form === "kvotientRest" && !erKvotientRest(tre)) return { riktig: false, melding: fasit.formMelding || "Uttrykket er likt, men skriv det som et polynom pluss resten delt på divisoren." };
+    if (fasit.form === "lineaer" && !erLineaerFaktorisert(tre)) return { riktig: false, melding: fasit.formMelding || "Uttrykket er likt, men kan faktoriseres mer." };
     return { riktig: true };
   } catch (e) {
     if (e instanceof Uttrykksfeil) return { riktig: false, melding: e.message, uleselig: true };
@@ -215,6 +230,34 @@ export function sjekk(fasit, svar) {
 const utenParentes = (n) => (n.t === "parentes" ? utenParentes(n.a) : n);
 const harDeling = (n) => !!n && ((n.t === "op" && n.op === "/") || harDeling(n.a) || harDeling(n.b));
 /** Er uttrykket én brøk: teller / nevner, uten brøker inni? Et minus foran er lov. */
+const harX = (n) => "x" in telling(n);
+/** Polynom + rest/divisor: ingen brøk har x i telleren. */
+function erKvotientRest(n) {
+  if (!n) return true;
+  if (n.t === "op" && n.op === "/" && harX(n.a)) return false;
+  return erKvotientRest(n.a) && erKvotientRest(n.b);
+}
+/** Faktorene i et produkt: a · b, (…)^n, −(…). */
+function faktorer(n, ut = []) {
+  n = utenParentes(n);
+  if (n.t === "neg") return faktorer(n.a, ut);
+  if (n.t === "op" && n.op === "*") { faktorer(n.a, ut); faktorer(n.b, ut); return ut; }
+  if (n.t === "op" && n.op === "^" && !harX(n.b)) return faktorer(n.a, ut);
+  ut.push(n);
+  return ut;
+}
+/** Faktorisert helt: et produkt der hver faktor med x er lineær (ax + b). */
+function erLineaerFaktorisert(tre) {
+  const f = faktorer(tre);
+  if (f.length < 2 && !(f.length === 1 && utenParentes(tre).t === "op")) return false;
+  return f.every((n) => {
+    if (!harX(n)) return true;
+    const v = [0.3, 1.1, 2.4, 3.7].map((x) => regn(n, { x }));
+    const s1 = (v[1] - v[0]) / 0.8, s2 = (v[2] - v[1]) / 1.3, s3 = (v[3] - v[2]) / 1.3;
+    return Math.abs(s1 - s2) < 1e-9 * (1 + Math.abs(s1)) && Math.abs(s2 - s3) < 1e-9 * (1 + Math.abs(s2)) && Math.abs(s1) > 1e-12;
+  });
+}
+
 function erEnBrok(tre) {
   let n = utenParentes(tre);
   if (n.t === "neg") n = utenParentes(n.a);
@@ -304,40 +347,63 @@ export function ulikhetIntervaller(tekst) {
 // ---------------------------------------------------------------- svar med flere deler
 
 /** Rydd en del av et svar: ord og tegn som skiller delene, foran og bak. */
-const ryddDel = (t) => t.split(/\.\s/)[0].replace(/^[\s:=,;.]*(punkt(et)?|er|for|i|når|:)?[\s:,;]*/i, "").replace(/[\s,;.]*(og|samt)?[\s,;.]*$/i, "").trim();
+const ryddDel = (t) => t.split(/\.\s/)[0]
+  // Ord foran og bak delen («asymptoter», «y-aksen i», «fra»), men ikke «ingen», ln, lg eller sqrt
+  .replace(/^(\s*(?!ingen\b|ln\b|lg\b|sqrt\b)[A-Za-zÆØÅæøå][A-Za-zÆØÅæøå-]+[\s:,]*)+/i, "")
+  .replace(/^[\s:=,;.]*((punkt(et)?|er|for|i|når)(?![A-Za-zÆØÅæøå])|:)?[\s:,;]*/i, "")
+  .replace(/([\s,;.]+(?!ingen\b)[A-Za-zÆØÅæøå][A-Za-zÆØÅæøå-]+)+[\s,;.]*$/i, "")
+  .replace(/[\s,;.]*(og|samt)?[\s,;.]*$/i, "").trim();
 
 /** Del et svar etter delene i fasiten. Gir en tekst per del, eller null. */
 export function delerAv(fasit, tekst) {
   const t = String(tekst).replace(/\$/g, " ");
   const liten = t.toLowerCase();
   // Med ord: finn der hver del starter
-  const start = fasit.deler.map((d) => {
-    const treff = (d.ord || [d.navn]).map((o) => liten.indexOf(o.toLowerCase())).filter((i) => i >= 0);
-    return treff.length ? Math.min(...treff) : -1;
+  const lengde = [];
+  const start = fasit.deler.map((d, k) => {
+    const treff = (d.ord ?? [d.navn]).map((o) => [liten.indexOf(o.toLowerCase()), o.length]).filter(([i]) => i >= 0).sort((a, b) => a[0] - b[0]);
+    lengde[k] = treff.length ? treff[0][1] : 0;
+    return treff.length ? treff[0][0] : -1;
   });
   if (start.every((i) => i >= 0) && new Set(start).size === start.length) {
     const rekke = start.map((s, i) => ({ s, i })).sort((a, b) => a.s - b.s), ut = [];
     rekke.forEach(({ s, i }, k) => {
       const slutt = k + 1 < rekke.length ? rekke[k + 1].s : t.length;
-      ut[i] = ryddDel(t.slice(s, slutt).replace(/^[A-Za-zÆØÅæøå'’]+/, ""));
+      ut[i] = ryddDel(t.slice(s + lengde[i], slutt).replace(/^[A-Za-zÆØÅæøå'’]+/, ""));
     });
     return ut.every(Boolean) ? ut : null;
   }
   // Uten ord (eller bare noen av dem): punkter i rekkefølge, og resten til den ene delen som ikke er et punkt
-  const alleOrd = fasit.deler.flatMap((d) => d.ord || [d.navn]).map((o) => o.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-  let rest = t.replace(new RegExp(`[A-Za-zÆØÅæøå]*(${alleOrd.join("|")})[A-Za-zÆØÅæøå]*`, "gi"), " ");
+  const alleOrd = fasit.deler.flatMap((d) => d.ord ?? [d.navn]).map((o) => o.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  // Ordene fjernes, men ikke fra en del som er et valg (der er ordet selve svaret)
+  const harValg = fasit.deler.some((d) => d.fasit.type === "valg");
+  let rest = alleOrd.length && !harValg ? t.replace(new RegExp(`[A-Za-zÆØÅæøå]*(${alleOrd.join("|")})[A-Za-zÆØÅæøå]*`, "gi"), " ") : t;
   const ut = fasit.deler.map((d) => {
     if (d.fasit.type === "vektor" && d.fasit.punkt) {
-      const m = rest.match(/\(([^()]*)\)/);
-      if (!m) return null;
-      rest = rest.slice(0, m.index) + " ; " + rest.slice(m.index + m[0].length);
-      return m[0];
+      // Første parentes med komma i, med parenteser inni: (−2, −e^(−2))
+      for (let i = rest.indexOf("("); i >= 0; i = rest.indexOf("(", i + 1)) {
+        let dybde = 0, j = i;
+        for (; j < rest.length; j++) { if (rest[j] === "(") dybde++; else if (rest[j] === ")" && --dybde === 0) break; }
+        if (j >= rest.length) return null;
+        const del = rest.slice(i, j + 1);
+        if (!/,/.test(del)) continue;
+        rest = rest.slice(0, i) + " ; " + rest.slice(j + 1);
+        return del;
+      }
+      return null;
     }
     return undefined;
   });
   const andre = ut.map((x, i) => (x === undefined ? i : -1)).filter((i) => i >= 0);
+  // Bare enkle tall: del i rekkefølge, «6,55 og 29,5»
+  if (andre.length > 1 && andre.every((i) => fasit.deler[i].fasit.type === "tall" && fasit.deler[i].fasit.verdier.length === 1)) {
+    const tall = delSvar(rest.replace(/;/g, " ")).map((x) => ryddDel(x)).filter((x) => /\d/.test(x));
+    if (tall.length !== andre.length) return null;
+    andre.forEach((i, k) => { ut[i] = tall[k]; });
+    return ut.every(Boolean) ? ut : null;
+  }
   if (andre.length > 1 || ut.includes(null)) return null;
-  if (andre.length === 1) ut[andre[0]] = ryddDel(rest.replace(/^[\s;,]*(og)?[\s;,]*/i, "").replace(/\s;\s/g, " "));
+  if (andre.length === 1) { const r = rest.replace(/^[\s;,]*(og)?[\s;,]*/i, "").replace(/\s;\s/g, " "); ut[andre[0]] = fasit.deler[andre[0]].fasit.type === "valg" ? r.trim() : ryddDel(r); }
   else if (ryddDel(rest.replace(/;/g, " ").replace(/\bog\b/g, " ")).length) return null;
   return ut.every(Boolean) ? ut : null;
 }
@@ -359,4 +425,13 @@ export function linjeAv(tekst) {
   const m = s.match(/(?:^|[^a-zA-Z])x\s*=\s*(.+?)\s*(?:,|;|\bog\b|\n)\s*y\s*=\s*(.+?)\s*[.;]?\s*$/);
   if (!m) return null;
   try { return { x: tolk(m[1]), y: tolk(m[2]) }; } catch (e) { return null; }
+}
+
+// ---------------------------------------------------------------- ett ord blant noen få
+
+/** Hvilket valg svaret nevner: nøyaktig ett av valgene, eller null. */
+export function valgAv(fasit, tekst) {
+  const t = String(tekst).toLowerCase();
+  const treff = fasit.valg.filter((v) => (v.ord || [v.verdi]).some((o) => new RegExp(`(^|[^a-zæøå])${o.toLowerCase()}`).test(t)));
+  return treff.length === 1 ? treff[0].verdi : null;
 }

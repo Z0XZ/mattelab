@@ -1,0 +1,134 @@
+---
+tittel: Sinussetningen – én eller to trekanter
+beskrivelse: Gitt vinkel A og sidene b og a. En sirkel om C viser hvor B kan ligge. Se når det blir ingen, én eller to trekanter, og hvorfor sin B = sin(180° − B).
+type: utforsker
+fag: 1T
+tema: trigonometri
+ikon: sinussetning
+skript: utforskere/sinus.js
+---
+<p class="ingress">Når du kjenner vinkel $A$, siden $b = AC$ og siden $a = BC$ overfor $A$, ligger $B$ der sirkelen med sentrum i $C$ og radius $a$ treffer grunnlinja. Sirkelen kan treffe to ganger, én gang eller ingen ganger. Derfor kan sinussetningen gi to vinkler, én vinkel eller ingen.</p>
+
+<figure class="sim sim-bred" id="utforsker" aria-label="Utforsker for sinussetningen">
+  <div class="sim-delt">
+    <div class="sim-graf">
+      <svg id="graf" class="kun-js"></svg>
+      <div class="noscript-melding kun-uten-js">
+        <p><strong>Utforskeren trenger JavaScript.</strong> Resten av siden, med forklaring og oppgaver, virker uten.</p>
+        <p>Eksempel: Med $A = 30^\circ$, $b = 8$ og $a = 6$ er $\sin B = \frac{8 \sin 30^\circ}{6} = \frac{2}{3}$. Det gir to trekanter, med $B \approx 41{,}8^\circ$ og $B \approx 138{,}2^\circ$.</p>
+      </div>
+      <dl class="sim-tall kun-js" id="verdier"></dl>
+    </div>
+    <div class="sim-side-panel kun-js">
+      <div class="sim-styring">
+        <div id="glidere" class="glidere"></div>
+      </div>
+      <div class="sim-blokk">
+        <p class="panel-tittel">Sinussetningen</p>
+        <div id="forskrift" class="former"></div>
+      </div>
+      <div id="melding" class="sim-blokk melding" hidden></div>
+    </div>
+  </div>
+  <fieldset class="sim-valg kun-js" id="visvalg">
+    <legend>Vis i figuren</legend>
+    <label class="avkrysning"><input type="checkbox" name="sirkel" checked> Sirkelen med sentrum i C og radius a (stiplet)</label>
+  </fieldset>
+  {{figurverktoy}}
+  <figcaption class="sim-hint">Den første trekanten er blå, den andre plomme. Siden AC er stiplet. Verdiene står i adressefeltet, så du kan dele oppsettet.</figcaption>
+</figure>
+
+<details class="teori" id="matematikken">
+<summary><span class="teori-tittel">Matematikken bak</span><span class="teori-hint">Sinussetningen, sin(180° − v) = sin v og antall trekanter</span></summary>
+<div class="teori-innhold tekst">
+
+<h3>Sinussetningen</h3>
+<p>I en trekant er forholdet mellom en side og sinus til vinkelen rett overfor det samme for alle sidene:</p>
+$$\frac{\sin A}{a} = \frac{\sin B}{b} = \frac{\sin C}{c}$$
+<p>Kjenner du $A$, $a$ og $b$, er $\sin B = \dfrac{b \sin A}{a}$.</p>
+
+<h3>To vinkler med samme sinus</h3>
+<p>For en spiss vinkel $v$ er $\sin(180^\circ - v) = \sin v$. Kalkulatoren gir bare den spisse vinkelen $B$, men $180^\circ - B$ har samme sinus. Den andre vinkelen gir en trekant bare når $A + (180^\circ - B) < 180^\circ$, altså når $B > A$.</p>
+
+<h3>Ingen, én eller to trekanter</h3>
+<p>Høyden fra $C$ ned på grunnlinja er $h = b \sin A$. Er $A$ spiss, får vi</p>
+<ul>
+  <li>ingen trekant når $a < h$,</li>
+  <li>én rettvinklet trekant når $a = h$,</li>
+  <li>to trekanter når $h < a < b$,</li>
+  <li>én trekant når $a \geq b$.</li>
+</ul>
+<p>Er $A$ stump eller rett, finnes det en trekant bare når $a > b$.</p>
+</div>
+</details>
+
+<section class="oppgaver" aria-labelledby="oppgaver-tittel">
+<h2 id="oppgaver-tittel">Oppgaver</h2>
+{{elevark}}
+<p class="del-inngang">Hver oppgave har tre steg. <strong>Gjett</strong> først, uten å bruke utforskeren. <strong>Test</strong> så i utforskeren. <strong>Forklar</strong> til slutt med egne ord hvorfor det blir slik.</p>
+
+<div class="oppgave" id="oppgave-1">
+  <h3><span class="oppgave-nr">1</span>To trekanter</h3>
+  <ol class="oppgaveliste">
+  <li><span class="fase gjett">Gjett</span><div><p>Med $A = 30^\circ$, $b = 8$ og $a = 6$: hvor mange trekanter finnes det?</p></div></li>
+  <li><span class="fase test">Test</span><div><p><a class="oppsettlenke" href="?A=30&amp;b=8&amp;a=6#utforsker">Velg $A = 30^\circ$, $b = 8$ og $a = 6$</a>. Les av $B_1$ og $B_2$.</p></div></li>
+  <li><span class="fase forklar">Forklar</span><div><p>Regn ut $\sin B$ uten utforskeren, og forklar hvorfor det blir to vinkler.</p></div></li>
+  </ol>
+  <details class="fasit"><summary>Løsningsforslag</summary><div class="fasit-innhold">
+    <p>Sirkelen treffer grunnlinja to ganger, så det finnes to trekanter. Vinklene er $B_1 \approx 41{,}8^\circ$ og $B_2 \approx 138{,}2^\circ$.</p>
+    <p>$\sin B = \frac{8 \cdot \sin 30^\circ}{6} = \frac{2}{3}$. Kalkulatoren gir $41{,}8^\circ$, men $180^\circ - 41{,}8^\circ = 138{,}2^\circ$ har samme sinus. Begge gir en trekant, fordi $30^\circ + 138{,}2^\circ$ er mindre enn $180^\circ$.</p>
+  </div></details>
+</div>
+
+<div class="oppgave" id="oppgave-2">
+  <h3><span class="oppgave-nr">2</span>Akkurat én trekant</h3>
+  <ol class="oppgaveliste">
+  <li><span class="fase gjett">Gjett</span><div><p>Med $A = 30^\circ$ og $b = 8$: hvor lang må $a$ være for at det blir nøyaktig én trekant med rett vinkel?</p></div></li>
+  <li><span class="fase test">Test</span><div><p><a class="oppsettlenke" href="?A=30&amp;b=8&amp;a=6#utforsker">Start med $a = 6$</a>, og dra $a$ ned til sirkelen akkurat når grunnlinja.</p></div></li>
+  <li><span class="fase forklar">Forklar</span><div><p>Hvorfor er $B = 90^\circ$ da?</p></div></li>
+  </ol>
+  <details class="fasit"><summary>Løsningsforslag</summary><div class="fasit-innhold">
+    <p>Med $a = 4$ når sirkelen akkurat ned til grunnlinja. Da er $\sin B = 1$ og $B = 90^\circ$, og det finnes bare én trekant.</p>
+    <p>Høyden fra $C$ er $h = 8 \sin 30^\circ = 4$. Når $a = h$, er $BC$ selve høyden, og den står vinkelrett på grunnlinja.</p>
+  </div></details>
+</div>
+
+<div class="oppgave" id="oppgave-3">
+  <h3><span class="oppgave-nr">3</span>Ingen trekant</h3>
+  <ol class="oppgaveliste">
+  <li><span class="fase gjett">Gjett</span><div><p>Hva skjer med $a = 3$? Hva gir kalkulatoren når du regner ut $B$?</p></div></li>
+  <li><span class="fase test">Test</span><div><p><a class="oppsettlenke" href="?A=30&amp;b=8&amp;a=3#utforsker">Velg $A = 30^\circ$, $b = 8$ og $a = 3$</a>.</p></div></li>
+  <li><span class="fase forklar">Forklar</span><div><p>Hvorfor kan ikke $\sin B$ være større enn $1$?</p></div></li>
+  </ol>
+  <details class="fasit"><summary>Løsningsforslag</summary><div class="fasit-innhold">
+    <p>Sirkelen når ikke ned til grunnlinja, så det finnes ingen trekant. $\sin B = \frac{4}{3}$, og kalkulatoren gir feilmelding.</p>
+    <p>Sinus er andrekoordinaten til et punkt på enhetssirkelen, så den ligger alltid mellom $-1$ og $1$. Siden $a$ er kortere enn høyden, finnes det ingen vinkel som passer.</p>
+  </div></details>
+</div>
+
+<div class="oppgave" id="oppgave-4">
+  <h3><span class="oppgave-nr">4</span>Når a er lengst</h3>
+  <ol class="oppgaveliste">
+  <li><span class="fase gjett">Gjett</span><div><p>Med $a = 10$, som er lengre enn $b = 8$: hvor mange trekanter blir det?</p></div></li>
+  <li><span class="fase test">Test</span><div><p><a class="oppsettlenke" href="?A=30&amp;b=8&amp;a=10#utforsker">Velg $A = 30^\circ$, $b = 8$ og $a = 10$</a>.</p></div></li>
+  <li><span class="fase forklar">Forklar</span><div><p>Hvorfor gir ikke $180^\circ - B$ en trekant her?</p></div></li>
+  </ol>
+  <details class="fasit"><summary>Løsningsforslag</summary><div class="fasit-innhold">
+    <p>Det blir bare én trekant, med $B \approx 23{,}6^\circ$. Sirkelen treffer grunnlinja to ganger, men det ene punktet ligger til venstre for $A$.</p>
+    <p>Den andre vinkelen ville vært $180^\circ - 23{,}6^\circ = 156{,}4^\circ$. Sammen med $A = 30^\circ$ blir det mer enn $180^\circ$, så den gir ingen trekant.</p>
+  </div></details>
+</div>
+
+<div class="oppgave" id="oppgave-5">
+  <h3><span class="oppgave-nr">5</span>En stump vinkel A</h3>
+  <ol class="oppgaveliste">
+  <li><span class="fase gjett">Gjett</span><div><p>Med $A = 120^\circ$ og $b = 5$: hvor lang må $a$ være for at det skal finnes en trekant?</p></div></li>
+  <li><span class="fase test">Test</span><div><p><a class="oppsettlenke" href="?A=120&amp;b=5&amp;a=4.5#utforsker">Velg $A = 120^\circ$, $b = 5$ og $a = 4{,}5$</a>. <a class="oppsettlenke" href="?A=120&amp;b=5&amp;a=7#utforsker">Prøv så $a = 7$</a>.</p></div></li>
+  <li><span class="fase forklar">Forklar</span><div><p>Hvorfor må $a$ være den lengste siden når $A$ er stump?</p></div></li>
+  </ol>
+  <details class="fasit"><summary>Løsningsforslag</summary><div class="fasit-innhold">
+    <p>Med $a = 4{,}5$ finnes ingen trekant: sirkelen treffer grunnlinja bare til venstre for $A$. Med $a = 7$ blir det én trekant, med $B \approx 38{,}2^\circ$.</p>
+    <p>I en trekant står den lengste siden overfor den største vinkelen. En stump vinkel er alltid den største, så siden overfor den må være lengre enn $b$.</p>
+  </div></details>
+</div>
+</section>

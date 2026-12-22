@@ -63,8 +63,11 @@ export default {
     };
   },
   sprint: ["andregrad"],
-  fasit: ({ data: o }) => (o.variant === "andregrad" || o.variant === "utenRest"
-    ? { type: "uttrykk", f: (v) => verdi(o.kvotient, v.x), form: "utvidet", tekst: texPoly(o.kvotient) } : null),
+  fasit({ data: o }) {
+    if (o.variant === "faktoriser") return { type: "uttrykk", f: (v) => verdi(o.p, v.x), form: "lineaer", formMelding: "Uttrykket er likt, men kan faktoriseres mer. Skriv det som et produkt av faktorer som (x - 1).", tekst: o.rotter.map((t) => faktor(t)).join("") };
+    if (o.variant === "medRest") return { type: "uttrykk", f: (v) => verdi(o.p, v.x) / (v.x - o.a), form: "kvotientRest", formMelding: "Uttrykket er likt, men skriv det som kvotienten pluss resten delt på divisoren.", tekst: `${texPoly(o.kvotient)} ${o.rest < 0 ? "-" : "+"} ${Math.abs(o.rest)}/(${texPoly([-o.a, 1])})` };
+    return { type: "uttrykk", f: (v) => verdi(o.kvotient, v.x), form: "utvidet", tekst: texPoly(o.kvotient) };
+  },
   /** Typiske feil, til flervalg og «finn feilen»: { svar, hva, steg, nokkel }. */
   feil({ data: o }) {
     const ut = [], a = o.a, p = o.p, n = p.length - 1;

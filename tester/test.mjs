@@ -398,7 +398,7 @@ console.log("\n6. Uten JavaScript");
   sjekk(await side.isVisible("#oppgave-1 details ul"), "løsningsforslag kan åpnes uten JS");
   await side.goto(BASE + "utforskere/index.html");
   const kort = await side.$$eval(".sim-kort-liste > li", (k) => k.filter((x) => x.offsetParent).length);
-  sjekk(kort === 23, "oversikten viser alle 23 utforskere", String(kort));
+  sjekk(kort === 27, "oversikten viser alle 27 utforskere", String(kort));
   await kontekst.close();
 }
 
@@ -408,7 +408,7 @@ console.log("\n7. Filter og fagvalg");
   const { side, kontekst, problemer } = await nySide();
   const synlige = () => side.$$eval(".sim-kort-liste > li", (k) => k.filter((x) => !x.hidden).length);
   await side.goto(BASE + "utforskere/index.html?fag=R1", { waitUntil: "networkidle" });
-  sjekk((await synlige()) === 7, "?fag=R1 viser 7 utforskere", String(await synlige()));
+  sjekk((await synlige()) === 9, "?fag=R1 viser 9 utforskere", String(await synlige()));
   sjekk((await side.inputValue("#fagvalg")) === "R1", "?fag=R1 setter fagvalget i menyen");
   sjekk((await side.getAttribute('.filter-knapp[data-fag="R1"]', "aria-pressed")) === "true", "R1-knappen i filteret er valgt");
   sjekk(await side.isHidden('.tema-blokk[data-blokk="algebra"]'), "temablokker uten treff skjules");
@@ -418,12 +418,12 @@ console.log("\n7. Filter og fagvalg");
   sjekk(menyLenke.includes("fag=R1"), "menylenken tar med fagvalget", menyLenke);
   await side.selectOption("#fagvalg", "");
   await side.goto(BASE + "utforskere/index.html");
-  sjekk((await synlige()) === 23, "«Alle fag» viser alle", String(await synlige()));
+  sjekk((await synlige()) === 27, "«Alle fag» viser alle", String(await synlige()));
   await side.click('.filter-knapp[data-tema="derivasjon"]');
-  sjekk((await synlige()) === 4, "tema Derivasjon viser 4", String(await synlige()));
+  sjekk((await synlige()) === 6, "tema Derivasjon viser 6", String(await synlige()));
   sjekk(side.url().includes("tema=derivasjon"), "temavalget står i adressen", side.url());
   sjekk((await side.getAttribute('.filter-knapp[data-tema="derivasjon"]', "aria-pressed")) === "true", "temaknappen har aria-pressed");
-  sjekk((await side.textContent(".filter-antall")) === "Viser 4 av 23", "antall treff vises", await side.textContent(".filter-antall"));
+  sjekk((await side.textContent(".filter-antall")) === "Viser 6 av 27", "antall treff vises", await side.textContent(".filter-antall"));
   await side.click('.filter-knapp[data-tema=""]');
   await side.fill("#filter-sok", "toppunkt");
   sjekk((await synlige()) === 1, "søk «toppunkt» gir 1 treff", String(await synlige()));
@@ -431,7 +431,7 @@ console.log("\n7. Filter og fagvalg");
   await side.fill("#filter-sok", "finnesikke");
   sjekk(await side.isVisible(".filter-tom"), "melding ved ingen treff");
   await side.click(".filter-tom button");
-  sjekk((await synlige()) === 23, "«Vis alt» nullstiller filteret");
+  sjekk((await synlige()) === 27, "«Vis alt» nullstiller filteret");
   await side.click('.filter-knapp[data-fag="1T"]');
   sjekk((await side.inputValue("#fagvalg")) === "1T", "fagknapp i filteret oppdaterer menyen");
   sjekk(problemer.length === 0, "ingen JS-feil i filteret", problemer.join(" | "));
@@ -822,6 +822,65 @@ const UTFORSKERE = {
       ["?par=kubikk&a=2", "g′ i Q", "≈ 0,083"],
     ],
     meldinger: [["?par=kvadrat&a=0", "Vannrett blir loddrett"], ["?par=kubikk&a=0", "Vannrett blir loddrett"], ["?par=eksp&a=1", "Se på Q"], ["?par=kvadrat&a=-1", "Utenfor"]],
+  },
+  logaritmer: {
+    oppgaver: 5,
+    verdier: [
+      ["", "P på aˣ", "(1, 2)"],
+      ["", "Q på logₐ x", "(2, 1)"],
+      ["?modus=speil&a=2&x0=3", "Q på logₐ x", "(8, 3)"],
+      ["?modus=speil&a=2&x0=-1", "Q på logₐ x", "(0,5, −1)"],
+      ["?modus=speil&a=3&x0=1", "logₐ 4", "≈ 1,262"],
+      ["?modus=speil&a=10&x0=1", "logₐ 8", "≈ 0,903"],
+      ["?modus=speil&a=0.5&x0=1", "logₐ 2", "−1"],
+      ["?modus=e&a=2&x0=1", "f′(x₀) / f(x₀)", "≈ 0,693"],
+      ["?modus=e&a=3&x0=1", "ln a", "≈ 1,099"],
+      ["?modus=e&a=2.72&x0=1", "f′(x₀)", "≈ 2,722"],
+    ],
+    meldinger: [["?modus=speil&a=1&x0=1", "Grunntallet 1"], ["?modus=speil&a=0.5&x0=1", "mellom 0 og 1"], ["?modus=e&a=2.72&x0=1", "Nesten e"]],
+  },
+  "delte-funksjoner": {
+    oppgaver: 5,
+    verdier: [
+      ["", "Fra venstre", "1"],
+      ["", "Kontinuerlig?", "Ja"],
+      ["", "Deriverbar?", "Nei"],
+      ["?a=1&m=2&q=-1", "Deriverbar?", "Ja"],
+      ["?a=1&m=1&q=2", "Fra høyre", "3"],
+      ["?a=1&m=1&q=2", "Kontinuerlig?", "Nei"],
+      ["?a=-1&m=-2&q=-1", "Deriverbar?", "Ja"],
+      ["?a=-1&m=-2&q=-1", "f′ fra venstre", "−2"],
+      ["?a=0&m=0&q=1", "Fra høyre", "1"],
+    ],
+    meldinger: [["", "Knekk"], ["?a=1&m=2&q=-1", "Glatt skjøt"], ["?a=1&m=1&q=2", "Hopp"]],
+  },
+  sinussetningen: {
+    oppgaver: 5,
+    verdier: [
+      ["", "Antall trekanter", "2"],
+      ["", "B1", "41,8°"],
+      ["", "B2", "138,2°"],
+      ["", "sin B", "0,667"],
+      ["?A=30&b=8&a=4", "B", "90°"],
+      ["?A=30&b=8&a=3", "Antall trekanter", "0"],
+      ["?A=30&b=8&a=10", "B", "23,6°"],
+      ["?A=120&b=5&a=7", "B", "38,2°"],
+      ["?A=120&b=5&a=4.5", "Antall trekanter", "0"],
+    ],
+    meldinger: [["", "To trekanter"], ["?A=30&b=8&a=4", "rett vinkel"], ["?A=30&b=8&a=3", "Ingen trekant"], ["?A=120&b=5&a=4.5", "Ingen trekant"], ["?A=30&b=8&a=10", "Én trekant"]],
+  },
+  halveringsmetoden: {
+    oppgaver: 5,
+    verdier: [
+      ["", "Intervallet", "[1, 2]"],
+      ["?funksjon=x2&a=1&b=2&n=3", "Intervallet", "[1,375, 1,5]"],
+      ["?funksjon=x2&a=1&b=2&n=10", "Lengden", "0,000977"],
+      ["?funksjon=x2&a=1&b=2&n=10", "Midtpunktet m", "1,414551"],
+      ["?funksjon=x3&a=2&b=3&n=10", "Midtpunktet m", "2,094238"],
+      ["?funksjon=eks&a=1&b=2&n=10", "Intervallet", "[1,584961, 1,585938]"],
+      ["?funksjon=x2&a=-1&b=1&n=3", "Intervallet", "Ugyldig"],
+    ],
+    meldinger: [["", "Start"], ["?funksjon=x2&a=1&b=2&n=10", "Nøyaktig nok"], ["?funksjon=x2&a=-1&b=1&n=3", "Samme fortegn"], ["?funksjon=x2&a=2&b=1&n=0", "Snu intervallet"]],
   },
 };
 
@@ -1711,7 +1770,7 @@ console.log("\n16. Oppgavegeneratoren: oppgavetyper, fasit, lenker og utskrift")
     }
     return ut;
   });
-  sjekk(Object.keys(kontrakt).length === 44, "oppgavegenerator: 44 oppgavetyper (36 og 8 i Klar for 1T)", Object.keys(kontrakt).join(", "));
+  sjekk(Object.keys(kontrakt).length === 52, "oppgavegenerator: 52 oppgavetyper (44 og 8 i Klar for 1T)", Object.keys(kontrakt).join(", "));
   for (const [id, f] of Object.entries(kontrakt)) {
     sjekk(f.length === 0, `oppgavegenerator: ${id}, 1500 oppgaver med tilfeldige innstillinger: tekst, formler og fasit stemmer`, f.join(" | "));
   }
@@ -2587,7 +2646,7 @@ console.log("\n17. Sprint: retting, elevsvar, økt og historikk");
     }
     return ut;
   });
-  sjekk(Object.keys(retting).length === 25, "sprint: 25 oppgavetyper er med i sprinten", Object.keys(retting).join(", "));
+  sjekk(Object.keys(retting).length === 26, "sprint: 26 oppgavetyper er med i sprinten", Object.keys(retting).join(", "));
   for (const [id, f] of Object.entries(retting)) sjekk(f.length === 0, `sprint: ${id}, 400 oppgaver: fasiten godtas, galt svar og feil form avvises, og teksten er kort nok til drill`, f.join(" | "));
   // Typiske elevsvar
   const elevsvar = await side.evaluate(() => {
@@ -2837,6 +2896,34 @@ console.log("\n19. Klassekamp: database, lærer, to elever og felles toppliste")
   await t.goto(BASE + "toppliste.html?liste=alle-algebra", { waitUntil: "networkidle" });
   await t.waitForTimeout(300);
   sjekk((await t.textContent("#tl-rader")).includes("Kari") && (await t.textContent("#tl-rader")).includes("Testskolen") && !(await t.textContent("#tl-rader")).includes("Ola"), "toppliste: Kari står på listen, Ola ikke (han valgte det ikke)");
+  // Ola legger seg også på topplisten, og læreren fjerner ham igjen
+  await e2.waitForSelector("#kamp-liste-skjema", { timeout: 4000 });
+  await e2.click("#kamp-liste-skjema button");
+  await e2.waitForTimeout(400);
+  await t.reload({ waitUntil: "networkidle" }); await t.waitForTimeout(300);
+  const medOla = (await t.textContent("#tl-rader")).includes("Ola");
+  await l.click("#kk-fjern-liste summary");
+  await l.selectOption("#kk-fjern-navn", "Ola");
+  l.once("dialog", (d) => d.accept());
+  await l.click("#kk-fjern-knapp");
+  await l.waitForTimeout(500);
+  await t.reload({ waitUntil: "networkidle" }); await t.waitForTimeout(300);
+  sjekk(medOla && !(await t.textContent("#tl-rader")).includes("Ola") && (await t.textContent("#tl-rader")).includes("Kari") && !(await l.textContent("#kk-slutt")).includes("Ola"), "toppliste: læreren kan fjerne et navn fra topplisten samme dag som kampen");
+  sjekk(await t.isHidden("#tl-mine"), "toppliste: en annen nettleser ser ingen «Dine resultater»");
+  // Bare den samme nettleseren kan fjerne et resultat
+  const kariId = await e1.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("mattelab.klassekamp-spiller-")).map((k) => localStorage.getItem(k))[0]);
+  const mine = await kall("ml_kk_mine", { p_spillere: [kariId] });
+  const fremmed = await kall("ml_kk_fjern_meg", { p_spiller: "00000000-0000-0000-0000-000000000000", p_id: mine.r?.[0]?.id });
+  sjekk(mine.r?.length === 1 && mine.r[0].navn === "Kari" && (fremmed.feil || "").includes("Fant ikke"), "toppliste: et resultat kan bare fjernes med spiller-id-en fra nettleseren som la det til", JSON.stringify([mine, fremmed]).slice(0, 200));
+  // Kari fjerner seg selv
+  await e1.goto(BASE + "toppliste.html?liste=alle-algebra", { waitUntil: "networkidle" });
+  await e1.waitForSelector("#tl-mine:not([hidden])", { timeout: 4000 }).catch(() => {});
+  const viste = (await e1.textContent("#tl-mine-liste")).includes("Kari");
+  e1.once("dialog", (d) => d.accept());
+  await e1.click("#tl-mine-liste [data-fjern]");
+  await e1.waitForTimeout(500);
+  sjekk(viste && (await e1.textContent("#tl-mine-melding")) === "Resultatet er fjernet." && !(await e1.textContent("#tl-rader")).includes("Kari") && await e1.isHidden("#tl-mine"), "toppliste: eleven ser sitt eget resultat og kan fjerne det");
+  sjekk((await kall("ml_kk_mine", { p_spillere: [kariId] })).r.length === 0, "toppliste: resultatet er slettet helt i databasen");
   // Fra oppgavegeneratoren: eget sett, ingen felles toppliste
   await t.goto(BASE + "oppgavegenerator.html?tema=potenser", { waitUntil: "networkidle" });
   const kkLenke = await t.getAttribute("#gen-klassekamp", "href");
@@ -3023,7 +3110,7 @@ console.log("\n21. Kartlegging i 1T: generatoren, elevene og klasseoversikten");
     } ut[fag] = `${Object.keys(NIVAER[fag]).length}/${forkl}`; }
     return { ut, n, feil: feil.slice(0, 5) };
   });
-  sjekk(niva.ut["1T"] === "26/69" && niva.ut.R1 === "13/36" && niva.feil.length === 0, `kartlegging: oppgavetyper/nivåer med forklaringer ${JSON.stringify(niva.ut)}, og fasiten stemmer i ${niva.n} oppgaver`, niva.feil.join(" | "));
+  sjekk(niva.ut["1T"] === "31/83" && niva.ut.R1 === "16/46" && niva.feil.length === 0, `kartlegging: oppgavetyper/nivåer med forklaringer ${JSON.stringify(niva.ut)}, og fasiten stemmer i ${niva.n} oppgaver`, niva.feil.join(" | "));
   // Læreren velger algebra og likninger og «Kartlegging»
   for (const t of ["algebra", "likninger"]) { await g.click(`#gen-temaer [data-tema="${t}"]`); await g.waitForTimeout(120); }
   await velgArk(g, "Kartlegging");
@@ -3064,7 +3151,7 @@ console.log("\n21. Kartlegging i 1T: generatoren, elevene og klasseoversikten");
   sjekk((await ola.textContent("#gr-anbefalt")).includes("nivå 1") && await ola.locator('#gr-anbefalt a[href*="klar-for-1t.html?ov=gr-algebra"]').count() === 1, "kartlegging: en elev som ikke klarer nivå 1, får en lenke til grunnlaget i Klar for 1T");
   await ola.fill("#gr-navn", "Ola");
   const kodeO = await ola.textContent("#gr-kodetekst");
-  sjekk(/^MLT1:[0-9a-z-]+:\d{8}:33223331:33223331:-:-:Kari$/.test(kodeK) && /^MLT1:[0-9a-z-]+:\d{8}:0{8}:0{8}:-:[0-9a-z,]+:Ola$/.test(kodeO), "kartlegging: kodene har settet, nivåene, typiske feil og navnet", `${kodeK} | ${kodeO}`);
+  sjekk(/^MLT1:[0-9a-z-]+:\d{8}:33233223:33233223:-:-:Kari$/.test(kodeK) && /^MLT1:[0-9a-z-]+:\d{8}:0{8}:0{8}:-:[0-9a-z,]+:Ola$/.test(kodeO), "kartlegging: kodene har settet, nivåene, typiske feil og navnet", `${kodeK} | ${kodeO}`);
   await ola.click("#gr-anbefalt button");
   sjekk((await ola.textContent("#gr-ov-steg")).startsWith("Nivå 1 av 3") && await ola.locator("#gr-forklaring .gr-laer-mer a").count() > 0, "kartlegging: øvingen sier «nivå» og har lenker til mer om emnet");
   // Fortsett på en annen maskin med koden
@@ -3162,6 +3249,14 @@ console.log("\n22. Kartlegging: lang kartlegging, R1 og svar med flere deler");
   let n = 0;
   while (await e.isVisible("#gr-kart") && n < 60) { await e.click("#gr-vet-ikke"); await e.waitForTimeout(20); n++; }
   sjekk((await e.getAttribute("#gr-anbefalt .gr-forkunnskap a", "href") || "").startsWith("tema/") && (await e.textContent("#gr-anbefalt")).includes("fra 1T"), "kartlegging: i R1 lenker nivå 0 til temaet fra 1T");
+  // «Klar for R1»: den ferdige, lange kartleggingen fra «Til læreren»
+  await g.goto(BASE + "laerer.html", { waitUntil: "networkidle" });
+  await g.click('#kartlegg a[href*="oppsett=klar-for-r1"]');
+  await g.waitForLoadState("networkidle"); await g.waitForTimeout(500);
+  const r1Emner = await g.locator("#gen-ark .kp-emne").count();
+  sjekk(r1Emner === 20 && (await g.textContent("#gen-ark .ark-ingress")).includes("nivåer for 1T, omtrent 40 minutter") && (await g.inputValue("#gen-tittel")) === "Klar for R1", `Klar for R1: «Til læreren» åpner en lang kartlegging med ${r1Emner} emner fra 1T`);
+  await e.goto(new URL(await g.getAttribute("#gen-elevlenke", "href"), BASE).href, { waitUntil: "networkidle" });
+  sjekk((await e.textContent("#gr-tid")).startsWith("Kartleggingen har 20 emner") && (await e.textContent("#gr-tittel")).includes("Klar for R1"), "Klar for R1: elevene får alle 20 emnene");
   sjekk(pg.length === 0, "kartlegging: ingen JS-feil i lang kartlegging og R1", pg.join(" | "));
   await kg.close();
 }

@@ -29,6 +29,12 @@ function konveks(P) {
 }
 const d1 = (x) => texDes(x, 1), d2 = (x) => texDes(x, 2);
 
+/** Fasit for høyden og arealet: «h = 6,55, T = 29,5», eller to tall i den rekkefølgen. */
+export const hoydeFasit = (h, T) => ({ type: "deler", hjelp: "Skriv for eksempel: h = 6,55 cm, T = 29,5 cm².",
+  deler: [{ navn: "Høyden", ord: ["høyde", "h =", "h=", "h ≈", "h≈"], fasit: { type: "tall", verdier: [h], margin: 0.05 } },
+    { navn: "Arealet", ord: ["areal", "t =", "t=", "t ≈", "t≈"], fasit: { type: "tall", verdier: [T], margin: 0.5 } }],
+  tekst: `h = ${Math.round(h * 100) / 100}, T = ${Math.round(T * 10) / 10}` });
+
 export function lagOppgave(variant, r) {
   const o = { variant };
   if (variant === "hoyde") {
@@ -191,6 +197,7 @@ export default {
   sprint: false,
   fasit({ data: o }) {
     // Mellomsvar rundes av underveis, så svaret godtas innenfor ±0,5
+    if (o.variant === "hoyde") return hoydeFasit(o.h, o.svar);
     return { type: "tall", verdier: [o.svar], margin: 0.5, tekst: String(Math.round(o.svar * 10) / 10) };
   },
   /** Typiske feil, til flervalg og «finn feilen»: { svar, hva, steg, nokkel }. */
@@ -201,8 +208,11 @@ export default {
     if (o.variant === "hoyde") {
       const svar = (h, T) => `$h \\approx ${d2(h)}$ cm og arealet er $${d1(T)}$ cm²`;
       const h1 = o.b * cos(o.A);
-      legg((o.c * h1) / 2, svar(h1, (o.c * h1) / 2), "Brukte cosinus. Høyden står overfor vinkel $A$, så det er sinus.", [tex(`h = ${o.b} \\cdot \\cos ${o.A}^\\circ`)]);
-      legg(o.c * o.h, svar(o.h, o.c * o.h), "Glemte å dele på 2. Arealet av en trekant er $\\dfrac{g \\cdot h}{2}$.", [tex(`T = ${o.c} \\cdot ${d2(o.h)}`)]);
+      const med = (h, T) => { const n = ut.length; return () => { if (ut.length > n) ut[ut.length - 1].som = hoydeFasit(h, T); }; };
+      let s = med(h1, (o.c * h1) / 2);
+      legg((o.c * h1) / 2, svar(h1, (o.c * h1) / 2), "Brukte cosinus. Høyden står overfor vinkel $A$, så det er sinus.", [tex(`h = ${o.b} \\cdot \\cos ${o.A}^\\circ`)]); s();
+      s = med(o.h, o.c * o.h);
+      legg(o.c * o.h, svar(o.h, o.c * o.h), "Glemte å dele på 2. Arealet av en trekant er $\\dfrac{g \\cdot h}{2}$.", [tex(`T = ${o.c} \\cdot ${d2(o.h)}`)]); s();
       const h3 = o.c * sin(o.A);
       legg((o.c * h3) / 2, svar(h3, (o.c * h3) / 2), "Brukte feil side. Høyden fra $C$ finnes i trekanten med hypotenusen $AC$.", [tex(`h = ${o.c} \\cdot \\sin ${o.A}^\\circ`)]);
     } else if (o.variant === "firkant") {

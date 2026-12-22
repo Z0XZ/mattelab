@@ -119,6 +119,12 @@ if (rot) {
     if (!k || !confirm(`Fjerne «${k.dataset.navn}» fra kampen?`)) return;
     tegnSpillere(await rpc("ml_kk_fjern", { p_kode: kamp.kode, p_hemmelig: kamp.hemmelig, p_navn: k.dataset.navn }).catch((x) => { alert(x.message); return { spillere: [] }; }));
   });
+  $("kk-fjern-knapp").addEventListener("click", async () => {
+    const navn = $("kk-fjern-navn").value;
+    if (!navn || !confirm(`Fjerne «${navn}» fra kampen og fra topplisten?`)) return;
+    try { avslutt(await rpc("ml_kk_fjern", { p_kode: kamp.kode, p_hemmelig: kamp.hemmelig, p_navn: navn })); }
+    catch (x) { alert(x.message); }
+  });
   $("kk-avbryt").addEventListener("click", () => { stopp(); kamp = null; glem(); vis("kk-oppsett"); });
   $("kk-start").addEventListener("click", () => visSporsmal(0));
 
@@ -217,6 +223,8 @@ if (rot) {
     $("kk-resultat").innerHTML = s.slice(3).map((x) => `<li><span>${esc(x.navn)}</span><span>${x.poeng} poeng · ${x.riktige} riktige</span></li>`).join("");
     $("kk-resultat").start = 4;
     $("kk-til-liste").hidden = !kamp.liste;
+    $("kk-fjern-liste").hidden = !kamp.liste || !s.length;
+    $("kk-fjern-navn").innerHTML = s.map((x) => `<option value="${esc(x.navn)}">${esc(x.navn)}</option>`).join("");
     if (kamp.liste) $("kk-til-liste").innerHTML = `Elevene kan nå legge resultatet sitt på <a href="toppliste.html?liste=${encodeURIComponent(kamp.liste)}">den felles topplisten for ${esc(listeTittel(kamp.liste, temaer))}</a>.`;
   }
   $("kk-ny").addEventListener("click", () => { kamp = null; glem(); vis("kk-oppsett"); });

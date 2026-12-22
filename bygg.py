@@ -435,7 +435,7 @@ def les_oppgavetyper() -> list[dict]:
     """Id, tittel, fag og tema til oppgavetypene i statisk/js/oppgavetyper/, lest rett fra kildekoden."""
     ut = []
     for sti in sorted((STATISK / "js" / "oppgavetyper").glob("*.js")):
-        if sti.name == "hjelp.js":
+        if sti.name.startswith("hjelp"):  # hjelp.js, hjelp-fortegn.js: hjelpefunksjoner, ikke oppgavetyper
             continue
         tekst = sti.read_text(encoding="utf-8")
         # Flere typer i én fil (oppgavetyper/grunnlag.js): lagType({ id, tittel, tema }) med faget fra lagType

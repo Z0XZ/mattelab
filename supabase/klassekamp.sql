@@ -10,6 +10,8 @@
 -- Personvern: Ingen IP-adresser eller nettleserinformasjon lagres. Kamper, kallenavn og svar slettes etter ett døgn.
 -- Den felles topplisten har bare kallenavn, valgfri skole og poeng, og bare når eleven selv vil stå der.
 -- Uheldige navn skjuler du i Table Editor: ml_kk_toppliste → kryss av i «skjult».
+-- Eleven kan fjerne seg selv fra topplisten fra den samme nettleseren (ml_kk_mine og ml_kk_fjern_meg), og læreren kan
+-- fjerne et navn fra sin egen kamp samme dag (ml_kk_fjern fjerner også raden på topplisten).
 
 create table if not exists ml_kk_kamper (
   id uuid primary key default gen_random_uuid(),
@@ -237,7 +239,10 @@ declare k ml_kk_kamper; s uuid;
 begin
   k := ml_kk_laerer(p_kode, p_hemmelig);
   delete from ml_kk_spillere where kamp_id = k.id and lower(navn) = lower(btrim(coalesce(p_navn, ''))) returning spiller into s;
-  if s is not null then delete from ml_kk_svar where kamp_id = k.id and spiller = s; end if;
+  if s is not null then
+    delete from ml_kk_svar where kamp_id = k.id and spiller = s;
+    delete from ml_kk_toppliste where kamp_id = k.id and spiller = s;
+  end if;
   return ml_kk_resultat(p_kode, p_hemmelig);
 end $$;
 
@@ -284,6 +289,26 @@ language sql stable security definer set search_path = public as $$
     order by poeng desc, lagret limit 20) r
 $$;
 
+-- Elevens egne rader på topplisten, ut fra spiller-id-ene i elevens nettleser (høyst 50 id-er)
+-- p_spillere er en JSON-liste med id-er som tekst
+create or replace function ml_kk_mine(p_spillere jsonb) returns json
+language sql stable security definer set search_path = public as $$
+  select coalesce(json_agg(json_build_object('id', id, 'liste', liste, 'navn', navn, 'poeng', poeng, 'dato', lagret::date) order by lagret desc), '[]'::json)
+  from ml_kk_toppliste where spiller::text in (
+    select x from jsonb_array_elements_text(case when jsonb_typeof(p_spillere) = 'array' then p_spillere else '[]'::jsonb end) with ordinality as e(x, n) where n <= 50)
+$$;
+
+-- Eleven fjerner en av sine egne rader fra topplisten. Raden slettes helt.
+create or replace function ml_kk_fjern_meg(p_spiller uuid, p_id uuid) returns json
+language plpgsql volatile security definer set search_path = public as $$
+declare n int;
+begin
+  delete from ml_kk_toppliste where id = p_id and spiller = p_spiller;
+  get diagnostics n = row_count;
+  if n = 0 then raise exception 'Fant ikke resultatet. Det kan bare fjernes fra den samme nettleseren som la det til.'; end if;
+  return json_build_object('fjernet', n);
+end $$;
+
 -- Hvilke topplister som har noen på seg
 create or replace function ml_kk_lister() returns json
 language sql stable security definer set search_path = public as $$
@@ -295,7 +320,7 @@ revoke all on ml_kk_kamper, ml_kk_spillere, ml_kk_svar, ml_kk_toppliste from ano
 revoke all on function ml_kk_tilstand(ml_kk_kamper), ml_kk_plass(uuid, int), ml_kk_finn(text), ml_kk_laerer(text, uuid) from public, anon, authenticated;
 revoke all on function ml_kk_ny(text, int, int, text), ml_kk_bli_med(text, uuid, text), ml_kk_status(text, uuid), ml_kk_vis(text, uuid, int, text, jsonb),
   ml_kk_svar(text, uuid, int, int), ml_kk_fasit(text, uuid, int), ml_kk_slutt(text, uuid), ml_kk_fjern(text, uuid, text), ml_kk_resultat(text, uuid),
-  ml_kk_til_toppliste(text, uuid, text), ml_kk_toppliste(text, int), ml_kk_lister() from public;
+  ml_kk_til_toppliste(text, uuid, text), ml_kk_toppliste(text, int), ml_kk_lister(), ml_kk_mine(jsonb), ml_kk_fjern_meg(uuid, uuid) from public;
 grant execute on function ml_kk_ny(text, int, int, text), ml_kk_bli_med(text, uuid, text), ml_kk_status(text, uuid), ml_kk_vis(text, uuid, int, text, jsonb),
   ml_kk_svar(text, uuid, int, int), ml_kk_fasit(text, uuid, int), ml_kk_slutt(text, uuid), ml_kk_fjern(text, uuid, text), ml_kk_resultat(text, uuid),
-  ml_kk_til_toppliste(text, uuid, text), ml_kk_toppliste(text, int), ml_kk_lister() to anon, authenticated;
+  ml_kk_til_toppliste(text, uuid, text), ml_kk_toppliste(text, int), ml_kk_lister(), ml_kk_mine(jsonb), ml_kk_fjern_meg(uuid, uuid) to anon, authenticated;

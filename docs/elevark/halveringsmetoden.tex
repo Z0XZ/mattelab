@@ -1,0 +1,86 @@
+%% Elevark fra mattelab.no – laget automatisk av bygg.py. Rediger gjerne til eget bruk.
+%% Kompiler med lualatex.
+\documentclass[11pt,a4paper]{article}
+\usepackage[norsk]{babel}
+\usepackage[a4paper,margin=2.2cm,top=2cm,bottom=2.4cm]{geometry}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{TeX Gyre Pagella}
+\setsansfont{TeX Gyre Heros}[Scale=MatchLowercase]
+\setmathfont{TeX Gyre Pagella Math}
+\usepackage{xcolor}
+\definecolor{blekk}{HTML}{16213A}
+\definecolor{dempet}{HTML}{566077}
+\definecolor{rute}{HTML}{CFC9B8}
+\definecolor{m1}{HTML}{2F4AB0}
+\definecolor{m2}{HTML}{99266D}
+\usepackage[most]{tcolorbox}
+\usepackage{qrcode}
+\usepackage{needspace}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\pdfvariable suppressoptionalinfo \numexpr 1+2+4+8+16+32+64+128+256+512\relax
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.4em}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\sffamily\footnotesize\color{dempet}mattelab.no · Halveringsmetoden · elevark uten fasit}
+\fancyfoot[R]{\sffamily\footnotesize\color{dempet}Side \thepage}
+
+\newcommand{\fase}[2]{\tcbox[on line, colframe=#2, colback=white, coltext=#2, boxrule=0.6pt, arc=2pt,
+  boxsep=0pt, left=3pt, right=3pt, top=1.5pt, bottom=1.5pt, fontupper=\sffamily\bfseries\footnotesize]{#1}}
+\newcommand{\steg}[4]{%
+  \par\noindent{\color{rute}\rule{\linewidth}{0.4pt}}\par\nopagebreak
+  \noindent\begin{minipage}[t]{2.1cm}\vspace{0pt}\fase{#1}{#2}\end{minipage}%
+  \begin{minipage}[t]{\dimexpr\linewidth-2.1cm\relax}\vspace{0pt}#3\end{minipage}\par
+  \vspace{#4}}
+\newcommand{\del}[4]{%
+  \par\noindent{\color{rute}\rule{\linewidth}{0.4pt}}\par\nopagebreak
+  \noindent\begin{minipage}[t]{1.1cm}\vspace{0pt}\fase{#1}{#2}\end{minipage}%
+  \begin{minipage}[t]{\dimexpr\linewidth-1.1cm\relax}\vspace{0pt}#3\end{minipage}\par
+  \vspace{#4}}
+\newcommand{\oppgave}[2]{\par\Needspace{12\baselineskip}\vspace{0.6em}%
+  {\fontsize{14}{17}\selectfont\bfseries{\color{m1}#1}\enspace #2}\par\vspace{0.2em}}
+
+\begin{document}
+\begin{minipage}[t]{0.72\linewidth}\vspace{0pt}
+{\sffamily\small\color{dempet}Elevark · 1T · mattelab.no}\par\vspace{0.3em}
+{\fontsize{24}{28}\selectfont\bfseries Halveringsmetoden}\par\vspace{1em}
+{\sffamily\small Navn: \rule{4.6cm}{0.4pt}\quad Klasse: \rule{1.5cm}{0.4pt}\quad Dato: \rule{1.9cm}{0.4pt}}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.22\linewidth}\vspace{0pt}\raggedleft
+\qrcode[height=2.3cm]{https://mattelab.no/utforskere/halveringsmetoden.html}\par\vspace{0.2em}
+{\sffamily\scriptsize\color{dempet}Utforskeren}
+\end{minipage}
+
+\vspace{1em}
+{\sffamily\small\color{dempet}Utforskeren ligger på \url{https://mattelab.no/utforskere/halveringsmetoden.html}}\par
+Hver oppgave har tre steg. \textbf{Gjett} først, uten å bruke utforskeren. \textbf{Test} så i utforskeren. \textbf{Forklar} til slutt med egne ord hvorfor det blir slik.
+
+\oppgave{1}{Kvadratroten av 2}
+\steg{Gjett}{m1}{$x^2 - 2 = 0$ har løsningen $\sqrt{2}$. Gjør de tre første stegene for hånd med $a = 1$ og $b = 2$. Hvilket intervall får du?}{2.2cm}
+\steg{Test}{m2}{Velg $x^2 - 2$ med $a = 1$ og $b = 2$, og øk $n$ ett steg om gangen.}{2.6cm}
+\steg{Forklar}{blekk}{Hvorfor ble $b = 1{,}5$ etter første steg?}{3.4cm}
+
+\oppgave{2}{Hvor mange steg?}
+\steg{Gjett}{m1}{Startintervallet har lengde $1$. Hvor mange steg trengs for at lengden blir mindre enn $0{,}001$?}{2.2cm}
+\steg{Test}{m2}{Velg $n = 7$, og øk til meldingen sier at intervallet er nøyaktig nok.}{2.6cm}
+\steg{Forklar}{blekk}{Omtrent hvor mange steg trengs for hver ny riktig desimal?}{3.4cm}
+
+\oppgave{3}{Samme fortegn}
+\steg{Gjett}{m1}{Kan du bruke halveringsmetoden på $x^2 - 2$ med $a = -1$ og $b = 1$?}{2.2cm}
+\steg{Test}{m2}{Velg $a = -1$ og $b = 1$.}{2.6cm}
+\steg{Forklar}{blekk}{Har $x^2 - 2$ noe nullpunkt mellom $-1$ og $1$? Velg et intervall som virker.}{3.4cm}
+
+\oppgave{4}{En tredjegradslikning}
+\steg{Gjett}{m1}{$x^3 - 2x - 5 = 0$ har en løsning mellom $2$ og $3$. Er den nærmest $2$ eller $3$?}{2.2cm}
+\steg{Test}{m2}{Velg $x^3 - 2x - 5$ med $a = 2$, $b = 3$ og $n = 10$.}{2.6cm}
+\steg{Forklar}{blekk}{Hvor langt fra løsningen kan midtpunktet være?}{3.4cm}
+
+\oppgave{5}{En eksponentiallikning}
+\steg{Gjett}{m1}{$2^x = 3$ har en løsning mellom $1$ og $2$. Gjett med én desimal.}{2.2cm}
+\steg{Test}{m2}{Velg $2^x - 3$ med $a = 1$, $b = 2$ og $n = 10$.}{2.6cm}
+\steg{Forklar}{blekk}{Endre koden så den skriver ut midtpunktet i stedet for begge endepunktene.}{3.4cm}
+
+\end{document}

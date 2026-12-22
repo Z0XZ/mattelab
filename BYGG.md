@@ -67,6 +67,8 @@ Menyen har tre valg: Tema, Til læreren (`kilde/sider/laerer.html`) og Opplegg. 
 - Bygget leser typene i `grunnlag.js` fra `lagType({ id, tittel, tema })`.
 - Rettingen godtar enheter etter tallet (`25 %`, `480 kr`, `10 cm`), og `forkortet: true` i fasiten krever en forkortet brøk.
 
+Hjelpefiler i `statisk/js/oppgavetyper/` som ikke er oppgavetyper, skal ha navn som starter med «hjelp» (`hjelp.js`, `hjelp-fortegn.js`). `bygg.py` hopper over dem når den leser oppgavetypene.
+
 ## Kartlegging i 1T og R1
 
 Læreren velger «Kartlegging» i steg 3 i oppgavegeneratoren. Elevene får `kartlegging.html?h=…` (`statisk/js/kartlegging.js`), og læreren åpner `kartlegging-oversikt.html?h=…` (`statisk/js/kartlegging-oversikt.js`) med lenken «Klasseoversikt».
@@ -78,6 +80,8 @@ Læreren velger «Kartlegging» i steg 3 i oppgavegeneratoren. Elevene får `kar
 - Klasseoversikten viser elevene og emnene, typiske feil som går igjen og grupper per emne med lenker til arbeidsark og øving på riktig nivå.
 - Nivåene bruker bare varianter som rettes automatisk. Varianter uten fasit (for eksempel nullpunktene til en andregradsfunksjon) er ikke med. Typer med `apen: true` kan ikke kartlegges. Trigonometri og derivasjon kommer senere.
 
+- «Klar for R1» er en ferdig oppstilling: `oppgavegenerator.html?oppsett=klar-for-r1` (FERDIGE i `statisk/js/oppgavegenerator.js`) gir en lang kartlegging med 20 typer fra 1T og nivåer for 1T. Lenken står under «Til læreren».
+
 ## Klassekamp (Supabase)
 
 Klassekamp er en quiz i klassen: læreren styrer fra `klassekamp.html` (`statisk/js/klassekamp.js`), elevene svarer på `kamp.html` (`statisk/js/kamp.js`), og den felles topplisten står på `toppliste.html`. Det er det eneste på mattelab.no som bruker en server.
@@ -86,6 +90,7 @@ Klassekamp er en quiz i klassen: læreren styrer fra `klassekamp.html` (`statisk
 - Spørsmålene lages i lærerens nettleser (`statisk/js/klassekamp/sporsmal.js`): flervalg med typiske feil, uten figurer. Serveren får ett spørsmål om gangen uten fasit. Fasiten sendes når læreren viser svaret, og serveren gir poengene: 500 for riktig og opptil 500 for fart.
 - Standardkamper (10 spørsmål, 20 sekunder, fra et tema) kan ha felles toppliste, med navn som `1t-algebra`. Kamper fra generatoren (`?h=…`) har det ikke.
 - Kamper, kallenavn og svar slettes etter ett døgn. Topplisten slettes ikke. Kryss av i `skjult` i Table Editor for å fjerne en rad.
+- Eleven kan fjerne sine egne rader fra topplisten under «Dine resultater» på `toppliste.html` (`ml_kk_mine` og `ml_kk_fjern_meg`, med spiller-id-ene i nettleseren). Læreren kan fjerne et navn samme dag fra resultatet på tavla (`ml_kk_fjern` sletter også raden på topplisten). Etter en endring i `supabase/klassekamp.sql` må fila kjøres på nytt i SQL Editor.
 
 Slik settes det opp:
 
@@ -228,7 +233,7 @@ Siden `oppgavesett.html?h=…` (kilde i `kilde/sider/`, skript `statisk/js/oppga
 
 ## Sprint på skjermen
 
-Svartypene i `fasit(oppgave)` er `tall`, `uttrykk`, `par` (for eksempel `s = 2, t = -1`) `vektor` (`[3, -2]`, eller et punkt `(3, -2)` med `punkt: true`) `ulikhet` (`intervaller`, en liste med `{lo, hi, loMed, hiMed}`), `deler` (et svar med flere navngitte deler, som «toppunkt (1, 3), bunnpunkt (3, -1)» eller «vokser for …, avtar for …»; delene finnes med ordene i `ord`, eller i rekkefølge) og `linje` (en parameterframstilling: alle framstillinger av den samme linja godtas, som `x = 1 + 2t, y = 3 - t` eller `[x, y] = [1, 3] + t[2, -1]`). Et typisk feilsvar kan ha `som`, en egen fasit for feilsvaret; da kjennes feilen igjen når den fasiten godtar elevens svar. En ulikhet kan skrives som `x < 1 eller x > 5`, `-2 <= x <= 3`, med ≤ og ≥, eller som intervaller med ∪. Typiske feil for ulikheter har nøkkelen `intervallNokkel(...)` (`ul:…`). Et `uttrykk` kan kreve en form: `forenklet`, `utvidet`, `faktorisert` eller `enBrok` (én brøk), og `formMelding` gir en egen melding når uttrykket er likt, men står på feil form. Oppgaver med figur viser figuren også i sprinten. Sprinten er for drill i tempo: sett `sprint` bare på varianter som øver én ferdighet i ett eller to korte steg, med kort tekst og uten en praktisk situasjon. Testene stopper sprintvarianter med for lang tekst.
+Svartypene i `fasit(oppgave)` er `tall`, `uttrykk`, `par` (for eksempel `s = 2, t = -1`) `vektor` (`[3, -2]`, eller et punkt `(3, -2)` med `punkt: true`) `ulikhet` (`intervaller`, en liste med `{lo, hi, loMed, hiMed}`), `deler` (et svar med flere navngitte deler, som «toppunkt (1, 3), bunnpunkt (3, -1)» eller «vokser for …, avtar for …»; delene finnes med ordene i `ord`, eller i rekkefølge) og `linje` (en parameterframstilling: alle framstillinger av den samme linja godtas, som `x = 1 + 2t, y = 3 - t` eller `[x, y] = [1, 3] + t[2, -1]`). `valg` er ett ord blant noen få (for eksempel «uttrykk», «likning», «identitet» eller «funksjon»), med `ord` som kjennes igjen for hvert valg. Et typisk feilsvar kan ha `som`, en egen fasit for feilsvaret; da kjennes feilen igjen når den fasiten godtar elevens svar. Et `uttrykk` kan også ha formen `kvotientRest` (polynom pluss rest delt på divisoren) eller `lineaer` (faktorisert helt, bare lineære faktorer). Tall kan ha en enhet etter seg (cm, m, km/h, grader). I `deler` kan to enkle tall også skrives i rekkefølge («6,55 og 29,5»). En ulikhet kan skrives som `x < 1 eller x > 5`, `-2 <= x <= 3`, med ≤ og ≥, eller som intervaller med ∪. Typiske feil for ulikheter har nøkkelen `intervallNokkel(...)` (`ul:…`). Et `uttrykk` kan kreve en form: `forenklet`, `utvidet`, `faktorisert` eller `enBrok` (én brøk), og `formMelding` gir en egen melding når uttrykket er likt, men står på feil form. Oppgaver med figur viser figuren også i sprinten. Sprinten er for drill i tempo: sett `sprint` bare på varianter som øver én ferdighet i ett eller to korte steg, med kort tekst og uten en praktisk situasjon. Testene stopper sprintvarianter med for lang tekst.
 
 Siden `sprint.html` (kilde i `kilde/sider/`) lar elevene gjøre så mange oppgaver de rekker på 1–5 minutter.
 

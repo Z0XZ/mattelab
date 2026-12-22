@@ -8,6 +8,7 @@ const VARIANTER = [
   { verdi: "areal", tekst: "Arealsetningen" },
   { verdi: "sinusSide", tekst: "Sinussetningen: finn en side" },
   { verdi: "sinusVinkel", tekst: "Sinussetningen: finn en vinkel" },
+  { verdi: "toLosninger", tekst: "Sinussetningen: to mulige vinkler" },
   { verdi: "cosinusSide", tekst: "Cosinussetningen: finn en side" },
   { verdi: "cosinusVinkel", tekst: "Cosinussetningen: finn en vinkel" },
 ];
@@ -41,6 +42,14 @@ export function lagOppgave(variant, r) {
     o.t = fraSAS(a, b, 180 - A - B);
     o.A = A; o.B = B;
     o.fasit = b;
+  } else if (variant === "toLosninger") {
+    // b > a og b sin A < a: både B og 180° − B gir en trekant
+    let A, a, b, y;
+    do { A = r.heltall(25, 60); a = r.heltall(4, 12); b = r.heltall(5, 15); y = (b * Math.sin(A * RAD)) / a; } while (b <= a || y >= 0.95);
+    const B = Math.asin(y) / RAD;
+    o.t = fraSAS(a, b, 180 - A - B);
+    o.A = A;
+    o.fasit = B; o.fasit2 = 180 - B;
   } else {
     // a > b gir én løsning (B < A)
     const A = r.heltall(30, 80);
@@ -78,6 +87,13 @@ export function tekster(o) {
       svar: tex(`b \\approx ${d(o.fasit)}`),
       losning: [tex(`\\dfrac{b}{\\sin B} = \\dfrac{a}{\\sin A}`), tex(`b = \\dfrac{${t.a} \\cdot \\sin ${grad(o.B)}}{\\sin ${grad(o.A)}} \\approx ${d(o.fasit)}`)],
     };
+    case "toLosninger": return {
+      tekst: `${intro} $a = ${t.a}$, $b = ${t.b}$ og $A = ${grad(o.A)}$. Finn de mulige verdiene for vinkel $B$.`,
+      svar: tex(`B \\approx ${grad(d(o.fasit))} \\text{ eller } B \\approx ${grad(d(o.fasit2))}`),
+      losning: [tex(`\\sin B = \\dfrac{b \\sin A}{a} = \\dfrac{${t.b} \\cdot \\sin ${grad(o.A)}}{${t.a}} \\approx ${texDes((t.b * Math.sin(o.A * RAD)) / t.a, 3)}`),
+        `Kalkulatoren gir $B \\approx ${grad(d(o.fasit))}$. Men $\\sin(180^\\circ - B) = \\sin B$, så $B \\approx 180^\\circ - ${grad(d(o.fasit))} = ${grad(d(o.fasit2))}$ er også en løsning.`,
+        `Begge gir en trekant, fordi $A + B < 180^\\circ$ i begge tilfellene. Siden $b > a$, kan $B$ være både spiss og stump.`],
+    };
     default: return {
       tekst: `${intro} $a = ${t.a}$, $b = ${t.b}$ og $A = ${grad(o.A)}$. Finn vinkel $B$.`,
       svar: tex(`B \\approx ${grad(d(o.fasit))}`),
@@ -96,7 +112,7 @@ const des = (x) => (Number.isInteger(x) ? String(x) : x.toFixed(1).replace(".", 
 export function figur(o) {
   const t = o.t, sider = {}, vinkler = {};
   const sett = { a: () => (sider.BC = des(t.a)), b: () => (sider.AC = des(t.b)), c: () => (sider.AB = des(Math.round(t.c))) };
-  const gitt = { areal: ["a", "b", "C"], cosinusSide: ["a", "b", "C"], cosinusVinkel: ["a", "b", "c"], sinusSide: ["a", "A", "B"], sinusVinkel: ["a", "b", "A"] }[o.variant];
+  const gitt = { areal: ["a", "b", "C"], cosinusSide: ["a", "b", "C"], cosinusVinkel: ["a", "b", "c"], sinusSide: ["a", "A", "B"], sinusVinkel: ["a", "b", "A"], toLosninger: ["a", "b", "A"] }[o.variant];
   for (const g of gitt) {
     if (sett[g]) sett[g]();
     else vinkler[g] = `${g === "A" && o.A ? o.A : g === "B" && o.B ? o.B : t[g]}°`;
@@ -104,7 +120,7 @@ export function figur(o) {
   if (o.variant === "cosinusSide") sider.AB = "?";
   if (o.variant === "sinusSide") sider.AC = "?";
   if (o.variant === "cosinusVinkel") vinkler.C = "?";
-  if (o.variant === "sinusVinkel") vinkler.B = "?";
+  if (o.variant === "sinusVinkel" || o.variant === "toLosninger") vinkler.B = "?";
   const tekst = [...Object.entries(sider).map(([n, v]) => `${n} = ${v}`), ...Object.entries(vinkler).map(([n, v]) => `vinkel ${n} = ${v}`)].join(", ");
   return {
     type: "trekant", punkter: [[t.b, 0], [t.a * Math.cos(t.C * RAD), t.a * Math.sin(t.C * RAD)], [0, 0]], navn: ["A", "B", "C"], sider, vinkler,
@@ -129,7 +145,9 @@ export default {
     return { ...tekster(o), ...(innst.figur === false ? {} : { figur: figur(o) }), plass: 3, data: o };
   },
   sprint: true,
-  fasit: ({ data: o }) => ({ type: "tall", verdier: [o.fasit], desimaler: 1, tekst: texDes(o.fasit, 1) }),
+  fasit: ({ data: o }) => (o.variant === "toLosninger"
+    ? { type: "tall", verdier: [o.fasit, o.fasit2], flere: true, desimaler: 1, tekst: `${texDes(o.fasit, 1)} og ${texDes(o.fasit2, 1)}` }
+    : { type: "tall", verdier: [o.fasit], desimaler: 1, tekst: texDes(o.fasit, 1) }),
   /** Typiske feil, til flervalg og «finn feilen»: { svar, hva, steg, nokkel }. */
   feil({ data: o }) {
     const ut = [], t = o.t, d = (x) => texDes(x, 1);
@@ -154,6 +172,11 @@ export default {
       legg("b", (t.a * sin(o.A)) / sin(o.B), "Byttet vinklene. Siden $b$ står overfor vinkel $B$.", [`b = \\dfrac{${t.a} \\cdot \\sin ${grad(o.A)}}{\\sin ${grad(o.B)}}`]);
       legg("b", (t.a * sin(C)) / sin(o.A), `Brukte vinkel $C = ${grad(C)}$. Siden $b$ står overfor vinkel $B$.`, [`b = \\dfrac{${t.a} \\cdot \\sin ${grad(C)}}{\\sin ${grad(o.A)}}`]);
       legg("b", (t.a * Math.sin(o.B)) / Math.sin(o.A), "Kalkulatoren stod i radianer. Den må stå i grader.", [`b = \\dfrac{${t.a} \\cdot \\sin ${grad(o.B)}}{\\sin ${grad(o.A)}}`]);
+    } else if (o.variant === "toLosninger") {
+      ut.push({ svar: tex(`B \\approx ${grad(d(o.fasit))}`), hva: "Glemte den stumpe løsningen. $\\sin(180^\\circ - B) = \\sin B$, og siden $b > a$, gir begge vinklene en trekant.", steg: [tex(`\\sin B = \\dfrac{${t.b} \\cdot \\sin ${grad(o.A)}}{${t.a}}`), tex(`B \\approx ${grad(d(o.fasit))}`)], nokkel: nokkelTall([o.fasit]) });
+      const y = (t.a * sin(o.A)) / t.b;
+      if (y <= 1) { const B = Math.asin(y) / RAD; ut.push({ svar: tex(`B \\approx ${grad(d(B))} \\text{ eller } B \\approx ${grad(d(180 - B))}`), hva: "Byttet sidene. $\\dfrac{\\sin B}{b} = \\dfrac{\\sin A}{a}$.", steg: [tex(`\\sin B = \\dfrac{${t.a} \\cdot \\sin ${grad(o.A)}}{${t.b}}`)], nokkel: nokkelTall([B, 180 - B]) }); }
+      ut.push({ svar: tex(`B \\approx ${grad(d(180 - o.A))}`), hva: "Trakk vinkel $A$ fra $180^\\circ$. Bruk sinussetningen for å finne $B$.", steg: [tex(`B = 180^\\circ - ${grad(o.A)}`)], nokkel: nokkelTall([180 - o.A]) });
     } else if (o.variant === "sinusVinkel") {
       const y = (t.a * sin(o.A)) / t.b;
       legg("B", 180 - o.fasit, `Valgte den stumpe vinkelen. Siden $b < a$, er $B < A = ${grad(o.A)}$, så $B$ er spiss.`, [`\\sin B = ${d(Math.sin(o.fasit * RAD))}`], true);
@@ -172,7 +195,8 @@ export default {
     if (Math.abs(c - t.c) > 1e-6) feil.push("siden c stemmer ikke");
     if (Math.abs(mA - t.A) > 1e-6 || Math.abs(mB - t.B) > 1e-6) feil.push("vinklene stemmer ikke");
     const areal = Math.abs(A[0] * B[1] - A[1] * B[0]) / 2;
-    const ekte = { areal, cosinusSide: c, cosinusVinkel: t.C, sinusSide: t.b, sinusVinkel: mB }[o.variant];
+    const ekte = { areal, cosinusSide: c, cosinusVinkel: t.C, sinusSide: t.b, sinusVinkel: mB, toLosninger: mB }[o.variant];
+    if (o.variant === "toLosninger" && !(o.A + o.fasit2 < 180 && t.b > t.a)) feil.push("den stumpe vinkelen gir ingen trekant");
     if (Math.abs(ekte - o.fasit) > 1e-6) feil.push("svaret stemmer ikke med trekanten");
     if (o.variant === "sinusSide" && (Math.abs(mA - o.A) > 1e-6 || Math.abs(mB - o.B) > 1e-6)) feil.push("de gitte vinklene stemmer ikke");
     if (o.variant === "cosinusVinkel" && Math.abs(t.c - Math.round(t.c)) > 1e-9) feil.push("siden c er ikke et helt tall");

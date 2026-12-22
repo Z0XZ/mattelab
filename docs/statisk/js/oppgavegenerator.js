@@ -26,6 +26,16 @@ import { maalForType, ressurserForType } from "./oppgavegenerator/katalog.js";
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const LAGRING = "oppgavegenerator";
+// Ferdige oppstillinger (?oppsett=klar-for-r1): et sett med valgt visning og valg, til lenker fra «Til læreren»
+const FERDIGE = {
+  "klar-for-r1": {
+    tittel: "Klar for R1", ingress: "Kartlegging av 1T ved starten av R1.", visning: "kartlegging", fag: "1T",
+    valg: { kartlegging: { lengde: "lang", fag: "1T" } },
+    typer: ["kvadratsetningene", "faktorisering", "potensregler", "rasjonale-uttrykk", "polynomdivisjon", "fullfor-kvadratet",
+      "lineaere-likninger", "andregradslikninger", "likningssett", "andregradsulikheter", "stigningstall", "andregradsfunksjoner",
+      "rasjonale-funksjoner", "grafer", "vekstgraf", "vekstfart", "tangentlikning", "derivasjonsregler", "ekstremalpunkter", "derivertgraf"],
+  },
+};
 const TYPENAVN = { ovelse: "Øving", utforsker: "Utforsker", opplegg: "Undervisningsopplegg", kortsett: "Kortsett", tavle: "Tavleoppgaver" };
 const BOKSTAVER = "abcdefghijklmnopqrstuvwxyz";
 
@@ -49,6 +59,13 @@ if (rot) {
         if (VISNINGER[o.visning].gruppe !== "ark") { location.replace(new URL("aktivitet.html", location.href).pathname + location.search); return o; }
         return o;
       }
+    }
+    // ?oppsett=klar-for-r1: en ferdig oppstilling
+    const ferdig = FERDIGE[p.get("oppsett")];
+    if (ferdig) {
+      const ny = { ...tomtOppsett(), tittel: ferdig.tittel, ingress: ferdig.ingress, visning: ferdig.visning, valg: ferdig.valg };
+      for (const id of ferdig.typer.slice(0, MAKS_BLOKKER)) { const t = finnType(id); if (t) ny.blokker.push(nyBlokk(t, ferdig.fag)); }
+      return rensOppsett(ny, VISNINGER);
     }
     // ?tema=algebra (fra temasidene): et nytt sett med alle oppgavetypene i temaet for faget
     const tema = (katalog.temaer || []).find((t) => t.id === p.get("tema"));

@@ -1775,3 +1775,6 @@ p.kl-maal { margin: 1rem 0 0; }
 .kp-gruppe ul { margin: .4rem 0 0; padding-left: 1.1rem; display: grid; gap: .5rem; font-size: .9375rem; }
 #ko-resultat > h2 { margin: 1.75rem 0 .6rem; }
 #ko-resultat .kl-feil h2 { margin: 1.75rem 0 .4rem; }
+
+/* Kode i utforskerne (halveringsmetoden) */
+.kode { font-family: var(--mono); font-size: .8125rem; line-height: 1.45; color: var(--blekk); background: var(--papir); border: 1px solid var(--rute); border-radius: 4px; padding: .5rem .7rem; margin: .3rem 0 0; overflow-x: auto; white-space: pre; }
