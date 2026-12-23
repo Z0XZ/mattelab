@@ -6,7 +6,7 @@
 
 import { finnType, lagUlike, nyBlokk, passerFag, standardInnst, tomtOppsett, TYPER } from "../oppgavegenerator/hefte.js";
 import { feilsvar } from "../oppgavegenerator/diagnose.js";
-import { kortSvar, svarNokler, synligLengde } from "../oppgavegenerator/spill.js";
+import { kortSvar, synligLengde } from "../oppgavegenerator/spill.js";
 import { lagTilfeldigFra } from "../tilfeldig.js";
 import { minstetid, TIDER } from "./tider.js";
 
@@ -102,7 +102,7 @@ export const listeNavn = (tema, fag = "") => `${(fag || "alle").toLowerCase()}-$
  * alt og hva har samme rekkefølge. hva er tom for det riktige svaret.
  */
 export function lagKamp(oppsett, antall) {
-  const { oppgaver, ubrukte } = lagUlike(oppsett, 0, antall, { passer: passerKamp, nokkel: svarNokler });
+  const { oppgaver, ubrukte } = lagUlike(oppsett, 0, antall, { passer: passerKamp });   // aldri samme spørsmål to ganger, men gjerne samme svar
   const r = lagTilfeldigFra(oppsett.blokker.reduce((a, b) => a + b.fro, 0) + 977);
   const sporsmal = oppgaver.map(({ o, typeDef }) => {
     const feil = feilsvar(o, typeDef).slice(0, 3).map((f) => ({ svar: kortSvar({ svar: f.svar }), hva: f.hva || "", riktig: false }));

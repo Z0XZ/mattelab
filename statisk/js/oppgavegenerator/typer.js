@@ -83,19 +83,25 @@ import trigfigurer from "../oppgavetyper/trigfigurer.js";
 import giEtEksempel from "../oppgavetyper/gi-et-eksempel.js";
 import passerIkkeInn from "../oppgavetyper/passer-ikke-inn.js";
 import alltidNoenAldri from "../oppgavetyper/alltid-noen-ganger-aldri.js";
+import derivertIHodet from "../oppgavetyper/derivert-i-hodet.js";
+import vekstIHodet from "../oppgavetyper/vekst-i-hodet.js";
+import funksjonerIHodet from "../oppgavetyper/funksjoner-i-hodet.js";
+import trigIHodet from "../oppgavetyper/trig-i-hodet.js";
+import grenserIHodet from "../oppgavetyper/grenser-i-hodet.js";
+import vektorerIHodet from "../oppgavetyper/vektorer-i-hodet.js";
 import { GRUNNLAG } from "../oppgavetyper/grunnlag.js";
 
 /** Alle oppgavetypene, omtrent i den rekkefølgen temaene kommer i 1T. I generatoren grupperes de etter første tema. */
 export const TYPER = [
   kvadratsetningene, faktorisering, potensregler, rasjonaleUttrykk, polynomdivisjon, fullforKvadratet, uttrykkLikning, lesKoden,
   lineaereLikninger, andregradslikninger, likningssett, andregradsulikheter, polynomlikninger, rasjonaleLikninger, likningergraf,
-  stigningstall, andregradsfunksjoner, rasjonale, grafer, funksjonsgraf, formler, giEtEksempel, passerIkkeInn, alltidNoenAldri,
-  grenseverdier, grensergraf,
-  vekstfart, vekstfartgraf, tangentlikning, derivasjonsregler, ekstremalpunkter, derivertgraf, deriverbarhet, drofting, optimering, omvendte,
+  stigningstall, andregradsfunksjoner, rasjonale, grafer, funksjonsgraf, formler, giEtEksempel, passerIkkeInn, alltidNoenAldri, funksjonerIHodet,
+  grenseverdier, grensergraf, grenserIHodet,
+  vekstfart, vekstfartgraf, tangentlikning, derivasjonsregler, ekstremalpunkter, derivertgraf, deriverbarhet, drofting, optimering, omvendte, derivertIHodet,
   logaritmer,
-  vekstgraf,
-  trigonometri, trekantsetninger, trigfigurer,
-  vektorer, vektorfigurer, parameterframstilling,
+  vekstgraf, vekstIHodet,
+  trigonometri, trekantsetninger, trigfigurer, trigIHodet,
+  vektorer, vektorfigurer, parameterframstilling, vektorerIHodet,
   // «Klar for 1T»: grunnlaget fra mellomtrinnet og ungdomsskolen (fag GR), i fire steg per del
   ...GRUNNLAG,
 ];

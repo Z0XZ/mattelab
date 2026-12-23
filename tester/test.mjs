@@ -1802,7 +1802,7 @@ console.log("\n16. Oppgavegeneratoren: oppgavetyper, fasit, lenker og utskrift")
     }
     return ut;
   });
-  sjekk(Object.keys(kontrakt).length === 52, "oppgavegenerator: 52 oppgavetyper (44 og 8 i Klar for 1T)", Object.keys(kontrakt).join(", "));
+  sjekk(Object.keys(kontrakt).length === 58, "oppgavegenerator: 58 oppgavetyper (50 og 8 i Klar for 1T)", Object.keys(kontrakt).join(", "));
   for (const [id, f] of Object.entries(kontrakt)) {
     sjekk(f.length === 0, `oppgavegenerator: ${id}, 1500 oppgaver med tilfeldige innstillinger: tekst, formler og fasit stemmer`, f.join(" | "));
   }
@@ -2685,7 +2685,7 @@ console.log("\n17. Sprint: retting, elevsvar, økt og historikk");
     }
     return ut;
   });
-  sjekk(Object.keys(retting).length === 26, "sprint: 26 oppgavetyper er med i sprinten", Object.keys(retting).join(", "));
+  sjekk(Object.keys(retting).length === 31, "sprint: 31 oppgavetyper er med i sprinten", Object.keys(retting).join(", "));
   for (const [id, f] of Object.entries(retting)) sjekk(f.length === 0, `sprint: ${id}, 400 oppgaver: fasiten godtas, galt svar og feil form avvises, og teksten er kort nok til drill`, f.join(" | "));
   // Typiske elevsvar
   const elevsvar = await side.evaluate(() => {
@@ -2890,12 +2890,25 @@ console.log("\n19. Klassekamp: database, lærer, to elever og felles toppliste")
     });
     sjekk(!r.mangler.length && !r.feilTid.length, "klassekamp: alle varianter som gir spørsmål, har en minstetid", [...r.mangler, ...r.feilTid].join(" | "));
     sjekk(!r.forLang.length && r.n > 100, `klassekamp: ingen tema gir spørsmål som trenger mer tid enn valgt (${r.n} oppsett)`, r.forLang.slice(0, 5).join(" | "));
+    const std = await s.evaluate(async () => {
+      const k = await import("./statisk/js/klassekamp/sporsmal.js"), ut = [];
+      const { TYPER } = await import("./statisk/js/oppgavegenerator/hefte.js");
+      for (const fag of ["1T", "R1"]) for (const tema of new Set(TYPER.flatMap((t) => t.tema))) {
+        if (!k.alleITema(tema, fag).length) continue;
+        if (k.antallITema(tema, fag, 20, 10) < 10) ut.push(`${fag} ${tema}: for få`);
+        const { sporsmal } = k.lagKamp(k.temaOppsett(tema, fag, "", 20), 20);
+        if (new Set(sporsmal.map((x) => x.tekst)).size !== sporsmal.length) ut.push(`${fag} ${tema}: samme spørsmål to ganger`);
+      }
+      return ut;
+    });
+    sjekk(!std.length, "klassekamp: alle temaene i 1T og R1 har nok korte spørsmål til en standardkamp, uten gjentakelser", std.join(", "));
     sjekk(!r.tomme.length, "klassekamp: alle temaene gir spørsmål på den anbefalte tiden", r.tomme.join(", "));
     const u1 = await s.textContent("#kk-utvalg");
     sjekk(u1.includes("På 20 sekunder kommer:") && u1.includes("Kvadratsetningene") && /Trenger mer tid:.*Polynomdivisjon \(60 sekunder\)/.test(u1), "klassekamp: siden viser hva som kommer på 20 sekunder, og hva som trenger mer tid", u1);
-    await s.selectOption("#fagvalg", "1T");
-    await s.click('#kk-temaer [data-tema="vekst"]');
+    await s.selectOption("#fagvalg", "GR");
+    await s.click('#kk-temaer [data-tema="geometri"]');
     sjekk(await s.isDisabled("#kk-standard") && !(await s.isChecked("#kk-standard")) && (await s.inputValue("#kk-tid")) === "30" && await s.isEnabled("#kk-tid"), "klassekamp: et tema med for få korte spørsmål har ikke standardkamp, og får mer tid", await s.inputValue("#kk-tid"));
+    await s.selectOption("#fagvalg", "1T");
     await s.click('#kk-temaer [data-tema="derivasjon"]');
     sjekk(await s.isChecked("#kk-standard") && (await s.inputValue("#kk-tid")) === "20", "klassekamp: standardkampen kommer tilbake når temaet har nok korte spørsmål");
     await s.locator("#kk-standard").uncheck({ force: true });

@@ -474,6 +474,9 @@ export function linjeAv(tekst) {
  */
 export function valgAv(fasit, tekst) {
   const t = String(tekst).toLowerCase().replace(/ikke\s+(?:(?:bare|noen?|noe|en|et|er|det|dette)\s+)*[a-zæøå]+/g, " ");
+  // «Verken toppunkt eller bunnpunkt» er ett svar, selv om det nevner de andre valgene
+  const verken = fasit.valg.find((v) => (v.ord || []).includes("verken"));
+  if (verken && /(^|[^a-zæøå])h?verken /.test(t)) return verken.verdi;
   const finn = (s) => fasit.valg.filter((v) => (v.ord || [v.verdi]).some((o) => new RegExp(`(^|[^a-zæøå])${o.toLowerCase()}`).test(s)));
   for (const del of [...t.split(/[,.;:]|\s(?:fordi|siden|men|da|når|som)\s/), t]) {
     const treff = finn(del);

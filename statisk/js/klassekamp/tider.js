@@ -47,6 +47,13 @@ export const MINSTETID = {
   "trigonometri": { eksakt: 10 },
   "vektorer": { mellom: 20, skalar: 20, lengde: 30, ortogonal: 30, parallell: 30 },
   "parameterframstilling": { aksen: 30, bevegelse: 30, fraPunkter: 60, skjaering: 120 },
+  // Korte spørsmål «i hodet», laget for 10 og 20 sekunder
+  "derivert-i-hodet": { ledd: 10, tolk: 10, verdi: 20, stigning: 20 },
+  "vekst-i-hodet": { faktor: 10, prosent: 10, start: 10, gjentatt: 20 },
+  "funksjoner-i-hodet": { stigningstall: 10, ekstremal: 10, funksjonsverdi: 20, nullpunkt: 20, symmetri: 20, toppunktsform: 20, omvendt: 10, definisjonsmengde: 20 },
+  "trig-i-hodet": { definisjon: 10, hvilken: 20, forhold: 20, setning: 20 },
+  "grenser-i-hodet": { innsetting: 10, uendelig: 20, ensidig: 20 },
+  "vektorer-i-hodet": { sum: 10, skalering: 10, lengde: 10, forhold: 20 },
   // Klar for 1T
   "gr-tall": { 1: 10, 2: 10, 3: 20, 4: 20 },
   "gr-brok": { 1: 20, 2: 20, 3: 30, 4: 30 },
