@@ -277,6 +277,9 @@ if (rot) {
   // ---------------------------------------------------------------- start
   async function start() {
     $("kk-ikke-klar").hidden = klar;
+    // Sjekk serveren med en gang, så læreren ser det her og ikke først når klassen er klar
+    const nede = (x) => { if (x.kontakt) { $("kk-nede-tekst").textContent = x.message; $("kk-nede").hidden = false; } };
+    if (klar) rpc("ml_kk_lister", {}).catch(nede);
     // Et sett fra oppgavegeneratoren
     if (p.get("h")) {
       const raa = await fraKortLenke(p.get("h"));
@@ -302,7 +305,9 @@ if (rot) {
         else avslutt(r);
         return;
       } catch (e) {
-        kamp = null; glem();
+        kamp = null;
+        // Svarer ikke serveren, beholdes kampen, så den kan fortsette når siden lastes på nytt
+        if (e.kontakt) nede(e); else glem();
       }
     }
     vis("kk-oppsett");

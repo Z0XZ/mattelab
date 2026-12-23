@@ -1295,6 +1295,9 @@ body[data-side="polynomdivisjon"] .sim:fullscreen .steg-forklaring { font-size: 
 .fg-tabell thead th, .ko-tabell thead th { font-size: .8125rem; color: var(--dempet); }
 .fg-opp { color: var(--m1); font-weight: 600; }
 .fg-bom-liste { padding-left: 1.25rem; }
+.fg-kart-liste { list-style: none; margin: .6rem 0 0; padding: 0; display: grid; gap: .6rem; max-width: 40rem; }
+.fg-kart-liste li { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; justify-content: space-between; padding: .7rem .9rem; background: var(--flate); border: 1px solid var(--rute-sterk); border-radius: 6px; }
+.fg-kart-liste p { margin: 0; flex: 1 1 14rem; }
 .ko textarea { font-family: var(--mono); font-size: .875rem; width: 100%; padding: .4rem .5rem; color: var(--blekk); background: var(--flate); border: 1.5px solid var(--rute-sterk); border-radius: 4px; }
 .ko-tabell caption { caption-side: bottom; text-align: left; font-size: .8125rem; color: var(--dempet); padding-top: .4rem; }
 .ko-tabell td { text-align: center; }
@@ -1433,7 +1436,7 @@ body[data-side="polynomdivisjon"] .sim:fullscreen .steg-forklaring { font-size: 
 .temaoversikt { display: grid; gap: 2rem; margin-top: 1.5rem; }
 .tema-omrade h2 { margin: 0 0 .75rem; }
 .tema-kortene { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: .75rem; }
-.tema-kort { display: grid; gap: .35rem; height: 100%; padding: .85rem 1rem 1rem; color: var(--blekk); text-decoration: none; background: var(--flate); border: 1px solid var(--rute-sterk); border-radius: 6px; }
+.tema-kort { display: grid; align-content: start; gap: .35rem; height: 100%; padding: .85rem 1rem 1rem; color: var(--blekk); text-decoration: none; background: var(--flate); border: 1px solid var(--rute-sterk); border-radius: 6px; }
 .tema-kort:hover { border-color: var(--blekk); }
 .tema-kort:focus-visible { outline: 2px solid var(--m1); outline-offset: 2px; }
 .tema-kort-navn { font-family: var(--serif); font-size: 1.3rem; font-weight: 600; line-height: 1.2; }
@@ -1458,9 +1461,9 @@ body[data-side="polynomdivisjon"] .sim:fullscreen .steg-forklaring { font-size: 
 /* Oppgavegeneratoren med samme oppbygging som aktivitetssiden: temaknapper, arket ved siden av innstillingene, fast knapperad */
 #gen-temaer { margin-bottom: 1rem; }
 @media (max-width: 999px) { .gen-oppsett .gen-arkkortene { grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr)); } }
-.forside-valg { grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
-.forside-valg .tema-kort-innhold { font-size: .9375rem; }
-.forside-valg { margin-top: 1rem; }
+.forside-valg, .forside-elev { grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+.forside-valg .tema-kort-innhold, .forside-elev .tema-kort-innhold { font-size: .9375rem; }
+.forside-valg, .forside-elev { margin-top: 1rem; }
 .lag-flere { margin: .25rem 0 1.25rem; padding: .55rem .85rem; font-size: .9375rem; background: var(--flate); border: 1px solid var(--rute-sterk); border-left: 4px solid var(--m1); border-radius: 6px; max-width: 48rem; }
 .lag-flere a { font-weight: 600; }
 

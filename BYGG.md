@@ -103,15 +103,17 @@ Klassekamp er en quiz i klassen: læreren styrer fra `klassekamp.html` (`statisk
 - Serveren er et eget Supabase-prosjekt for mattelab (ikke det samme som fysikklab). Databasen er `supabase/klassekamp.sql`: tabellene `ml_kk_*` og funksjonene som nettsiden kaller. Nettsiden kan ikke lese tabellene direkte.
 - Spørsmålene lages i lærerens nettleser (`statisk/js/klassekamp/sporsmal.js`): flervalg med typiske feil, uten figurer. Serveren får ett spørsmål om gangen uten fasit. Fasiten sendes når læreren viser svaret, og serveren gir poengene: 500 for riktig og opptil 500 for fart.
 - Standardkamper (10 spørsmål, 20 sekunder, fra et tema) kan ha felles toppliste, med navn som `1t-algebra`. Kamper fra generatoren (`?h=…`) har det ikke.
-- Kamper, kallenavn og svar slettes etter ett døgn. Topplisten slettes ikke. Kryss av i `skjult` i Table Editor for å fjerne en rad.
+- Kamper, kallenavn og svar slettes etter ett døgn: når noen starter en ny kamp, og hver time av jobben i `supabase/klassekamp-slett.sql` (pg_cron). Topplisten slettes ikke. Kryss av i `skjult` i Table Editor for å fjerne en rad.
 - Eleven kan fjerne sine egne rader fra topplisten under «Dine resultater» på `toppliste.html` (`ml_kk_mine` og `ml_kk_fjern_meg`, med spiller-id-ene i nettleseren). Læreren kan fjerne et navn samme dag fra resultatet på tavla (`ml_kk_fjern` sletter også raden på topplisten). Etter en endring i `supabase/klassekamp.sql` må fila kjøres på nytt i SQL Editor.
 
 Slik settes det opp:
 
 1. Lag et nytt prosjekt på supabase.com.
-2. Lim inn hele `supabase/klassekamp.sql` i SQL Editor og trykk Run. Fila kan kjøres på nytt etter endringer.
+2. Lim inn hele `supabase/klassekamp.sql` i SQL Editor og trykk Run. Fila kan kjøres på nytt etter endringer. Gjør så det samme med `supabase/klassekamp-slett.sql`.
 3. Fyll inn Project URL og publishable key (eller anon key) øverst i `statisk/js/klassekamp/api.js`. Bruk aldri service_role-nøkkelen.
 4. Bygg (`python3 bygg.py`).
+
+Et gratisprosjekt i Supabase kan bli satt på pause etter en tid uten bruk. Da sier `klassekamp.html` at Klassekamp ikke svarer. Logg inn på supabase.com, åpne prosjektet og start det igjen.
 
 Testene kjører den samme SQL-fila i PGlite (PostgreSQL i Node) og sender sidenes kall dit, så de trenger ikke nett eller Supabase.
 

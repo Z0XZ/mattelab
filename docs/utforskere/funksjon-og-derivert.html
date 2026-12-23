@@ -6,6 +6,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Funksjonen og den deriverte – mattelab.no</title>
 <meta name="description" content="Se f og f′ over hverandre, med fortegnslinje, ekstremalpunkter og vendepunkt for tredjegradsfunksjoner.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="mattelab.no">
+<meta property="og:locale" content="nb_NO">
+<meta property="og:title" content="Funksjonen og den deriverte – mattelab.no">
+<meta property="og:description" content="Se f og f′ over hverandre, med fortegnslinje, ekstremalpunkter og vendepunkt for tredjegradsfunksjoner.">
+<meta property="og:image" content="https://mattelab.no/statisk/bilde/deling.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="mattelab.no: interaktiv matematikk til 1T og R1">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../statisk/ikon.svg" type="image/svg+xml">
 <script>
   /* Settes før siden tegnes, så det ikke blinker ved mørk modus. */
@@ -18,6 +28,10 @@
 </script>
 <link rel="stylesheet" href="../statisk/lib/katex/katex.min.css">
 <link rel="stylesheet" href="../statisk/css/stil.css">
+<link rel="modulepreload" href="../statisk/js/utforsker.js">
+<link rel="modulepreload" href="../statisk/js/utforskere/andregrad-matte.js">
+<link rel="modulepreload" href="../statisk/js/matte.js">
+<link rel="modulepreload" href="../statisk/lib/katex/katex.min.js">
 </head>
 <body data-side="funksjon-og-derivert">
   <a class="hopp" href="#innhold">Hopp til innholdet</a>
@@ -68,7 +82,7 @@
       <div class="sim-styring">
         <p class="panel-tittel">Velg <span class="nobr"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi></mrow><annotation encoding="application/x-tex">a</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span></span></span></span>,</span> <span class="nobr"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span>,</span> <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi></mrow><annotation encoding="application/x-tex">c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span></span></span></span> og <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi></mrow><annotation encoding="application/x-tex">d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span></p>
         <div id="glidere" class="glidere"></div>
-        <div id="glider-x0" class="glidere panel-gruppe"></div>
+        <div id="glidere-x0" class="glidere panel-gruppe"></div>
       </div>
       <div class="sim-blokk">
         <p class="panel-tittel">Funksjonen og de deriverte</p>

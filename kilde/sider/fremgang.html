@@ -1,13 +1,17 @@
 ---
 tittel: Min fremgang
-beskrivelse: Sprintene, oppgavesettene og det du bør øve på, samlet. Alt er lagret bare i denne nettleseren.
+beskrivelse: Kartleggingene, sprintene, oppgavesettene og det du bør øve på, samlet. Alt er lagret bare i denne nettleseren.
 meny: tema
 skript: fremgang.js
 ---
 <h1>Min fremgang</h1>
-<p class="ingress">Her ser du sprintene og oppgavesettene dine, og hva du bør øve mer på. Alt er lagret bare i denne nettleseren. Læreren ser det ikke, og ingenting sendes noe sted.</p>
+<p class="ingress">Her ser du kartleggingene, sprintene og oppgavesettene dine, og hva du bør øve mer på. Alt er lagret bare i denne nettleseren. Læreren ser det ikke, og ingenting sendes noe sted.</p>
 
 <div class="fg kun-js" id="fg">
+  <section class="fg-del" aria-labelledby="fg-kart-tittel">
+    <h2 id="fg-kart-tittel">Kartleggingene dine</h2>
+    <div id="fg-kart"></div>
+  </section>
   <section class="fg-del" aria-labelledby="fg-bom-tittel">
     <h2 id="fg-bom-tittel">Øv på det du bommet på</h2>
     <div id="fg-bom"></div>
@@ -20,7 +24,11 @@ skript: fremgang.js
     <h2 id="fg-sett-tittel">Oppgavesettene dine</h2>
     <div id="fg-sett"></div>
   </section>
-  <p class="knapperad"><button type="button" class="knapp lys liten" id="fg-slett-alt">Slett all fremgang</button></p>
+  <section class="fg-del" aria-labelledby="fg-slett-tittel">
+    <h2 id="fg-slett-tittel">Slett det som er lagret</h2>
+    <p class="knapperad"><button type="button" class="knapp lys liten" id="fg-slett-alt">Slett sprintene og oppgavesettene</button></p>
+    <p class="knapperad" id="fg-slett-kart-rad" hidden><button type="button" class="knapp lys liten" id="fg-slett-kart">Slett kartleggingene</button></p>
+  </section>
   <p class="merknad">Bruker du en annen nettleser eller en annen maskin, ser du ikke fremgangen herfra. Sletter du nettleserdataene, blir fremgangen borte. <a href="{{rot}}om.html#personvern">Mer om personvern</a>.</p>
 </div>
 

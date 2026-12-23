@@ -410,7 +410,7 @@ def fagkort(fagliste: list[dict], temaer: list[dict], ressurser: list[dict], rot
         tema = "".join(f"<li>{esc(t['navn'])}</li>" for t in temaer if f["id"] in t["fag"])
         her = [r for r in ressurser if f["id"] in r["fag"] and not r.get("planlagt")]
         deler = [antall_tekst(n, typ) for typ, _, _ in TEMA_BLOKKER if (n := sum(1 for r in her if r["type"] == typ))]
-        status = " · ".join(deler)
+        status = " · ".join(deler) or ("Kartlegging, forklaringer og øving på riktig nivå" if f["id"] == "GR" else "")
         # Fagkortet leder til temaene, med faget valgt
         til = f'{rot}klar-for-1t.html' if f["id"] == "GR" else f'{rot}tema/index.html?fag={esc(f["id"])}'
         ut.append(f'<a class="fag-kort {fagklasse(f["id"])}" href="{til}">'
@@ -662,9 +662,12 @@ def bygg_alt() -> dict[str, bytes]:
     # Formler i alle sider tegnes i én omgang
     tegnet = tegn_formler([f for s in sider for f in finn_formler(s["innhold"])])
 
+    # To sider med samme tittel får typen i <title>, så fanene og søketreffene kan skilles
+    titler = [s["tittel"] for s in sider]
     filer: dict[str, bytes] = {}
     for s in sider:
-        rot = "../" * s["ut"].count("/")
+        # 404-siden vises for alle adresser som ikke finnes, også i undermapper. Den må derfor ha lenker fra roten.
+        rot = "/" if s["ut"] == "404.html" else "../" * s["ut"].count("/")
         ark = elevark(s)
         if ark:
             filer[f"elevark/{s['id']}.pdf"], filer[f"elevark/{s['id']}.tex"] = ark
@@ -721,14 +724,18 @@ def bygg_alt() -> dict[str, bytes]:
             f'        <li><a href="{rot}{url}"{" aria-current=\"page\"" if mid == aktiv else ""}>{esc(tekst)}</a></li>'
             for mid, tekst, url in MENY)
         skript = "\n".join(f'<script type="module" src="{rot}statisk/js/{esc(x)}"></script>' for x in s["skript"])
+        fulltittel = s["tittel"]
+        if titler.count(fulltittel) > 1 and s["type"] in TYPE_NAVN:
+            fulltittel += f' ({TYPE_NAVN[s["type"]].lower()})'
         side = mal
         for k, v in {
-            "{{tittel_full}}": esc(s["tittel"]) + ("" if s["id"] == "index" and s["ut"] == "index.html" else " – mattelab.no"),
+            "{{tittel_full}}": esc(fulltittel) + ("" if s["id"] == "index" and s["ut"] == "index.html" else " – mattelab.no"),
             "{{beskrivelse}}": esc(s["beskrivelse"]),
             "{{side_id}}": esc(s["id"]),
             "{{meny}}": meny,
             "{{fagvalg}}": "\n".join(f'          <option value="{esc(f["id"])}">{esc(f["navn"])}</option>' for f in tema_data["fag"]),
             "{{skript}}": skript,
+            "{{moduler}}": "\n".join(f'<link rel="modulepreload" href="{rot}{m}">' for m in moduler(s["skript"])),
             "{{innhold}}": innhold.strip(),
             "{{kilde}}": s["kilde"],
             "{{rot}}": rot,
@@ -747,6 +754,28 @@ def bygg_alt() -> dict[str, bytes]:
     filer[".nojekyll"] = b""
     sjekk_lenker(filer)
     return filer
+
+
+MODUL = re.compile(r'^\s*(?:import\s+(?:[\w$*{}\s,]+?\s+from\s+)?|export\s+(?:\*(?:\s+as\s+\w+)?|\{[^}]*\})\s+from\s+)"(\.[^"]+)"', re.M)
+
+
+def moduler(skript: list[str]) -> list[str]:
+    """Alle modulene skriptene importerer, også i flere ledd (stier fra roten). Siden ber om dem samtidig med
+    <link rel="modulepreload">, ellers finner nettleseren dem ett ledd om gangen."""
+    ko = [(STATISK / "js" / s).resolve() for s in ["felles.js", *skript]]
+    sett, ut = set(ko), []
+    while ko:
+        fil = ko.pop(0)
+        for m in MODUL.findall(fil.read_text(encoding="utf-8")):
+            til = (fil.parent / m).resolve()
+            if til in sett:
+                continue
+            if not til.is_file():
+                raise Byggefeil(f"{fil.relative_to(ROT)}: finner ikke modulen {m}")
+            sett.add(til)
+            ko.append(til)
+            ut.append("statisk/" + til.relative_to(STATISK.resolve()).as_posix())
+    return ut
 
 
 LENKE = re.compile(r'(?:href|src)="([^"]+)"')

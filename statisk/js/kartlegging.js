@@ -15,6 +15,8 @@ import { emnerFra, minutter } from "./lop/emner.js";
 import { lagOrdbok, anbefalt } from "./lop/motor.js";
 import { lagKode, fraKode, sluttsjekk } from "./lop/kode1t.js";
 import { startLop } from "./lop/side.js";
+import { antallSteg } from "./lop/motor.js";
+import { lagre } from "./felles.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -32,6 +34,8 @@ async function start() {
   if (oppsett.tittel && oppsett.tittel !== "Oppgaver") { $("gr-tittel").textContent = `Kartlegging: ${oppsett.tittel}`; document.title = `Kartlegging: ${oppsett.tittel} – mattelab.no`; }
   $("gr-tid").textContent = `Kartleggingen har ${emner.length} ${emner.length === 1 ? "emne" : "emner"} og tar omtrent ${minutter(emner.length)} minutter.`
     + (emner.length > 8 ? " Du kan ta en pause og fortsette senere i den samme nettleseren. Det du har gjort, er lagret." : "");
+  // Så eleven finner tilbake fra «Min fremgang» (fremgang.js)
+  lagre(`kartlegging-meta-${sett}`, JSON.stringify({ tittel: oppsett.tittel && oppsett.tittel !== "Oppgaver" ? oppsett.tittel : "", h, maks: emner.map(antallSteg), sist: Date.now() }));
   const slutt = sluttsjekk(emner);
   let ordbok = null;
 

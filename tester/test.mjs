@@ -401,6 +401,39 @@ console.log("\n5b. Tema, «Til læreren» og menyen");
   // Forsiden: fire valg og fagkort som leder til temaene
   await side.goto(BASE + "index.html", { waitUntil: "networkidle" });
   sjekk(JSON.stringify(await side.$$eval(".forside-valg a", (l) => l.map((a) => a.getAttribute("href").replace(/^(\.\.\/)*/, "")))) === '["tema/index.html","laerer.html","sprint.html","opplegg/index.html"]', "forsiden: «Hva vil du gjøre i dag?» har fire valg");
+  sjekk(JSON.stringify(await side.$$eval("#elever a", (l) => l.map((a) => a.getAttribute("href")))) === '["kamp.html","sprint.html","fremgang.html","klar-for-1t.html"]', "forsiden: «For elever» har Klassekamp, sprint, Min fremgang og Klar for 1T");
+  sjekk((await side.textContent(".fag-kort.gr .status")).trim() !== "", "forsiden: Klar for 1T-kortet har en beskrivelse");
+  // 404-siden vises også for adresser i undermapper, så alle lenkene må gå fra roten
+  const f404 = fs.readFileSync(path.join(ROT, "docs", "404.html"), "utf8");
+  sjekk([...f404.matchAll(/(?:href|src)="([^"]+)"/g)].every((m) => /^(\/|https?:|#)/.test(m[1])), "404-siden: alle lenker går fra roten");
+  // Deling, titler, forhåndslasting og id-er på alle sidene
+  const titler = new Map(), mangler = [], dobbel = [];
+  for (const s of SIDER) {
+    const h = fs.readFileSync(path.join(ROT, "docs", s), "utf8"), tittel = h.match(/<title>(.*?)<\/title>/)[1];
+    titler.set(tittel, [...(titler.get(tittel) || []), s]);
+    if (!h.includes('property="og:title"') || !h.includes("https://mattelab.no/statisk/bilde/deling.png")) mangler.push(s);
+    const ider = [...h.replace(/<script[\s\S]*?<\/script>/g, "").matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+    if (new Set(ider).size !== ider.length) dobbel.push(s);
+  }
+  const like = [...titler.values()].filter((l) => l.length > 1);
+  sjekk(like.length === 0, "titler: alle sidene har ulik tittel", JSON.stringify(like));
+  sjekk(mangler.length === 0 && fs.existsSync(path.join(ROT, "docs", "statisk", "bilde", "deling.png")), "deling: alle sidene har tittel og bilde", mangler.join(", "));
+  sjekk(dobbel.length === 0, "id-er: ingen id står to ganger på samme side", dobbel.join(", "));
+  for (const s of ["utforskere/vektorer.html", "utforskere/funksjon-og-derivert.html"]) {
+    await side.goto(BASE + s, { waitUntil: "networkidle" });
+    const d = await side.evaluate(() => { const l = [...document.querySelectorAll("[id]")].map((e) => e.id); return { d: l.filter((x, i) => l.indexOf(x) !== i), e: [...document.querySelectorAll("label[for]")].filter((x) => !document.getElementById(x.htmlFor)?.matches("input,select,textarea,output")).map((x) => x.htmlFor) }; });
+    sjekk(d.d.length === 0 && d.e.length === 0, `${s}: unike id-er, og alle etiketter hører til et felt`, JSON.stringify(d));
+  }
+  {
+    // Forhåndslastingen er riktig når alle modulene siden henter (uten QR-biblioteket, som hentes ved behov), står i <head>
+    const hentet = new Set(), lytt = (q) => { if (q.url().endsWith(".js") && !q.url().includes("/lib/qrcode/")) hentet.add(new URL(q.url()).pathname); };
+    side.on("request", lytt);
+    await side.goto(BASE + "oppgavegenerator.html", { waitUntil: "networkidle" });
+    side.off("request", lytt);
+    const pre = await side.$$eval('link[rel="modulepreload"], script[type="module"][src]', (l) => l.map((e) => new URL(e.href || e.src).pathname));
+    sjekk(hentet.size > 50 && [...hentet].every((x) => pre.includes(x)) && pre.every((x) => hentet.has(x)), "forhåndslasting: lista stemmer med modulene siden bruker", [...hentet].filter((x) => !pre.includes(x)).join(", "));
+  }
+  await side.goto(BASE + "index.html", { waitUntil: "networkidle" });
   sjekk((await side.getAttribute(".fag-kort.r1", "href")).endsWith("tema/index.html?fag=R1"), "forsiden: fagkortet leder til temaene i faget");
   // Ferdige ressurser med en «lag selv»-variant lenker til verktøyet
   for (const [navn, til] of [["fire-representasjoner", "aktivitet.html?aktivitet=representasjoner"], ["finn-feilen-potenser", "oppgavegenerator.html?type=potensregler&visning=finnfeilen"], ["alltid-noen-ganger-aldri", "oppgavegenerator.html?type=alltid-noen-ganger-aldri"]]) {
@@ -2560,7 +2593,32 @@ console.log("\n16. Oppgavegeneratoren: oppgavetyper, fasit, lenker og utskrift")
     f.once("dialog", (d) => d.accept());
     await f.click("#fg-slett-alt");
     await f.waitForTimeout(150);
-    sjekk((await f.textContent("#fg-sett")).includes("Ingen oppgavesett") && (await f.textContent("#fg-bom")).includes("Ingenting her"), "fremgang: «Slett all fremgang» sletter alt i nettleseren");
+    sjekk((await f.textContent("#fg-sett")).includes("Ingen oppgavesett") && (await f.textContent("#fg-bom")).includes("Ingenting her"), "fremgang: «Slett sprintene og oppgavesettene» sletter dem");
+    // Kartleggingene: egen liste og egen sletteknapp. Kodene læreren har limt inn, skal aldri slettes herfra.
+    sjekk((await f.textContent("#fg-kart")).includes("Ingen kartlegging") && await f.isHidden("#fg-slett-kart"), "fremgang: uten kartlegging står det en forklaring, og ingen sletteknapp");
+    await f.evaluate(() => {
+      const s = (k, v) => localStorage.setItem("mattelab." + k, typeof v === "string" ? v : JSON.stringify(v)), tom = { v: 2, feil: [], feilTekst: {}, test: null, ov: {}, dato: 1 };
+      s("grunnlag-fremdrift", { ...tom, kartlagt: [4, 2, 0, 0, 0, 0, 0, 0], naa: [4, 3, 5, 0, 0, 0, 0, 0] });
+      s("kartlegging-meta-abc", { tittel: "Skolestart <b>", h: "XyZ", maks: [3, 3], sist: 5 });
+      s("kartlegging-abc-pagaar", { ferdig: false, antall: 2 });
+      s("kartlegging-meta-def", { tittel: "Bare åpnet", h: "Q", maks: [3], sist: 6 });
+      s("kartlegging-koder-abc", "MLT1:lærerens"); s("klar-for-1t-koder", "MLG2:lærerens"); s("sprint-historikk:2:x", []); s("elevnavn", "Kari");
+    });
+    await f.reload({ waitUntil: "networkidle" });
+    const kart = await f.$$eval("#fg-kart li", (l) => l.map((x) => x.textContent + "|" + x.querySelector("a").getAttribute("href")));
+    sjekk(kart.length === 2 && kart[0].includes("11 av 32 steg mestret, 2 av 8 deler ferdige") && kart[0].endsWith("|klar-for-1t.html") && kart[1].includes("Skolestart <b>") && kart[1].includes("ikke ferdig") && kart[1].endsWith("|kartlegging.html?h=XyZ"), "fremgang: kartleggingene står med fremgang og lenke tilbake", JSON.stringify(kart));
+    const finnes = () => f.evaluate(() => Object.keys(localStorage).map((k) => k.replace("mattelab.", "")).sort());
+    f.once("dialog", (d) => d.accept());
+    await f.click("#fg-slett-alt");
+    let igjen = await finnes();
+    sjekk(["grunnlag-fremdrift", "kartlegging-abc-pagaar", "elevnavn"].every((k) => igjen.includes(k)) && !igjen.includes("sprint-historikk:2:x"), "fremgang: sletting av sprintene lar kartleggingene og navnet stå", igjen.join(", "));
+    f.once("dialog", (d) => d.dismiss());
+    await f.click("#fg-slett-kart");
+    sjekk((await finnes()).includes("grunnlag-fremdrift"), "fremgang: kartleggingene blir stående når eleven angrer");
+    f.once("dialog", (d) => d.accept());
+    await f.click("#fg-slett-kart");
+    igjen = await finnes();
+    sjekk(!igjen.some((k) => /^grunnlag-|^kartlegging-(?!koder-)|^elevnavn/.test(k)) && igjen.includes("kartlegging-koder-abc") && igjen.includes("klar-for-1t-koder"), "fremgang: «Slett kartleggingene» sletter løpet, men ikke lærerens koder", igjen.join(", "));
     await f.setViewportSize({ width: 360, height: 800 });
     await k.setViewportSize({ width: 360, height: 800 });
     sjekk(await f.evaluate(() => document.documentElement.scrollWidth <= innerWidth) && await k.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "fremgang og klasseoversikt: ingen sideveis rulling på 360 px");
@@ -2822,6 +2880,25 @@ console.log("\n19. Klassekamp: database, lærer, to elever og felles toppliste")
   await db.exec(sqlFil);
   await db.exec(sqlFil);
   sjekk(true, "klassekamp.sql: kan kjøres to ganger");
+  // Slettingen hver time. pg_cron finnes ikke i PGlite, så planleggeren er en enkel tabell her.
+  const slettFil = fs.readFileSync(path.join(ROT, "supabase", "klassekamp-slett.sql"), "utf8");
+  await db.exec(`create schema cron; create table cron.job (jobname text primary key, schedule text, command text, active boolean default true);
+    create function cron.schedule(n text, s text, c text) returns int language sql as $$ insert into cron.job values (n, s, c) on conflict (jobname) do update set schedule = s, command = c; select 1 $$;`);
+  const slettSql = slettFil.replace("create extension if not exists pg_cron;", "");
+  await db.exec(slettSql); await db.exec(slettSql);
+  const gml = "00000000-0000-4000-8000-000000000001", nyK = "00000000-0000-4000-8000-000000000002", el = "00000000-0000-4000-8000-000000000003";
+  await db.exec(`insert into ml_kk_kamper (id, kode, antall, tid, opprettet) values ('${gml}', 'GAMML', 5, 20, now() - interval '25 hours'), ('${nyK}', 'NYYYY', 5, 20, now() - interval '23 hours');
+    insert into ml_kk_spillere (kamp_id, spiller, navn) values ('${gml}', '${el}', 'A'), ('${nyK}', '${el}', 'B'); insert into ml_kk_svar (kamp_id, spm, spiller, valg) values ('${gml}', 0, '${el}', 1);
+    insert into ml_kk_toppliste (liste, navn, poeng, riktige, antall, kamp_id, spiller) values ('test', 'A', 1, 1, 10, '${gml}', '${el}');`);
+  const jobb = (await db.query("select * from cron.job")).rows;
+  await db.exec(jobb[0].command);
+  const antall_ = async (t) => (await db.query(`select count(*)::int as n from ${t}`)).rows[0].n;
+  sjekk(jobb.length === 1 && await antall_("ml_kk_kamper") === 1 && await antall_("ml_kk_spillere") === 1 && await antall_("ml_kk_svar") === 0 && await antall_("ml_kk_toppliste") === 1, "klassekamp-slett.sql: sletter kamper, navn og svar eldre enn et døgn, men ikke nye kamper eller topplisten");
+  await db.exec("set role anon");
+  let ryddFeil = ""; try { await db.query("select ml_kk_rydd()"); } catch (e) { ryddFeil = e.message; }
+  await db.exec("reset role");
+  sjekk(ryddFeil.includes("permission denied"), "klassekamp-slett.sql: nettsiden kan ikke kalle slettingen", ryddFeil);
+  await db.exec("delete from ml_kk_kamper; delete from ml_kk_toppliste;");
   // Ett kall som anon, som i Supabase. Lister og objekter sendes som JSON (jsonb).
   const kall = async (navn, data) => {
     const k = Object.keys(data), v = k.map((x) => (data[x] !== null && typeof data[x] === "object" ? JSON.stringify(data[x]) : data[x]));
@@ -3042,6 +3119,21 @@ console.log("\n19. Klassekamp: database, lærer, to elever og felles toppliste")
   // Uten server (adressen er ikke fylt inn): sidene sier fra
   const { side: u, kontekst: ku } = await nySide();
   await ku.addInitScript(() => { window.mattelabKlassekampTest = { adresse: "", nokkel: "" }; });
+  {
+    // Serveren svarer ikke (for eksempel satt på pause): læreren ser det med en gang, og en kamp i gang blir ikke glemt
+    const nc = await nettleser.newContext();
+    await nc.addInitScript(() => { window.mattelabKlassekampTest = { adresse: "https://nede.supabase.co", nokkel: "test" }; });
+    let status = 540;
+    await nc.route("https://nede.supabase.co/**", (r) => (status ? r.fulfill({ status, contentType: "application/json", body: '{"message":"Project paused"}' }) : r.abort()));
+    const n = await nc.newPage();
+    await n.goto(BASE + "klassekamp.html", { waitUntil: "networkidle" });
+    sjekk(await n.isVisible("#kk-nede") && (await n.textContent("#kk-nede")).includes("satt på pause"), "klassekamp: læreren får beskjed når serveren er satt på pause");
+    status = 0;
+    await n.evaluate(() => localStorage.setItem("mattelab.klassekamp-okt", JSON.stringify({ kode: "ABCDE", hemmelig: "x", sporsmal: [], laget: Date.now() })));
+    await n.reload({ waitUntil: "networkidle" });
+    sjekk(await n.isVisible("#kk-nede") && await n.isVisible("#kk-oppsett") && await n.evaluate(() => localStorage.getItem("mattelab.klassekamp-okt") !== null), "klassekamp: en kamp i gang huskes når serveren ikke svarer");
+    await nc.close();
+  }
   await u.goto(BASE + "klassekamp.html", { waitUntil: "networkidle" });
   sjekk(await u.isVisible("#kk-ikke-klar"), "klassekamp: uten server sier siden at den ikke er satt opp ennå");
   await u.goto(BASE + "kamp.html", { waitUntil: "networkidle" });

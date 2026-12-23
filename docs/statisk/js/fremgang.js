@@ -3,11 +3,14 @@
 // Alt hentes fra elevens egen nettleser (localStorage). Ingenting sendes noe sted, og læreren ser det ikke.
 //   sprint-historikk:<min>:<type:varianter|…>  [{ dato, riktige, forsokt }]  (sprint.js)
 //   oppgavesett-meta-<sett>                     { tittel, sok, sist, riktige, rettes, besvart }  (oppgavesett.js)
+//   grunnlag-fremdrift, grunnlag-pagaar         «Klar for 1T» (klar-for-1t.js)
+//   kartlegging-<sett>-fremdrift, …-pagaar      kartleggingen fra læreren (kartlegging.js), med kartlegging-meta-<sett>
 //   bombank                                     [{ type, varianter, tid }]  (bombank.js)
 
 import { annonser, hent } from "./felles.js";
 import { finnType, tilLenke } from "./oppgavegenerator/hefte.js";
 import { bomPerType, slettBom } from "./bombank.js";
+import { oversikt } from "./lop/motor.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -57,6 +60,25 @@ export function oppgavesett() {
   return nokler("oppgavesett-meta-").map((k) => lesJson(k, null)).filter((m) => m && m.sok).sort((a, b) => b.sist - a.sist);
 }
 
+/** Kartleggingene eleven har begynt på: [{ navn, lenke, stegord, deler, antallDeler, sist, pagaar, tall }]. tall er null før kartleggingen er ferdig. */
+export function kartlegginger() {
+  const les = (navn, lenke, maks, start, ord, sist) => {
+    const f = lesJson(start + "fremdrift", null), p = lesJson(start + "pagaar", null);
+    const har = f && f.naa?.length === maks.length, pagaar = Boolean(p && !p.ferdig && p.antall > 0);
+    if (!har && !pagaar) return null;
+    return { navn, lenke, ...ord, sist, pagaar, tall: har ? oversikt(f, maks.map((antallSteg) => ({ antallSteg }))) : null, antallDeler: maks.length };
+  };
+  const gr = les("Klar for 1T", "klar-for-1t.html", Array(8).fill(4), "grunnlag-", { stegord: "steg", deler: "deler" }, 0);
+  const andre = nokler("kartlegging-meta-").map((k) => {
+    const m = lesJson(k, null), sett = k.slice("kartlegging-meta-".length);
+    if (!m?.h || !Array.isArray(m.maks)) return null;
+    return les(m.tittel ? `Kartlegging: ${m.tittel}` : "Kartlegging", `kartlegging.html?h=${encodeURIComponent(m.h)}`, m.maks, `kartlegging-${sett}-`, { stegord: "nivåer", deler: "emner" }, m.sist || 0);
+  }).filter(Boolean).sort((a, b) => b.sist - a.sist);
+  return [gr, ...andre].filter(Boolean);
+}
+/** Alt eleven har lagret fra kartleggingene. Kodene læreren har limt inn (kartlegging-koder-…) er ikke med. */
+const kartNokler = () => [...nokler("grunnlag-"), ...nokler("kartlegging-").filter((k) => !k.startsWith("kartlegging-koder-"))];
+
 const rot = $("fg");
 if (rot) {
   function vis() {
@@ -67,6 +89,15 @@ if (rot) {
         + `<p class="knapperad"><a class="knapp liten" href="sprint.html?ov=1">Øv på disse i sprinten</a> <button type="button" class="knapp lys liten" id="fg-slett-bom">Tøm lista</button></p>`
       : `<p class="merknad">Ingenting her ennå. Når du svarer feil i sprinten eller på et oppgavesett, kommer oppgavetypen hit, så du kan øve på den senere.</p>`;
     $("fg-slett-bom")?.addEventListener("click", () => { if (confirm("Tømme lista over det du har bommet på?")) { slettBom(); vis(); annonser("Lista er tømt.", 50); } });
+
+    // Kartleggingene
+    const ka = kartlegginger();
+    $("fg-kart").innerHTML = ka.length
+      ? `<ul class="fg-kart-liste">${ka.map((k) => `<li><p><strong>${esc(k.navn)}</strong><br>${k.tall
+        ? `${k.tall.steg} av ${k.tall.alle} ${k.stegord} mestret, ${k.tall.ferdige} av ${k.antallDeler} ${k.deler} ferdige.${k.pagaar ? " En ny kartlegging er i gang." : ""}`
+        : "Kartleggingen er ikke ferdig ennå."}</p><a class="knapp liten" href="${esc(k.lenke)}" aria-label="Fortsett: ${esc(k.navn)}">Fortsett</a></li>`).join("")}</ul>`
+      : `<p class="merknad">Ingen kartlegging ennå. Læreren deler den som en lenke. Vil du friske opp grunnlaget selv, kan du ta <a href="klar-for-1t.html">Klar for 1T</a>.</p>`;
+    $("fg-slett-kart-rad").hidden = !kartNokler().length;
 
     // Sprintene
     const sp = sprinter();
@@ -86,12 +117,21 @@ if (rot) {
   }
 
   $("fg-slett-alt").addEventListener("click", () => {
-    if (!confirm("Slette all fremgang i denne nettleseren? Sprintene, oppgavesettene og lista over det du har bommet på blir borte.")) return;
+    if (!confirm("Slette sprintene, oppgavesettene og lista over det du har bommet på? De kan ikke hentes tilbake.")) return;
     try {
-      for (const k of [...nokler("sprint-historikk:"), ...nokler("oppgavesett-"), "bombank", "elevnavn"]) localStorage.removeItem(PREFIKS + k);
+      for (const k of [...nokler("sprint-historikk:"), ...nokler("oppgavesett-"), "bombank", ...(kartNokler().length ? [] : ["elevnavn"])]) localStorage.removeItem(PREFIKS + k);
     } catch (e) { /* lagring er slått av */ }
     vis();
-    annonser("All fremgang er slettet.", 50);
+    annonser("Sprintene og oppgavesettene er slettet.", 50);
+  });
+  // Kartleggingen har sin egen knapp: et løp kan være flere ukers arbeid
+  $("fg-slett-kart").addEventListener("click", () => {
+    if (!confirm("Slette kartleggingene og alt du har øvd på der, også Klar for 1T? Det kan ikke hentes tilbake uten koden din. Kopier koden først hvis du er usikker.")) return;
+    try {
+      for (const k of [...kartNokler(), ...(nokler("oppgavesett-").length ? [] : ["elevnavn"])]) localStorage.removeItem(PREFIKS + k);
+    } catch (e) { /* lagring er slått av */ }
+    vis();
+    annonser("Kartleggingene er slettet.", 50);
   });
   vis();
 }

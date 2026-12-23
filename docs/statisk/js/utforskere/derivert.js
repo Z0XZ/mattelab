@@ -64,7 +64,7 @@ const glidere = {
     { navn: "c", etikett: "<i>c</i>tallet foran x", beskrivelse: "c, tallet foran x", min: -10, maks: 10, grense: [-1000, 1000] },
     { navn: "d", etikett: "<i>d</i>konstantleddet", beskrivelse: "d, konstantleddet", min: -10, maks: 10, grense: [-1000, 1000] },
   ], STANDARD, () => oppdater(true)),
-  ...lagGlidere($("glider-x0"), [
+  ...lagGlidere($("glidere-x0"), [
     { navn: "x0", etikett: "<i>x<sub>0</sub></i>tangentpunkt", beskrivelse: "x null, der tangenten tegnes", min: -6, maks: 6, grense: [-1000, 1000] },
   ], STANDARD, () => oppdater(true)),
 };

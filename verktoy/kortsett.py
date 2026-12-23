@@ -201,7 +201,7 @@ def lag_html(sid: str, m, kortliste: list[Kort]) -> str:
                '<span class="kort-fremdrift" id="kort-fremdrift"></span>'
                '<span class="kort-status" id="kort-status" role="status"></span></div>')
     bunke = ('<section class="kort-bunke-ramme" aria-labelledby="bunke-tittel">'
-             '<h3 class="panel-tittel" id="bunke-tittel">Bunken <span class="kort-igjen kun-js" id="kort-igjen"></span></h3>'
+             '<h2 class="panel-tittel" id="bunke-tittel">Bunken <span class="kort-igjen kun-js" id="kort-igjen"></span></h2>'
              '<div class="kort-bunke" id="kort-bunke">'
              + "".join(kort_html(k, kode) for k in kortliste) + "</div></section>")
     storrelse = f' data-storrelse="{m.STORRELSE}"' if m.TYPE == "grupper" else ""

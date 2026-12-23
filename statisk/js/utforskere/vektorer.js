@@ -51,7 +51,7 @@ const glidere = {
     kort("r1", "<i>r<sub>1</sub></i>retningsvektor, x", -8, 8),
     kort("r2", "<i>r<sub>2</sub></i>retningsvektor, y", -8, 8),
   ], STANDARD, () => oppdater(true)),
-  ...lagGlidere($("glider-t"), [kort("t", "<i>t</i>parameter / tallet foran v", -5, 5, 0.1)], STANDARD, () => oppdater(true)),
+  ...lagGlidere($("glidere-t"), [kort("t", "<i>t</i>parameter / tallet foran v", -5, 5, 0.1)], STANDARD, () => oppdater(true)),
 };
 
 const modusVelger = $("modus");

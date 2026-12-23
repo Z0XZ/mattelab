@@ -6,6 +6,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kartlegging – klasseoversikt – mattelab.no</title>
 <meta name="description" content="Lim inn kodene fra kartleggingen, og se hvor hver elev står i hvert emne, hvilke typiske feil som går igjen, og grupper med lenker til arbeidsark og øving på riktig nivå.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="mattelab.no">
+<meta property="og:locale" content="nb_NO">
+<meta property="og:title" content="Kartlegging – klasseoversikt – mattelab.no">
+<meta property="og:description" content="Lim inn kodene fra kartleggingen, og se hvor hver elev står i hvert emne, hvilke typiske feil som går igjen, og grupper med lenker til arbeidsark og øving på riktig nivå.">
+<meta property="og:image" content="https://mattelab.no/statisk/bilde/deling.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="mattelab.no: interaktiv matematikk til 1T og R1">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="statisk/ikon.svg" type="image/svg+xml">
 <script>
   /* Settes før siden tegnes, så det ikke blinker ved mørk modus. */
@@ -18,6 +28,83 @@
 </script>
 <link rel="stylesheet" href="statisk/lib/katex/katex.min.css">
 <link rel="stylesheet" href="statisk/css/stil.css">
+<link rel="modulepreload" href="statisk/js/oppgavegenerator/tekst.js">
+<link rel="modulepreload" href="statisk/js/oppgavegenerator/hefte.js">
+<link rel="modulepreload" href="statisk/js/oppgavegenerator/visninger.js">
+<link rel="modulepreload" href="statisk/js/oppgavegenerator/elevoppgaver.js">
+<link rel="modulepreload" href="statisk/js/lop/emner.js">
+<link rel="modulepreload" href="statisk/js/lop/motor.js">
+<link rel="modulepreload" href="statisk/js/lop/kode1t.js">
+<link rel="modulepreload" href="statisk/js/lop/rapport.js">
+<link rel="modulepreload" href="statisk/js/utforsker.js">
+<link rel="modulepreload" href="statisk/js/tilfeldig.js">
+<link rel="modulepreload" href="statisk/js/oppgavegenerator/typer.js">
+<link rel="modulepreload" href="statisk/js/oppgavegenerator/figurer.js">
+<link rel="modulepreload" href="statisk/js/oppgavegenerator/spill.js">
+<link rel="modulepreload" href="statisk/js/oppgavegenerator/diagnose.js">
+<link rel="modulepreload" href="statisk/js/oppgavegenerator/representasjoner.js">
+<link rel="modulepreload" href="statisk/js/lop/visning.js">
+<link rel="modulepreload" href="statisk/js/lop/nivaer1t.js">
+<link rel="modulepreload" href="statisk/js/lop/nivaerr1.js">
+<link rel="modulepreload" href="statisk/lib/katex/katex.min.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/kvadratsetningene.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/faktorisering.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/potensregler.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/rasjonale-uttrykk.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/polynomdivisjon.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/fullfor-kvadratet.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/lineaere-likninger.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/andregradslikninger.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/likningssett.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/andregradsulikheter.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/stigningstall.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/andregradsfunksjoner.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/rasjonale-funksjoner.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/vekstfart.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/tangentlikning.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/derivasjonsregler.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/trigonometri.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/trekantsetninger.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/grafer.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/ekstremalpunkter.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/grenseverdier.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/logaritmer.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/vektorer.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/derivertgraf.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/grensergraf.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/vektorfigurer.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/parameterframstilling.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/omvendte-funksjoner.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/deriverbarhet.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/polynomlikninger.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/rasjonale-likninger.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/uttrykk-likning-identitet.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/formler-fra-tekst.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/les-koden.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/drofting.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/optimering.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/vekstgraf.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/likningergraf.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/funksjonsgraf.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/vekstfartgraf.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/trigfigurer.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/gi-et-eksempel.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/passer-ikke-inn.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/alltid-noen-ganger-aldri.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/derivert-i-hodet.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/vekst-i-hodet.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/funksjoner-i-hodet.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/trig-i-hodet.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/grenser-i-hodet.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/vektorer-i-hodet.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/grunnlag.js">
+<link rel="modulepreload" href="statisk/js/sprint/retting.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/hjelp.js">
+<link rel="modulepreload" href="statisk/js/utforskere/polynom-matte.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/hjelp-fortegn.js">
+<link rel="modulepreload" href="statisk/js/oppgavetyper/hjelp-hode.js">
+<link rel="modulepreload" href="statisk/js/sprint/uttrykk.js">
+<link rel="modulepreload" href="statisk/js/matte.js">
 </head>
 <body data-side="kartlegging-oversikt">
   <a class="hopp" href="#innhold">Hopp til innholdet</a>
